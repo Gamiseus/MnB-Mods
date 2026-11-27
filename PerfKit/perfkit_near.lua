@@ -1,4 +1,3 @@
--- perfkit_near.lua
 -- "How many soldiers are near this one?" without walking the whole army.
 --
 -- The game answers that by looking at every soldier on the map, for every soldier that

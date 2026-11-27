@@ -1,6 +1,6 @@
--- squad_tactics.lua
--- Squad Tactics: smarter group move orders, soldiers that react to contact while moving,
--- and a configurable squad size limit. The patches in qm.toml only call into this module.
+-- Squad Tactics: group move orders that place soldiers by role, soldiers that react to
+-- contact while moving, and a configurable squad size limit. The patches in qm.toml only
+-- call into this module.
 --
 -- For other mods (global SquadTactics):
 --   SquadTactics.Move       the squad move planner (see smart_move.lua)
@@ -62,7 +62,7 @@ function SquadTactics.afterMoveOrder(batch, x, y)
   if #moved < 2 then return end
 
   if #moved >= 50 then
-    -- Said before the work starts: if the game ever stalls here, the log shows it.
+    -- Printed before the work starts, so a stall here shows in the log.
     print("[SquadTactics] placing a group of " .. #moved .. " soldiers")
   end
   SquadTactics.Move.assignSquadMoveOrder(moved, x, y)

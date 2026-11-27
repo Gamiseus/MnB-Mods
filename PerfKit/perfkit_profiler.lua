@@ -1,4 +1,3 @@
--- perfkit_profiler.lua
 -- Says where the frame time goes. The report is written to Mods/qm/perfkit-profile.txt
 -- and summarised in the log.
 --

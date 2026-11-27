@@ -1,4 +1,3 @@
--- wayfinder.lua
 -- Keybind actions for Wayfinder.
 
 local M = {}
@@ -10,7 +9,6 @@ local function cue(text)
   end
 end
 
---- Shows or hides the navigation grid overlay.
 function M.toggleOverlay()
   pathfinding.debugOverlay = not pathfinding.debugOverlay
   cue(pathfinding.debugOverlay and "Navigation grid overlay ON" or "Navigation grid overlay OFF")

@@ -17,11 +17,20 @@ For other mods, the global `SquadTactics`:
 | `SquadTactics.Reaction.clear(dude)` | Ends the stop; the soldier goes on with the order. |
 | `SquadTactics.squadLimit()` | The limit in use; `math.huge` when off. |
 
-How often a moving soldier looks for the enemy, and to how many enemies it checks its line of sight, are `SquadTactics.Reaction.SCAN_INTERVAL` (0.2 s) and `SIGHT_CHECKS` (4). Rounds fired per stop are `BURST` (2), the longest stop `MAX_STOP` (5 s), and the time moving before the next stop `COOLDOWN` (3 s).
+The tuning values are fields on `SquadTactics.Reaction`:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `SCAN_INTERVAL` | 0.2 s | How often a moving soldier looks for the enemy. |
+| `SIGHT_CHECKS` | 4 | How many enemies it checks its line of sight to. |
+| `BURST` | 2 | Rounds fired per stop. |
+| `MAX_STOP` | 5 s | The longest stop. |
+| `COOLDOWN` | 3 s | Time moving before the next stop. |
 
 ## Very large squads
 
-Two things change when far more soldiers are under your command than the game expects:
+Two things change when far more soldiers are under your command than the game expects.
 
-- **The Germans' answer always ends.** The game answers an oversized squad with artillery, white phosphorus and air bursts, repeating each "while a 1 to 100 dice roll is under the squad's size". With more than 100 soldiers the roll is always under, the loop never ends and the game locks up. The chance to go on is capped at 90 in 100.
-- **Groups of more than 24 are placed in a block.** Choosing a spot for each soldier compares every soldier with every candidate spot; for a few hundred soldiers that takes a second or more. A large group gets rows and columns around the click instead, soldiers on the left taking the left columns.
+The Germans' answer always ends. The game answers an oversized squad with artillery, white phosphorus and air bursts, repeating each "while a 1 to 100 dice roll is under the squad's size". With more than 100 soldiers the roll is always under, the loop never ends and the game locks up. Squad Tactics caps the chance to go on at 90 in 100.
+
+Groups of more than 24 are placed in a block. Choosing a spot for each soldier compares every soldier with every candidate spot, and for a few hundred soldiers that takes a second or more. A large group gets rows and columns around the click instead, soldiers on the left taking the left columns.

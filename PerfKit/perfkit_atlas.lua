@@ -1,4 +1,3 @@
--- perfkit_atlas.lua
 -- An automatic texture atlas.
 --
 -- The game keeps every sprite in its own texture, so nearly every draw is its own GPU

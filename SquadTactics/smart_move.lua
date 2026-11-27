@@ -1,18 +1,12 @@
--- ============================================================================
--- includes/smart_move.lua
--- Tactical Squad Formation, Role Assignment & Veterancy Weighting
--- ============================================================================
--- Automatically distributes squad move orders into intelligent tactical
--- formation slots based on:
---   1. Combat Veterancy Weight W_vet(s) (Skill, Rank, XP, Survival, Kills).
---   2. Tactical Role Profiles (Point Assault, Line, Heavy MG/AT, Recon, Medic).
---   3. Tactical Terrain Cover, Trench Depth, Concealment, and LOS Sightlines.
---   4. Anti-Grenade Spacing & Medic Proximity Triage.
--- ============================================================================
+-- Plans a group move order: each soldier gets a spot near the click that suits him.
+-- Soldiers are weighted by experience (skill, rank, XP, time served, kills) and given a
+-- role. Candidate spots come from cover, buildings, rocks, trees and a formation grid
+-- facing the enemy; each is scored for cover, concealment and sight line. Soldiers are
+-- kept apart, and medics go near the wounded.
 
 local smart_move = {}
 
-smart_move.MIN_SPACING = 44 -- Minimum pixel spacing between assigned squadmates
+smart_move.MIN_SPACING = 44 -- px between two soldiers' spots
 -- Above this many soldiers a group is placed in a plain block. Choosing a spot for each
 -- soldier compares every soldier with every candidate spot and every spot already taken,
 -- which takes a second for a few hundred soldiers and grows with the cube of the group.
@@ -33,9 +27,7 @@ local function clamp(v, lo, hi)
   return v
 end
 
--- ----------------------------------------------------------------------------
--- 1. Compute Veterancy & Tactical Weight W_vet(s) in [0, 100]
--- ----------------------------------------------------------------------------
+-- The soldier's experience, 0 to 100, and the scores it is made of.
 function smart_move.computeVeterancyWeight(dude)
   if not dude then
     return 0, { skill = 0, rank = 0, xp = 0, survival = 0, kills = 0 }
@@ -82,9 +74,7 @@ function smart_move.computeVeterancyWeight(dude)
   }
 end
 
--- ----------------------------------------------------------------------------
--- 2. Classify Soldier into Tactical Role Profile
--- ----------------------------------------------------------------------------
+-- The soldier's role, from his speciality, kit and weapon. The first that fits wins.
 function smart_move.classifyRole(dude)
   if not dude then return "rifle_line" end
   local spec = dude.spec or ""
@@ -94,25 +84,25 @@ function smart_move.classifyRole(dude)
   local waction = w.action or ""
   local wrange = w.range or 300
 
-  -- 1. Medic (triage priority)
+  -- Medic: goes near the wounded.
   if spec == "medic" or (dude.doc or 0) > 0 or (dude.medicBag or 0) > 0 or (dude.medic or 0) > 0 then
     return "medic"
   end
 
-  -- 2. Sniper / Long-Range Recon (rear overwatch, concealment, sightlines)
+  -- Sniper or recon: well behind, concealed, with a view.
   if spec == "sniper" or (dude.masterSniper or 0) > 0
      or wtag == "scopedSpringfield" or wtag == "scopedGarand" or wtag == "scopedEnfield" or wtag == "scopedK98" or wtag == "g98"
      or wrange >= 430 or spec == "scout" or spec == "intel" then
     return "sniper_recon"
   end
 
-  -- 3. Command / Support (rear sheltered cover)
+  -- Command or support: behind, in cover.
   if spec == "officer" or spec == "sarge" or spec == "comms"
      or (dude.officerHat or 0) > 0 or (dude.mortar or 0) > 0 or (dude.radio or 0) > 0 then
     return "command_support"
   end
 
-  -- 4. Heavy Gunner / Anti-Tank (hard cover, clear forward sightlines)
+  -- Heavy gunner or anti-tank: in cover, with a view forward.
   if spec == "gunner"
      or (dude.bazooka or 0) > 0 or (dude.shrek or 0) > 0
      or (dude.boysRifle or 0) > 0 or (dude.pz39 or 0) > 0
@@ -122,7 +112,7 @@ function smart_move.classifyRole(dude)
     return "heavy_gunner_at"
   end
 
-  -- 5. Point / Assault (forward hard cover)
+  -- Point or assault: forward, in cover.
   if spec == "commando" or spec == "sapper" or spec == "engy" or spec == "pointMan"
      or (dude.flamer or 0) > 0
      or wclass == "smg" or wclass == "shotgun"
@@ -134,9 +124,9 @@ function smart_move.classifyRole(dude)
   return "rifle_line"
 end
 
--- ----------------------------------------------------------------------------
--- 3. Threat Vector Estimation (ux, uy)
--- ----------------------------------------------------------------------------
+-- The direction of the enemy from the click, as a unit vector: towards the weighted
+-- average of the Germans and their vehicles that are near or flagged, the nearer and the
+-- flagged counting more. (1, 0) when there are none.
 function smart_move.determineThreatVector(clickX, clickY)
   local sumX, sumY, totalW = 0, 0, 0
 
@@ -187,11 +177,9 @@ function smart_move.determineThreatVector(clickX, clickY)
   return 1.0, 0.0
 end
 
--- ----------------------------------------------------------------------------
--- 4. Evaluate Terrain Quality at Point
--- ----------------------------------------------------------------------------
+-- Cover, concealment and sight line at a point; nil when Wayfinder says the point cannot
+-- be walked or is costly (wire, fire, mines).
 local function evaluatePointTerrain(wx, wy, ux, uy)
-  -- Delegate walkability, wire, fire, mine, and obstacle safety to Wayfinder
   if pathfinding and pathfinding.isWalkableWorld then
     local walkable, cellCost = pathfinding.isWalkableWorld(wx, wy)
     if not walkable or (cellCost and cellCost >= 5.0) then
@@ -203,7 +191,8 @@ local function evaluatePointTerrain(wx, wy, ux, uy)
   local concealmentVal = 0
   local isSlow = false
 
-  -- GroundType Cover
+  -- Ground areas: slow ground, and cover that counts only on the side of its midpoint
+  -- away from the enemy.
   if player and player.groundType then
     for u = 1, #player.groundType do
       local g = player.groundType[u]
@@ -239,7 +228,7 @@ local function evaluatePointTerrain(wx, wy, ux, uy)
     end
   end
 
-  -- Forest & Rock Concealment
+  -- Concealment from trees and rocks.
   if player and player.forest then
     for i = 1, #player.forest do
       local f = player.forest[i]
@@ -258,7 +247,6 @@ local function evaluatePointTerrain(wx, wy, ux, uy)
     end
   end
 
-  -- Building Cover
   local insideBuilding = false
   if player and player.buildings then
     for b = 1, #player.buildings do
@@ -284,7 +272,7 @@ local function evaluatePointTerrain(wx, wy, ux, uy)
     coverVal = math.max(coverVal, 48)
   end
 
-  -- Sightline evaluation via TrueSight ray casting
+  -- Sight line: how far a ray towards the enemy gets, up to 280 px (needs TrueSight).
   local sightlineVal = 20
   if los_physics and los_physics.castRay then
     local hitAny, _, _, bestFrac = los_physics.castRay(wx + ux * 18, wy + uy * 18, wx + ux * 280, wy + uy * 280)
@@ -309,9 +297,8 @@ local function evaluatePointTerrain(wx, wy, ux, uy)
   }
 end
 
--- ----------------------------------------------------------------------------
--- 5. Candidate Tactical Slots
--- ----------------------------------------------------------------------------
+-- Candidate spots: inside cover areas and buildings near the click, behind and beside
+-- rocks and trees, and a formation grid facing the enemy.
 function smart_move.generateCandidateSlots(clickX, clickY, squadCount, ux, uy)
   local candidates = {}
   local searchRadius = math.min(280, 150 + (squadCount or 4) * 16)
@@ -330,7 +317,6 @@ function smart_move.generateCandidateSlots(clickX, clickY, squadCount, ux, uy)
     end
   end
 
-  -- 1. Sample hard cover zones (groundType)
   if player and player.groundType then
     for u = 1, #player.groundType do
       local g = player.groundType[u]
@@ -352,7 +338,6 @@ function smart_move.generateCandidateSlots(clickX, clickY, squadCount, ux, uy)
     end
   end
 
-  -- 2. Sample building interiors
   if player and player.buildings then
     for b = 1, #player.buildings do
       local bld = player.buildings[b]
@@ -376,7 +361,6 @@ function smart_move.generateCandidateSlots(clickX, clickY, squadCount, ux, uy)
     end
   end
 
-  -- 3. Sample rocks & trees
   if player and player.rocks then
     for i = 1, #player.rocks do
       local r = player.rocks[i]
@@ -400,7 +384,9 @@ function smart_move.generateCandidateSlots(clickX, clickY, squadCount, ux, uy)
     end
   end
 
-  -- 4. Formation Chevrons & Depth Tiers
+  -- The formation grid: rows at these depths along the enemy direction (positive is
+  -- towards the enemy), odd columns 10 px further back. Rows more than 45 px back are
+  -- overwatch spots.
   local depthTiers = { 42, 16, 0, -24, -56, -96, -144 }
   local maxCols = math.max(5, math.ceil((squadCount or 4) * 0.85) + 2)
   local latSpacing = 48
@@ -417,9 +403,9 @@ function smart_move.generateCandidateSlots(clickX, clickY, squadCount, ux, uy)
   return candidates
 end
 
--- ----------------------------------------------------------------------------
--- 6. Role & Veterancy Slot Scoring
--- ----------------------------------------------------------------------------
+-- A spot's score for a soldier of this role and experience. Each role prefers its own
+-- depth, experience adds to the worth of cover and concealment, and distance from the
+-- click and slow ground count against the spot.
 local function scoreSlotForSoldier(slot, role, vetWeight)
   local baseCover = (slot.cover or 0) > 0 and (35.0 + slot.cover * 2.0) or 0
   local coverScore = baseCover + (slot.cover or 0) * (vetWeight / 100.0) * 1.5
@@ -460,9 +446,6 @@ local function isSlotSpaced(wx, wy, claimedSlots, minSpacing)
   return true
 end
 
--- ----------------------------------------------------------------------------
--- 7. Main Squad Assignment Engine
--- ----------------------------------------------------------------------------
 -- A large group: rows and columns around the click, as many rows as the map is high.
 -- Soldiers on the left take the left columns, so paths cross as little as possible.
 function smart_move.assignBlockOrder(selectedSoldiers, clickX, clickY)
@@ -514,6 +497,8 @@ function smart_move.assignBlockOrder(selectedSoldiers, clickX, clickY)
   return assignments
 end
 
+-- Sets each soldier's destination and returns the assignments. Combat soldiers choose
+-- first, then medics.
 function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
   if not selectedSoldiers or #selectedSoldiers == 0 then
     return {}
@@ -540,7 +525,7 @@ function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
     end
   end
 
-  -- Sort combat troops by veterancy: experienced veterans take prime cover first
+  -- Most experienced first, so they get the best spots.
   table.sort(combatEntries, function(a, b)
     if math.abs(a.weight - b.weight) > 0.01 then
       return a.weight > b.weight
@@ -555,7 +540,7 @@ function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
   local claimedSlots = {}
   local assignments = {}
 
-  -- Avoid displacing stationary unselected allies already at destination
+  -- The spots of other allied soldiers within 260 px of the click count as taken.
   if player and player.deployedTroops then
     local selectedSet = {}
     for i = 1, #selectedSoldiers do selectedSet[selectedSoldiers[i]] = true end
@@ -571,13 +556,12 @@ function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
     end
   end
 
-  -- Assign combat soldiers
   for i = 1, #combatEntries do
     local entry = combatEntries[i]
     local bestSlot = nil
     local bestScore = -math.huge
 
-    -- Strict spacing (44px)
+    -- MIN_SPACING apart where possible, 28 px apart when crowded.
     for c = 1, #candidates do
       local slot = candidates[c]
       if isSlotSpaced(slot.x, slot.y, claimedSlots, smart_move.MIN_SPACING) then
@@ -589,7 +573,6 @@ function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
       end
     end
 
-    -- Relaxed spacing (28px) if congested
     if not bestSlot then
       for c = 1, #candidates do
         local slot = candidates[c]
@@ -613,7 +596,7 @@ function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
       finalY = clickY + math.sin(angle) * rad
     end
 
-    -- Nudge destination via Wayfinder to guarantee it is 100% walkable and clear of hazards
+    -- Wayfinder moves the spot to the nearest safe, walkable point.
     if pathfinding and pathfinding.findSafeDestination then
       finalX, finalY = pathfinding.findSafeDestination(finalX, finalY, entry.soldier)
     end
@@ -625,7 +608,8 @@ function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
     assignments[#assignments + 1] = entry
   end
 
-  -- Assign Medics (sheltered behind squad or near wounded squadmates)
+  -- Medics: each goes 28 to 95 px from a wounded soldier, the worst wounded first. When
+  -- nobody is wounded or no spot is in reach, a medic takes a spot as a command soldier would.
   if #medicEntries > 0 then
     local woundedTargets = {}
     for i = 1, #assignments do
@@ -700,7 +684,6 @@ function smart_move.assignSquadMoveOrder(selectedSoldiers, clickX, clickY)
     end
   end
 
-  -- Apply assignments directly to soldiers
   for i = 1, #assignments do
     local a = assignments[i]
     a.soldier.targetx = a.x

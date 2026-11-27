@@ -1,4 +1,3 @@
--- perfkit_layer.lua
 -- A baked layer: static sprites are drawn once into canvases ("chunks") that tile the map
 -- from left to right, and the chunks are drawn each frame instead of the sprites.
 --

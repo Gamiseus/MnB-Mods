@@ -53,12 +53,12 @@ payload = '''
 '''
 match_indent = true
 
-# Rebuild the obstacle world when the map changed, once per frame.
+# Counts frames; ensureSynced uses the count to decide when to rebuild the obstacle world.
 [[patches]]
 [patches.pattern]
 id = "true_sight:update"
 target = "main.lua"
-# love.update only: the next line pins the one `if(pause == 0) then` that runs the game loop.
+# Two lines, so it matches only the `if(pause == 0) then` in love.update that runs the game loop.
 pattern = '''
 if(pause == 0) then
 runTime0(dt)

@@ -1,4 +1,3 @@
--- perfkit.lua
 -- PerfKit: makes long battles cheaper to draw and update, without replacing any of
 -- the game's files. Everything it changes can be switched off in Mod Settings.
 --
@@ -31,12 +30,12 @@ local function setting(id, default)
 end
 PerfKit.setting = setting
 
---- Takes the place of the game's decal loop (drawFiles.lua).
+--- Replaces the game's decal loop (drawFiles.lua).
 function PerfKit.drawDecals()
   PerfKit.Decals.draw(setting("bake_decals", true))
 end
 
---- Takes the place of the game's two particle loops (drawFiles.lua).
+--- Replaces the game's two particle loops (drawFiles.lua).
 function PerfKit.drawParticles(list, isTop)
   PerfKit.Particles.setBaking(setting("bake_debris", true))
   PerfKit.Particles.draw(list, isTop, setting("cull_particles", true))
@@ -204,7 +203,7 @@ end })
 
 --- getOccupantBuildingId(d), remembered while the next questions are about the same
 --- thing in the same place. An explosion asks "same building?" for every soldier on the
---- map, and its own building was worked out again each time.
+--- map, and the game works out the explosion's own building again each time.
 local lastWho, lastX, lastY, lastAreas, lastAt, lastId
 function PerfKit.buildingOf(d)
   if d == nil then return getOccupantBuildingId(d) end

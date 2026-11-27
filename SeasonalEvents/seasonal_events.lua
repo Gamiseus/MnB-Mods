@@ -1,4 +1,3 @@
--- seasonal_events.lua
 -- Seasonal Events: choose which of the game's special events is active, and let an event
 -- be a module that changes how the game plays while it is on.
 --

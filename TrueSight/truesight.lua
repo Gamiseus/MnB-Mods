@@ -1,4 +1,3 @@
--- truesight.lua
 -- Keybind actions for TrueSight.
 
 local M = {}
@@ -10,7 +9,6 @@ local function cue(text)
   end
 end
 
---- Shows or hides the line-of-sight overlay.
 function M.toggleOverlay()
   los_physics.debugOverlay = not los_physics.debugOverlay
   cue(los_physics.debugOverlay and "Line of sight overlay ON" or "Line of sight overlay OFF")

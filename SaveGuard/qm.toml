@@ -6,8 +6,7 @@ priority = 10
 repository = "Gamiseus/MnB-Mods"
 asset = "SaveGuard.zip"
 
-# Takes the place of the game's serializer (includes/ser.lua, a small library file).
-# Same output format; it leaves purely visual data out of saves.
+# Replaces the game's serializer (includes/ser.lua). Same output format, without the visual-only data.
 [[patches]]
 [patches.module]
 id = "save_guard:serializer"

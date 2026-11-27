@@ -1,4 +1,3 @@
--- perfkit_decals.lua
 -- Decal baking. The game draws every entry of player.deco every frame: blood, craters,
 -- casings, rubble, thousands of draw calls late in a battle. Here each decal is drawn once
 -- into a baked layer, and the layer is drawn instead.
@@ -129,7 +128,7 @@ local function sync(dt)
   lastCount = n
 end
 
---- Draws the decals. Takes the place of the game's decal loop.
+--- Draws the decals in place of the game's decal loop.
 function Decals.draw(enabled)
   local deco = player and player.deco
   if not deco then return end

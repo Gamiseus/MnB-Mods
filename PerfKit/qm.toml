@@ -184,8 +184,8 @@ match_indent = true
 # --- Game loops (includes/urb_engine.lua) ----------------------------------
 # Same results as the game's own lines, computed with less work.
 
-# The once-a-second fire update tested every decal's name with a pattern search, for every
-# fire. The answer for a name is now looked up (PerfKit.roundKind).
+# The once-a-second fire update tests every decal's name with a pattern search, for every
+# fire. The patch looks the answer for a name up instead (PerfKit.roundKind).
 [[patches]]
 [patches.pattern]
 id = "perfkit:fire_round_large"
@@ -219,8 +219,8 @@ times = 1
 payload = 'elseif PerfKit.roundKind[deco.name] == "Small" and distanceCheck(deco.x, deco.y, firez.x, firez.y) < firez.size * 150 then'
 match_indent = true
 
-# slowedDown() asked "does this soldier have the tactical buff?" once per ground area, with
-# the same answer every time. It now asks once per call.
+# slowedDown() asks "does this soldier have the tactical buff?" once per ground area, with
+# the same answer every time. The patch asks once per call.
 [[patches]]
 [patches.pattern]
 id = "perfkit:slowed_once"
@@ -278,7 +278,7 @@ match_indent = true
 # first, so the distance is only worked out for an area that could matter.
 
 # getOccupantBuildingId and insideBuilding: only a concrete or wood area with the right
-# cover value counts as a building; that is now checked before the distance.
+# cover value counts as a building, so the patch checks that before the distance.
 [[patches]]
 [patches.pattern]
 id = "perfkit:building_kind_first"
@@ -308,8 +308,8 @@ if(player.groundType[u].slowy == "yes" and distanceCheck2(dude, player.groundTyp
 '''
 match_indent = true
 
-# exploDamageCheck asked "are the soldier and the explosion in the same building?" up to
-# three times per soldier, walking the whole list twice each time. It now asks once.
+# exploDamageCheck asks "are the soldier and the explosion in the same building?" up to
+# three times per soldier, walking the whole list twice each time. The patch asks once.
 [[patches]]
 [patches.pattern]
 id = "perfkit:explosion_same_building_once"
@@ -395,8 +395,8 @@ local dude1Building = getOccupantBuildingId(dude1)
 '''
 match_indent = true
 
-# blastSave copied its sound for every soldier before knowing whether it would be played.
-# The copy is now made when it is played. The random number is drawn at the same place.
+# blastSave copies its sound for every soldier before knowing whether it is played. The
+# patch makes the copy only when it is played. The random number is drawn at the same place.
 [[patches]]
 [patches.pattern]
 id = "perfkit:blast_save_sound_later"
@@ -560,8 +560,8 @@ payload = '''
 # --- The AI's whole-army walks ---------------------------------------------------------
 
 # A machine gunner's target search writes a debug line for every enemy it passes over.
-# The game only prints it for one soldier, by name, but the text was put together, with a
-# distance worked out again, for every enemy on the map each time a gunner looked.
+# The game only prints it for one soldier, by name, but puts the text together, with a
+# distance worked out again, for every enemy on the map each time a gunner looks.
 [[patches]]
 [patches.pattern]
 id = "perfkit:gunner_debug_within"

@@ -2,15 +2,15 @@
 
 A* pathfinding for infantry and vehicles on a 16 px grid. Units route around solid objects, buildings, trees, wire, fire and known mines. Paths are solved on a background thread. This changes how units move.
 
-What the grid is made of, from the game's own objects:
+The grid is built from the game's own objects:
 
-- **Solid objects** (those whose collision is on, see above), by the size of their sprites, scaled and turned as the game draws them: dragon's teeth, hedgehogs, barricades, barrel and breastwork walls, fences, palisades, cars, carts, trucks, tractors, wagons, cannons, radar bases, stacks and piles, hay, crates, barrels, wheelbarrows and tombs. A soldier's width round each is kept clear, so paths do not brush them.
-- **Buildings** can be entered; paths lead through one only when going round is far longer.
-- **Rocks** are walkable, as in the game (soldiers can stand on them); vehicles go round.
-- **Wire and entanglements** are costly; soldiers who can cut wire go through.
-- **Trees, mud, water and slopes** cost a little more; **fires** and **known mines** a lot.
+- Solid objects whose collision is on (see the collision options below), by the size of their sprites, scaled and turned as the game draws them: dragon's teeth, hedgehogs, barricades, barrel and breastwork walls, fences, palisades, cars, carts, trucks, tractors, wagons, cannons, radar bases, stacks and piles, hay, crates, barrels, wheelbarrows and tombs. A soldier's width round each is kept clear, so paths do not brush them.
+- Buildings can be entered; paths lead through one only when going round is far longer.
+- Rocks are walkable, as in the game (soldiers can stand on them); vehicles go round.
+- Wire and entanglements are costly; soldiers who can cut wire go through.
+- Trees, mud, water and slopes cost a little more; fires and known mines a lot.
 
-In the game itself soldiers can walk over anything, so nobody is left stuck: a soldier held back by an object for a moment gets a new path from where he stands, and one still held back after 2 seconds steps across. When objects close off a destination completely, a soldier walks the best path there is and then crosses the rest.
+The game lets soldiers walk over anything, and Wayfinder uses that so nobody is left stuck: a soldier held back by an object for a moment gets a new path from where he stands, and one still held back after 2 seconds steps across. When objects close off a destination completely, a soldier walks the best path there is and then crosses the rest.
 
 Options (Mod Settings): Pathfinding, Pathfinding For Your Soldiers, Infantry Collision, Path Through Buildings, Fine Tuned Collisions, Safer Destinations, Solve Paths In The Background. Shift+F9 shows the grid.
 
@@ -20,12 +20,12 @@ Collision options:
 - **Fine Tuned Collisions**: a submenu with one switch per kind of object: Dragon's Teeth, Hedgehogs And Obstacles, Barricades, Low Walls, Fences, Palisades, Vehicles And Wagons, Cannons, Radar Bases, Stacks And Piles, Hay, Crates And Barrels, Tombs. On, that kind stops soldiers; off, they can cross it, and paths cross it only when going round is longer. Low Walls and Fences are off by default: maps lay them in lines across the field as cover to climb over. Vehicles go round every kind.
 - **Path Through Buildings** (on): paths may lead through a building when walking round it is far longer. Off, soldiers only enter the building they start in or are sent to.
 
-Your soldiers go where you send them when you want them to:
+Two ways to have your soldiers walk straight where you send them:
 
 - **Pathfinding For Your Soldiers** off: your soldiers walk straight to the spot, as in the game, with no detour and no shifted destination. The enemy and allied AI still use pathfinding.
 - **Direct Move** (hold X while giving a move order, rebindable under Keybinds, Wayfinder tab): that order is walked straight, through wire or anything else in the way. The next order given without the key uses pathfinding again.
 
-Fires are given a wide berth: as far out as the game burns a soldier (a fire's size times 75 px, up to 150 px), plus a margin.
+Units keep well clear of fires: as far out as the game burns a soldier (a fire's size times 75 px, up to 150 px), plus a margin.
 
 For other mods, the global `pathfinding`:
 

@@ -1,10 +1,5 @@
-﻿-- ============================================================================
--- includes/pathfinding.lua
--- Section 1.1: Tactical Nav-Grid, 8-Way A* + LOS String-Pulling & Thread Pool
--- ============================================================================
--- Provides obstacle- and hazard-aware navigation for both AI and player-
--- controlled infantry and vehicles in Mud and Blood (v0.5.3b, LOVE 11.4).
--- ============================================================================
+﻿-- A* pathfinding for infantry and vehicles on a grid of the map: 8 directions, waypoints
+-- joined by straight lines where the line is clear, paths solved on a worker thread.
 
 local pathfinding = {}
 
@@ -120,7 +115,6 @@ pathfinding.VAULT_COST = 6.0          -- an object soldiers may cross: crossed w
 pathfinding.BUILDING_COST = 4.0       -- a building cell on a path through it: at CORRIDOR_MAX_COST, so no
                                       -- shortcut cuts through, and the way round wins unless far longer
 
--- Cached nav-grid state
 local navGrid = {
   originX = -256,
   originY = 0,
@@ -139,7 +133,6 @@ local navGrid = {
   dirty = true
 }
 
--- Background love.thread worker state
 local workerThread = nil
 local reqChannel = nil
 local resChannel = nil
@@ -246,9 +239,6 @@ pathfinding.stats = {
   lastRebuildMs = 0
 }
 
--- ----------------------------------------------------------------------------
--- Coordinate Conversions
--- ----------------------------------------------------------------------------
 function pathfinding.worldToGrid(wx, wy)
   local cs = navGrid.cellSize
   local c = math.floor(((wx or 0) - navGrid.originX) / cs) + 1
@@ -267,9 +257,6 @@ local function cellIndex(c, r)
   return (r - 1) * navGrid.cols + c
 end
 
--- ----------------------------------------------------------------------------
--- Helper: Determine if a soldier can cut barbed wire / entanglements
--- ----------------------------------------------------------------------------
 local function canCutWire(unit)
   if not unit then return false end
   if (unit.wireCutter or 0) > 0 or (unit.toolBox or 0) > 0 then
@@ -281,9 +268,8 @@ local function canCutWire(unit)
   return false
 end
 
--- ----------------------------------------------------------------------------
--- Helper: Extract a building's world-space AABB footprint
--- ----------------------------------------------------------------------------
+-- A building's box on the map (x1, y1, x2, y2), or nil when it is destroyed or only
+-- overhead (OVERHEAD_ONLY_BUILDINGS).
 local function getBuildingFootprint(b, bIndex)
   if not b or OVERHEAD_ONLY_BUILDINGS[b.name or ""] then
     return nil
@@ -292,7 +278,7 @@ local function getBuildingFootprint(b, bIndex)
     return nil
   end
 
-  -- Check if there is a linked groundType floor by cheeseID
+  -- The ground area with the same cheeseID is the building's floor.
   if player and player.groundType and b.cheeseID then
     for u = 1, #player.groundType do
       local g = player.groundType[u]
@@ -307,13 +293,13 @@ local function getBuildingFootprint(b, bIndex)
     end
   end
 
-  -- Explicit width/length or radius on the building record itself
+  -- Otherwise the building's own size: width and length, else its radius.
   local bx = b.x or 0
   local by = b.y or 0
   local bw = b.width or 0
   local bl = b.length or b.height or 0
   if bw > 0 and bl > 0 then
-    -- Check if (bx, by) is center or top-left
+    -- x, y is the centre unless centered is false.
     if b.centered == false then
       return bx, by, bx + bw, by + bl
     else
@@ -327,9 +313,7 @@ local function getBuildingFootprint(b, bIndex)
   return bx - rad, by - rad, bx + rad, by + rad
 end
 
--- ----------------------------------------------------------------------------
--- Rebuild the Tactical Nav-Grid from live `player` state
--- ----------------------------------------------------------------------------
+-- Builds the grid from the map as it is now.
 function pathfinding.rebuildGrid()
   if not player then return end
   local t0 = love.timer and love.timer.getTime() or 0
@@ -376,7 +360,7 @@ function pathfinding.rebuildGrid()
     axisMineCost[i] = 0
   end
 
-  -- Helper to rasterize an AABB in world coordinates
+  -- Every cell in a box, in map coordinates.
   local function markRect(x1, y1, x2, y2, fn)
     local c1 = math.max(1, math.floor((x1 - minX) / cs) + 1)
     local c2 = math.min(cols, math.floor((x2 - minX) / cs) + 1)
@@ -390,7 +374,7 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- Helper to rasterize a circle in world coordinates
+  -- Every cell whose centre is in a circle.
   local function markCircle(cx, cy, radius, fn)
     if not cx or not cy or not radius or radius <= 0 then return end
     local r2 = radius * radius
@@ -442,21 +426,19 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- 1. Forest (player.forest): Trunks (high cost/obstacle) & Canopies (moderate brush avoidance)
+  -- Trees: the canopy costs a little more, the trunk more again and stops vehicles.
   if player.forest then
     for i = 1, #player.forest do
       local f = player.forest[i]
       if f and f.x and f.y then
         local canopyRad = (f.radius or 50) * 0.80
         local trunkRad = (f.type == 8 and (f.radius or 50) * 0.25 or (f.radius or 50) * 0.35)
-        -- Canopy avoidance
         markCircle(f.x, f.y, canopyRad, function(idx)
           treeIds[idx] = i
           if baseCosts[idx] > 0 and baseCosts[idx] < 2.5 then
             baseCosts[idx] = 2.5
           end
         end)
-        -- Trunk center
         markCircle(f.x, f.y, trunkRad, function(idx)
           treeTrunkIds[idx] = i
           vehicleBlocked[idx] = true
@@ -468,7 +450,7 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- 2. Ground areas (player.groundType): cover, mud, water, wire, entanglement, floors
+  -- Ground areas: wire, kill zones, water, mud, slopes, cover and building floors.
   if player.groundType then
     for u = 1, #player.groundType do
       local g = player.groundType[u]
@@ -485,7 +467,7 @@ function pathfinding.rebuildGrid()
           elseif gname == "killZone" then
             if baseCosts[idx] < 3.5 then baseCosts[idx] = 3.5 end
           elseif gname == "water" then
-            -- Water slows infantry and blocks non-amphibious vehicles unless bridged
+            -- Water: slower for infantry, closed to vehicles.
             if baseCosts[idx] < 2.2 then baseCosts[idx] = 2.2 end
             vehicleBlocked[idx] = true
           elseif gslow or gname == "mud" then
@@ -493,19 +475,19 @@ function pathfinding.rebuildGrid()
           elseif gcov > 0 then
             -- Trenches, craters, sandbags, bunkers
             if gname == "concrete" and gcov > 40 then
-              -- Concrete bunker footprint: blocks vehicles, high pass-through cost unless entering/exiting
+              -- A concrete bunker is a building.
               vehicleBlocked[idx] = true
               if buildingIds[idx] == 0 then
                 buildingIds[idx] = 10000 + u
               end
             elseif gname == "wood" and (g.width or 0) ~= 89 then
-              -- Wood building floor: blocks vehicles, tagged with buildingId
+              -- So is a wooden building floor.
               vehicleBlocked[idx] = true
               if buildingIds[idx] == 0 then
                 buildingIds[idx] = 20000 + u
               end
             else
-              -- Standard field cover (trench, crater, foxhole, sandbag)
+              -- Field cover (trench, crater, foxhole, sandbag) costs less than open ground.
               if baseCosts[idx] == 1.0 or baseCosts[idx] == 1.30 then
                 baseCosts[idx] = 0.85
               end
@@ -522,7 +504,7 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- 3. Buildings (player.buildings)
+  -- Buildings, with 6 px round each.
   if player.buildings then
     for i = 1, #player.buildings do
       local b = player.buildings[i]
@@ -536,8 +518,8 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- 4. Rocks (player.rocks): the game lets soldiers stand on them (stepOnRock), so only
-  -- vehicles go around, within the game's own rock radius.
+  -- Rocks: the game lets soldiers stand on them (stepOnRock), so only vehicles go around,
+  -- within the game's own rock radius.
   if player.rocks then
     for i = 1, #player.rocks do
       local r = player.rocks[i]
@@ -549,7 +531,8 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- 5. Placeables (player.placeables): solid objects by their sprites, and wire
+  -- Placeables: solid objects by their sprites, and wire. An object that stops soldiers is
+  -- impassable, with a costly margin round it; one they may cross costs VAULT_COST.
   if player.placeables then
     local pad = pathfinding.BODY_RADIUS
     local marginCost = pathfinding.MARGIN_COST
@@ -596,7 +579,7 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- 6. Active fires (player.fire) -> strong hazard avoidance (cost = 18.0)
+  -- Burning fires.
   if player.fire then
     for i = 1, #player.fire do
       local f = player.fire[i]
@@ -610,8 +593,7 @@ function pathfinding.rebuildGrid()
     end
   end
 
-  -- 7. Minefield hazards (player.mineField)
-  -- Detected / friendly mines get extreme penalty to steer around them safely
+  -- Mines: each side's own mines, and every spotted (flagged) mine, are costly for that side.
   if player.mineField then
     for i = 1, #player.mineField do
       local m = player.mineField[i]
@@ -621,7 +603,6 @@ function pathfinding.rebuildGrid()
         local isAxis = (m.faction == "axis")
         local mrad = math.max(35, (m.radius or 25) + 10)
 
-        -- Allied soldiers avoid if flagged (detected) OR friendly allied mine
         if isFlagged or isAllied then
           markCircle(m.x, m.y, mrad, function(idx)
             if alliedMineCost[idx] < 28.0 then
@@ -630,7 +611,6 @@ function pathfinding.rebuildGrid()
           end)
         end
 
-        -- Axis soldiers avoid if flagged (detected) OR friendly axis mine
         if isFlagged or isAxis then
           markCircle(m.x, m.y, mrad, function(idx)
             if axisMineCost[idx] < 28.0 then
@@ -652,9 +632,8 @@ function pathfinding.rebuildGrid()
 end
 
 
--- ----------------------------------------------------------------------------
--- Sanitize & Nudge Destination Away from Hazards & Impassable Obstacles
--- ----------------------------------------------------------------------------
+-- The nearest point to (wx, wy), up to 96 px away, that is on the map, out of fire and
+-- walkable at low cost; (wx, wy) itself when there is none.
 function pathfinding.findSafeDestination(wx, wy, unit)
   if not wx or not wy then return wx, wy end
   pathfinding.ensureSynced(false)
@@ -663,12 +642,10 @@ function pathfinding.findSafeDestination(wx, wy, unit)
   local maxY = (player and player.mapHeight) or 720
 
   local function isPointSafe(x, y)
-    -- 1. Map bounds
     if x < 16 or x > maxX or y < 18 or y > (maxY - 18) then
       return false
     end
 
-    -- 2. Active fire avoidance
     if player and player.fire then
       for i = 1, #player.fire do
         local f = player.fire[i]
@@ -681,17 +658,16 @@ function pathfinding.findSafeDestination(wx, wy, unit)
       end
     end
 
-    -- 3. Walkability & hazard threshold (< 5.0 filters out wire=6.5, mines=22+, fires=18+, obstacles=-1)
+    -- A cost under 5 rules out wire, fire, mines and solid objects.
     local walkable, cost = pathfinding.isWalkableWorld(x, y, unit)
     return walkable and cost and cost < 5.0
   end
 
-  -- If click location is already safe, keep it
   if isPointSafe(wx, wy) then
     return wx, wy
   end
 
-  -- Radial search outward (up to 96px in 16px steps) to find the nearest clear spot
+  -- Rings 16 px apart, out to 96 px.
   for rad = 16, 96, 16 do
     local steps = math.max(8, math.floor((2 * math.pi * rad) / 16))
     for i = 0, steps - 1 do
@@ -707,9 +683,6 @@ function pathfinding.findSafeDestination(wx, wy, unit)
   return wx, wy
 end
 
--- ----------------------------------------------------------------------------
--- Ensure the Nav-Grid is fresh
--- ----------------------------------------------------------------------------
 -- A cheap summary of what the grid is built from that changes during a battle. The grid is
 -- rebuilt, and sent to the worker again, only when it differs: at 16 px a grid is large.
 local function worldSignature()
@@ -794,9 +767,8 @@ function pathfinding.invalidateHazards()
   end
 end
 
--- ----------------------------------------------------------------------------
--- Evaluate effective cell cost for a specific unit and start/goal buildings
--- ----------------------------------------------------------------------------
+-- What a cell costs this unit; -1 when it cannot enter. The building the unit starts or
+-- ends in is cheap, and with the goal among trees, trees are too.
 -- The worker thread has its own copy of these rules (unitCellCost in _THREAD_CODE); keep
 -- the two alike. tests/wayfinder_test.lua compares them.
 local function getEffectiveCellCost(idx, unit, isVehicle, startBldId, goalBldId, wireCutter, goalInTree)
@@ -813,7 +785,7 @@ local function getEffectiveCellCost(idx, unit, isVehicle, startBldId, goalBldId,
     if isVehicle then
       return -1
     end
-    -- If soldier is starting inside or heading into this building, treat it as cover!
+    -- The building the soldier starts in or is sent to costs as cover does.
     if bId == startBldId or bId == goalBldId then
       if base < 6.0 then
         return 0.85
@@ -826,7 +798,6 @@ local function getEffectiveCellCost(idx, unit, isVehicle, startBldId, goalBldId,
     end
   end
 
-  -- If goal destination is inside the trees, relax tree avoidance!
   if goalInTree and navGrid.treeIds[idx] and navGrid.treeIds[idx] > 0 then
     if not isVehicle then
       if navGrid.treeTrunkIds[idx] and navGrid.treeTrunkIds[idx] > 0 then
@@ -851,9 +822,8 @@ local function getEffectiveCellCost(idx, unit, isVehicle, startBldId, goalBldId,
   return base
 end
 
--- ----------------------------------------------------------------------------
--- Query whether a world coordinate is walkable
--- ----------------------------------------------------------------------------
+-- Whether this unit can walk on a point, and the cell's cost. allowBuildingId is a building
+-- the unit may enter; by default the one the point is in.
 function pathfinding.isWalkableWorld(wx, wy, unit, allowBuildingId)
   pathfinding.ensureSynced(false)
   local c, r = pathfinding.worldToGrid(wx, wy)
@@ -864,10 +834,8 @@ function pathfinding.isWalkableWorld(wx, wy, unit, allowBuildingId)
   return cost > 0 and cost < 15.0, cost
 end
 
--- ----------------------------------------------------------------------------
--- Check if a straight corridor between two grid cells is clear of obstacles
--- and high-cost hazards
--- ----------------------------------------------------------------------------
+-- Whether a straight line between two cells stays clear of blocked cells and of cells
+-- costing CORRIDOR_MAX_COST or more.
 local function isCorridorClear(c1, r1, c2, r2, unit, isVehicle, startBldId, goalBldId, wireCutter, goalInTree)
   local dc = c2 - c1
   local dr = r2 - r1
@@ -909,9 +877,6 @@ local function isLineClear(x1, y1, x2, y2, unit, isVehicle, startBldId, goalBldI
   return true
 end
 
--- ----------------------------------------------------------------------------
--- Fast Straight-Line Check: Does the unit need A* detouring?
--- ----------------------------------------------------------------------------
 function pathfinding.needsDetour(x1, y1, x2, y2, unit)
   pathfinding.ensureSynced(false)
   local dx = x2 - x1
@@ -931,9 +896,6 @@ function pathfinding.needsDetour(x1, y1, x2, y2, unit)
   return not isCorridorClear(c1, r1, c2, r2, unit, isVehicle, startBldId, goalBldId, wireCutter)
 end
 
--- ----------------------------------------------------------------------------
--- Octile Heuristic for 8-Directional Grid
--- ----------------------------------------------------------------------------
 local function octileHeuristic(cx, cy, gx, gy)
   local dx = math.abs(cx - gx)
   local dy = math.abs(cy - gy)
@@ -944,9 +906,8 @@ local function octileHeuristic(cx, cy, gx, gy)
   end
 end
 
--- ----------------------------------------------------------------------------
--- Find nearest walkable cell if start or goal falls inside a blocked cell
--- ----------------------------------------------------------------------------
+-- The nearest cell, within NEAREST_SEARCH rings, that costs less than 5; the cell itself
+-- when it already does or none is found.
 local function findNearestWalkableCell(c, r, unit, isVehicle, startBldId, goalBldId, wireCutter)
   local cols = navGrid.cols
   local rows = navGrid.rows
@@ -983,15 +944,12 @@ local function findNearestWalkableCell(c, r, unit, isVehicle, startBldId, goalBl
   return c, r
 end
 
--- ----------------------------------------------------------------------------
--- Compute an 8-Way A* Path + Corridor / Box2D LOS String-Pulled Waypoints
--- Returns: waypointsTable ({ {x=..., y=...}, ... }), foundGoalBoolean
--- ----------------------------------------------------------------------------
+-- Solves a path on the game's thread. Returns the waypoints ({ { x =, y = }, ... }) and
+-- whether the path reaches the goal.
 function pathfinding.computePath(startX, startY, goalX, goalY, unit)
   pathfinding.ensureSynced(false)
   pathfinding.stats.pathsComputed = pathfinding.stats.pathsComputed + 1
 
-  -- Nudge goal if placed on a hazard/obstacle
   goalX, goalY = pathfinding.findSafeDestination(goalX, goalY, unit)
 
   local cols = navGrid.cols
@@ -1006,7 +964,6 @@ function pathfinding.computePath(startX, startY, goalX, goalY, unit)
   local isVehicle = unit and (unit.turret ~= nil or unit.pivotSpeed ~= nil) or false
   local wireCutter = canCutWire(unit)
 
-  -- Check if goal destination is inside the trees
   local goalInTree = false
   if navGrid.treeIds[rawGoalIdx] and navGrid.treeIds[rawGoalIdx] > 0 then
     goalInTree = true
@@ -1025,7 +982,7 @@ function pathfinding.computePath(startX, startY, goalX, goalY, unit)
     end
   end
 
-  -- Fast path: if straight corridor is clear, return direct single waypoint
+  -- A clear straight line needs no search.
   if isCorridorClear(sc, sr, gc, gr, unit, isVehicle, startBldId, goalBldId, wireCutter, goalInTree)
     and isLineClear(startX, startY, goalX, goalY, unit, isVehicle, startBldId, goalBldId, wireCutter, goalInTree) then
     pathfinding.stats.directPaths = pathfinding.stats.directPaths + 1
@@ -1140,7 +1097,7 @@ function pathfinding.computePath(startX, startY, goalX, goalY, unit)
           if not closed[nIdx] then
             local cellCost = getEffectiveCellCost(nIdx, unit, isVehicle, startBldId, goalBldId, wireCutter)
             if cellCost > 0 then
-              -- Prevent diagonal corner-cutting across blocked cells
+              -- No diagonal step past the corner of a blocked cell.
               local cornerBlocked = false
               if dir[1] ~= 0 and dir[2] ~= 0 then
                 local c1Cost = getEffectiveCellCost((cr - 1) * cols + nc, unit, isVehicle, startBldId, goalBldId, wireCutter)
@@ -1171,7 +1128,7 @@ function pathfinding.computePath(startX, startY, goalX, goalY, unit)
     return { { x = goalX, y = goalY } }, false
   end
 
-  -- Reconstruct grid cell sequence
+  -- The cells from the goal, or from the cell nearest it that was reached, back to the start.
   local rawCells = {}
   local trace = targetIdx
   while trace and trace ~= startIdx do
@@ -1187,7 +1144,7 @@ function pathfinding.computePath(startX, startY, goalX, goalY, unit)
     ordered[#ordered + 1] = rawCells[i]
   end
 
-  -- String-pulling: collapse intermediate collinear/clear waypoints
+  -- From each waypoint, on to the farthest cell a clear straight line reaches.
   local simplified = { ordered[1] }
   local anchor = 1
   local n = #ordered
@@ -1238,17 +1195,15 @@ function pathfinding.computePath(startX, startY, goalX, goalY, unit)
 end
 
 -- ----------------------------------------------------------------------------
--- Background Thread Pool Initialization & Dispatch (love.thread)
+-- The worker thread
 -- ----------------------------------------------------------------------------
 pathfinding._THREAD_CODE = [=[
--- ============================================================================
--- includes/pathfinder_thread.lua
--- Background love.thread A* Pathfinding Worker for Mud and Blood
--- ============================================================================
+-- Wayfinder's worker thread: solves paths with the same rules as computePath, on its own
+-- copy of the grid.
 -- Listens on channel "pf_requests" for:
 --   { cmd = "grid", version, cols, rows, cellSize, originX, originY,
 --     baseCosts, buildingIds, treeIds, treeTrunkIds, vehicleBlocked,
---     alliedMineCost, axisMineCost }      the nav-grid, sent after each rebuild
+--     alliedMineCost, axisMineCost }      the grid, sent after each rebuild
 --   { cmd = "path", reqId, unitId, gridVersion, startX, startY, goalX, goalY,
 --     isVehicle, startBldId, goalBldId, wireCutter, goalInTree, axis }
 --   { cmd = "quit" }
@@ -1256,10 +1211,11 @@ pathfinding._THREAD_CODE = [=[
 --   {
 --     reqId = <number>,
 --     unitId = <number>,
+--     goalX = <number>, goalY = <number>,
 --     found = <boolean>,
---     waypoints = { {x=..., y=...}, ... }
+--     waypoints = { {x=..., y=...}, ... },
+--     error = <string>                     only when solving failed
 --   }
--- ============================================================================
 
 local reqChannel = love.thread.getChannel("pf_requests")
 local resChannel = love.thread.getChannel("pf_results")
@@ -1398,7 +1354,7 @@ local function solveAStar(job)
   local sc, sr = worldToGrid(job.startX, job.startY)
   local gc, gr = worldToGrid(job.goalX, job.goalY)
 
-  -- If goal cell is blocked, spiral search for closest walkable cell
+  -- The nearest cell costing less than 15, ring by ring, when this one is blocked.
   local function findNearestWalkable(c, r)
     local idx = (r - 1) * cols + c
     if (costs[idx] or 1.0) > 0 then return c, r end
@@ -1528,7 +1484,7 @@ local function solveAStar(job)
           if not closed[nIdx] then
             local cellCost = costs[nIdx] or 1.0
             if cellCost > 0 then
-              -- Prevent diagonal corner-cutting across blocked cells
+              -- No diagonal step past the corner of a blocked cell.
               local cornerBlocked = false
               if dir[1] ~= 0 and dir[2] ~= 0 then
                 local c1Cost = costs[(cr - 1) * cols + nc] or 1.0
@@ -1559,7 +1515,7 @@ local function solveAStar(job)
     return false, { { x = job.goalX, y = job.goalY } }
   end
 
-  -- Reconstruct grid path
+  -- The cells from the goal, or from the cell nearest it that was reached, back to the start.
   local rawCells = {}
   local trace = targetIdx
   while trace and trace ~= startIdx do
@@ -1570,13 +1526,12 @@ local function solveAStar(job)
   end
   rawCells[#rawCells + 1] = { c = sc, r = sr }
 
-  -- Reverse into start -> goal order
   local ordered = {}
   for i = #rawCells, 1, -1 do
     ordered[#ordered + 1] = rawCells[i]
   end
 
-  -- String-pulling simplification
+  -- From each waypoint, on to the farthest cell a clear straight line reaches.
   local simplified = { ordered[1] }
   local anchor = 1
   local n = #ordered
@@ -1659,7 +1614,6 @@ function pathfinding.initThreadWorker()
     return false
   end
 
-  -- Launch thread worker directly from embedded _THREAD_CODE
   local ok, th = pcall(love.thread.newThread, pathfinding._THREAD_CODE)
   if not ok or not th then
     return false
@@ -1791,9 +1745,7 @@ function pathfinding.pollAsyncResults()
   return count
 end
 
--- ----------------------------------------------------------------------------
--- Per-Unit Steering & Waypoint Follower (Infantry & Vehicles)
--- ----------------------------------------------------------------------------
+--- The point the unit heads for this frame, and whether it turns to face it at once.
 function pathfinding.getSteeringTarget(unit, dt)
   if not unit or not unit.targetx or not unit.targety then
     return unit and unit.x or 0, unit and unit.y or 0, false
@@ -1840,7 +1792,7 @@ function pathfinding.getSteeringTarget(unit, dt)
     crossing[unit] = nil
   end
 
-  -- Check if destination changed or periodic hazard re-check is due
+  -- A new destination, or the periodic re-solve (every 1.2 to 1.8 s) of a path in use.
   local goalChanged = (not unit._pfGoalX) or (not unit._pfGoalY)
     or ((tx - unit._pfGoalX) * (tx - unit._pfGoalX) + (ty - unit._pfGoalY) * (ty - unit._pfGoalY) > 256)
 
@@ -1910,7 +1862,7 @@ function pathfinding.getSteeringTarget(unit, dt)
 end
 
 -- ----------------------------------------------------------------------------
--- Prevent units from clipping inside strictly impassable barriers
+-- Collision with solid objects
 -- ----------------------------------------------------------------------------
 -- unit -> { held = seconds held back lately, through = seconds left walking through }.
 -- Kept beside the unit, never saved.
@@ -1983,9 +1935,6 @@ function pathfinding.resolveObstacleCollision(unit, prevX, prevY)
   end
 end
 
--- ----------------------------------------------------------------------------
--- Per-frame update hook
--- ----------------------------------------------------------------------------
 function pathfinding.update(dt)
   pathfinding.pollAsyncResults()
   if player and player.deployedTroops then
@@ -1993,9 +1942,8 @@ function pathfinding.update(dt)
   end
 end
 
--- ----------------------------------------------------------------------------
--- Debug Visualization Overlay (Shift+F9)
--- ----------------------------------------------------------------------------
+-- The Shift+F9 overlay. Red: solid; orange: fire; yellow: object margins, wire and objects
+-- soldiers may cross; purple: buildings; green: cover.
 function pathfinding.drawDebug()
   if not pathfinding.debugOverlay or not player then return end
   pathfinding.ensureSynced(false)
@@ -2033,7 +1981,7 @@ function pathfinding.drawDebug()
     end
   end
 
-  -- Draw active unit waypoint chains
+  -- Soldiers' paths: blue for allies, red for the enemy.
   if player.deployedTroops then
     love.graphics.setLineWidth(2)
     for i = 1, #player.deployedTroops do

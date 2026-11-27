@@ -1,4 +1,3 @@
--- perfkit_timing.lua
 -- Times the game's functions without a second thread.
 --
 -- While a profile runs, every Lua function reachable by name (globals, and functions in

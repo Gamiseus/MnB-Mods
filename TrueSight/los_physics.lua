@@ -1,11 +1,10 @@
--- ============================================================================
--- includes/los_physics.lua
--- High-Performance Box2D (love.physics) Line-of-Sight & Vision Polygon Engine
--- ============================================================================
+-- Line of sight and vision polygons, by casting rays against the obstacles' shapes in a
+-- Box2D (love.physics) world.
 
 local los_physics = {}
 
--- Light vehicles & emplacements that do NOT block Line of Sight in vanilla MnB
+-- Light vehicles and emplacements that do not block sight in the game: the first list
+-- for los(), the second for los2().
 local LIGHT_VEHICLE_TAGS_LOS1 = {
   bike = true,
   jeep = true,
@@ -47,7 +46,6 @@ local LIGHT_VEHICLE_TAGS_LOS2 = {
 
 los_physics.debugOverlay = false
 
--- Internal Box2D state
 local losWorld = nil
 local fixtureRecords = {}
 local syncCounter = 0
@@ -195,7 +193,6 @@ function los_physics.sync()
   local curSync = syncCounter
   los_physics.stats.totalSyncs = los_physics.stats.totalSyncs + 1
 
-  -- 1. Trees
   local forest = player.forest
   if forest then
     for i = 1, #forest do
@@ -210,7 +207,6 @@ function los_physics.sync()
     lastForestRef, lastForestLen = nil, 0
   end
 
-  -- 2. Rocks
   local rocks = player.rocks
   if rocks then
     for i = 1, #rocks do
@@ -225,7 +221,7 @@ function los_physics.sync()
     lastRocksRef, lastRocksLen = nil, 0
   end
 
-  -- 3. Smoke
+  -- Smoke clouds.
   local blockers = player.losBlockers
   if blockers then
     for i = 1, #blockers do
@@ -239,7 +235,6 @@ function los_physics.sync()
     lastSmokeRef, lastSmokeLen = nil, 0
   end
 
-  -- 4. Placeables
   local placeables = player.placeables
   if placeables then
     for i = 1, #placeables do
@@ -253,7 +248,6 @@ function los_physics.sync()
     lastPlaceablesRef, lastPlaceablesLen = nil, 0
   end
 
-  -- 5. Vehicles (radius 50)
   local vehicles = player.deployedVehicles
   if vehicles then
     for i = 1, #vehicles do
@@ -267,7 +261,7 @@ function los_physics.sync()
     lastVehiclesRef, lastVehiclesLen = nil, 0
   end
 
-  -- 6. Buildings
+  -- Buildings, from the ground areas.
   local ground = player.groundType
   if ground then
     for i = 1, #ground do
@@ -284,7 +278,7 @@ function los_physics.sync()
     lastGroundRef, lastGroundLen = nil, 0
   end
 
-  -- Sweep stale bodies
+  -- A body whose object was not seen in this pass is destroyed.
   local activeCount = 0
   for obj, rec in pairs(fixtureRecords) do
     if rec.syncId ~= curSync then
@@ -304,8 +298,6 @@ local currentFrameId = 0
 -- The obstacle world is rebuilt when a list of obstacles changes (ensureSynced sees a new
 -- list or a new length), and otherwise every SYNC_EVERY frames to pick up obstacles that
 -- changed in place, such as a smoke cloud growing. Vehicles are moved at every query.
--- Rebuilding on every frame, as this used to, walks every tree and rock of the map 60
--- times a second for nothing.
 los_physics.SYNC_EVERY = 10
 
 function los_physics.updateFrame()
@@ -400,9 +392,8 @@ end
 local scratchBuildings = {}
 local scratchBuildingSeen = {}
 
--- ----------------------------------------------------------------------------
--- Drop-in Replacement for los(x1, x2, y1, y2)
--- ----------------------------------------------------------------------------
+-- Answers the game's los(x1, x2, y1, y2) (note the argument order): true when the line
+-- between the two points is clear.
 function los_physics.checkLOS(x1, x2, y1, y2)
   if not (x1 and x2 and y1 and y2) then return false end
 
@@ -509,9 +500,7 @@ function los_physics.checkLOS(x1, x2, y1, y2)
   return clear
 end
 
--- ----------------------------------------------------------------------------
--- Drop-in Replacement for los2(shooter, target)
--- ----------------------------------------------------------------------------
+-- Answers the game's los2(shooter, target).
 function los_physics.checkLOS2(shooter, target)
   if not shooter or not target or not shooter.x or not shooter.y or not target.x or not target.y then
     return false
@@ -639,9 +628,8 @@ function los_physics.checkLOS2(shooter, target)
   return clear
 end
 
--- ----------------------------------------------------------------------------
--- Continuous Raycast Query for Vision Polygons & Tactical View
--- ----------------------------------------------------------------------------
+-- Returns whether something was hit, the point where the ray stops, the fraction of the
+-- way it got, and the kind and object it hit.
 function los_physics.castRay(x1, y1, x2, y2, opts)
   local dx = x2 - x1
   local dy = y2 - y1
@@ -760,9 +748,7 @@ local function resolveUnitTarget(unit, candidates)
   return nil
 end
 
--- ----------------------------------------------------------------------------
--- Draw Debug Overlay (F10 Toggle)
--- ----------------------------------------------------------------------------
+-- The F10 overlay.
 function los_physics.drawDebugOverlay()
   if not player then return end
   if los_physics.debugOverlay ~= true then return end
@@ -774,7 +760,7 @@ function los_physics.drawDebugOverlay()
   local enemies = foes or _G.foes or (player and player.foes)
   local camX = (player.screenx or 0) + 640
 
-  -- 1. Draw Box2D building colliders in cyan
+  -- Building shapes, in cyan.
   love.graphics.setColor(love.math.colorFromBytes(0, 230, 255, 180))
   for _, rec in pairs(fixtureRecords) do
     if rec.kind == "building" then
@@ -786,7 +772,8 @@ function los_physics.drawDebugOverlay()
     end
   end
 
-  -- 2. Draw Allied Vision Fans, Heading Rays & Sightlines
+  -- Each allied soldier (only the selected ones, if any are): vision fan, heading ray, and
+  -- the line to his target.
   if troops then
     local anySelected = false
     for i = 1, #troops do
@@ -840,12 +827,10 @@ function los_physics.drawDebugOverlay()
 
           local hit, hx, hy, frac, hitKind = los_physics.castRay(s.x, s.y, targetX, targetY, opts)
 
-          -- Draw the yellow line right to the collision point
           love.graphics.setColor(love.math.colorFromBytes(255, 255, 80, 240))
           love.graphics.setLineWidth(2)
           love.graphics.line(s.x, s.y, hx, hy)
 
-          -- If an obstacle stopped the ray, draw an impact indicator
           if hit or frac < 0.999 then
             love.graphics.setColor(love.math.colorFromBytes(255, 50, 50, 255))
             love.graphics.circle("fill", hx, hy, 4)
@@ -855,7 +840,7 @@ function los_physics.drawDebugOverlay()
           love.graphics.setLineWidth(1)
         end
 
-        -- Draw Allied -> Enemy targeting sightline
+        -- Green when clear; red up to the obstacle when blocked.
         local targetEnemy = resolveUnitTarget(s, enemies)
         if targetEnemy then
           local clear = los2(s, targetEnemy)
@@ -864,7 +849,6 @@ function los_physics.drawDebugOverlay()
             love.graphics.setLineWidth(1.5)
             love.graphics.line(s.x, s.y, targetEnemy.x, targetEnemy.y)
           else
-            -- Obstructed: show line up to the blocking obstacle
             local _, bx, by = los_physics.castRay(s.x, s.y, targetEnemy.x, targetEnemy.y, opts)
             love.graphics.setColor(love.math.colorFromBytes(255, 50, 50, 200))
             love.graphics.setLineWidth(1.5)
@@ -877,7 +861,7 @@ function los_physics.drawDebugOverlay()
     end
   end
 
-  -- 3. Draw Enemy Vision Fans, Heading Rays & Sightlines
+  -- The same for enemies near the screen, in reds and orange.
   if enemies then
     for i = 1, #enemies do
       local e = enemies[i]
@@ -913,7 +897,6 @@ function los_physics.drawDebugOverlay()
           love.graphics.line(poly[n - 1], poly[n], poly[1], poly[2])
         end
 
-        -- FULL-LENGTH ENEMY HEADING RAY (stops when blocked)
         if e.rotation then
           local castRange = math.max(900, visionRange)
           local targetX = e.x - math.sin(e.rotation) * castRange
@@ -931,7 +914,6 @@ function los_physics.drawDebugOverlay()
           love.graphics.setLineWidth(1)
         end
 
-        -- Draw Enemy -> Allied targeting sightline
         local targetAlly = resolveUnitTarget(e, troops)
         if targetAlly then
           local clear = los2(e, targetAlly)
@@ -952,7 +934,6 @@ function los_physics.drawDebugOverlay()
     end
   end
 
-  -- 4. Banner indicator
   if nonoFont then
     love.graphics.setFont(nonoFont)
     love.graphics.setColor(love.math.colorFromBytes(0, 0, 0, 200))
@@ -964,9 +945,8 @@ function los_physics.drawDebugOverlay()
   love.graphics.setColor(love.math.colorFromBytes(255, 255, 255, 255))
 end
 
--- ----------------------------------------------------------------------------
--- Self-Test & Live Benchmark
--- ----------------------------------------------------------------------------
+-- Times checkLOS and the game's los (vanillaLosFunc) over the same lines across the map,
+-- and prints both.
 function los_physics.runBenchmark(vanillaLosFunc, numIterations)
   numIterations = numIterations or 2000
   los_physics.sync()

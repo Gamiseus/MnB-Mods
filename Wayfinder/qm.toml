@@ -48,7 +48,7 @@ Wayfinder = require "includes/wayfinder"
 [patches.pattern]
 id = "wayfinder:update"
 target = "main.lua"
-# love.update only: the next line pins the one `if(pause == 0) then` that runs the game loop.
+# Two lines, so it matches only the `if(pause == 0) then` in love.update that runs the game loop.
 pattern = '''
 if(pause == 0) then
 runTime0(dt)

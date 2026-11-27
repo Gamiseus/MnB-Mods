@@ -30,14 +30,14 @@ labels = [
   "None (Disabled)"
 ]
 default = "Auto"
-description = "Designate which special event mode is active and available on the Classic Mode deployment screen (Default: Auto)"
+description = "The special event that is active and available on the Classic Mode deployment screen. Auto goes by the calendar (default)"
 
 [[options]]
 id = "halloween_3way_zombies"
 label = "Zombies Attack Germans"
 type = "checkbox"
 default = true
-description = "Enables zombies to hunt and melee attack German troops in Halloween MoonGrave (3-way war)"
+description = "Zombies hunt and attack German troops too in Halloween MoonGrave, making it a three-way fight"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -45,7 +45,7 @@ id = "halloween_3way_germans"
 label = "Germans Attack Zombies"
 type = "checkbox"
 default = true
-description = "Enables German infantry, gunners, and officers to acquire and shoot undead zombies"
+description = "German infantry, gunners and officers target and shoot zombies"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -53,7 +53,7 @@ id = "halloween_reanimation"
 label = "Corpse Reanimation"
 type = "checkbox"
 default = true
-description = "Enables fallen Allied and Axis soldiers to rise from the dead as zombies after a short delay"
+description = "Dead Allied and German soldiers rise as zombies after a short delay"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -63,7 +63,7 @@ type = "cycle"
 options = ["Zombie Kills Only", "All Casualties"]
 labels = ["Zombie Kills Only", "All Casualties"]
 default = "Zombie Kills Only"
-description = "Determines whether only soldiers slain by zombies reanimate, or all battlefield casualties"
+description = "Whether only soldiers killed by zombies rise, or every casualty"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -73,7 +73,7 @@ type = "cycle"
 options = [1.0, 5.0, 15.0, 30.0]
 labels = ["1s (Rapid)", "5s (Standard)", "15s (Slow)", "30s (Lurking)"]
 default = 5.0
-description = "Seconds elapsed after a soldier's death before their corpse reanimates as a zombie"
+description = "Seconds from a soldier's death until the body rises as a zombie"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -90,7 +90,7 @@ labels = [
   "2000 (Juggernaut)"
 ]
 default = 500
-description = "Maximum health pool of newly spawned and reanimated zombies (Vanilla: 500)"
+description = "Health of new and risen zombies (500 in the game)"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -106,7 +106,7 @@ labels = [
   "2.00x (Sprinter)"
 ]
 default = 1.0
-description = "Movement speed multiplier applied to zombies during MoonGrave"
+description = "Zombies' movement speed multiplier during MoonGrave"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -120,7 +120,7 @@ labels = [
   "Everywhere (Chaotic)"
 ]
 default = "Distributed"
-description = "Where zombies spawn: dynamic frontline & tombs, tombs only, or all over the map"
+description = "Where zombies spawn: near the front and at tombs, at tombs only, or all over the map"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -136,7 +136,7 @@ labels = [
   "100% (Every Wave)"
 ]
 default = 25
-description = "Percentage probability per enemy wave for an undead rising to occur (Vanilla: 10%)"
+description = "Chance per enemy wave that zombies rise (10% in the game)"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -146,7 +146,7 @@ type = "cycle"
 options = [15, 25, 40, 60]
 labels = ["15 (Light)", "25 (Standard)", "40 (Vicious)", "60 (Lethal)"]
 default = 25
-description = "Base damage dealt by zombies in close quarters melee combat"
+description = "Base damage of a zombie's attack in close combat"
 show_if = { id = "event_select", value = "Halloween" }
 
 [[options]]
@@ -154,5 +154,5 @@ id = "halloween_sound_death"
 label = "Revive Zombie Audio"
 type = "checkbox"
 default = true
-description = "Plays the unused vanilla zombieDeathSound when an undead zombie is eliminated"
+description = "Plays the game's unused zombieDeathSound when a zombie dies"
 show_if = { id = "event_select", value = "Halloween" }

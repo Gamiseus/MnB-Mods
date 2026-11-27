@@ -1,4 +1,3 @@
--- combat_reaction.lua
 -- React to contact: a player's soldier on a move order who sees the enemy stops, aims,
 -- fires a couple of rounds, and carries on with the order.
 --

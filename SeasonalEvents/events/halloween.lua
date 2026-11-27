@@ -1,4 +1,3 @@
--- events/halloween.lua
 -- Halloween as a three-way fight: zombies attack everyone, Germans may fight back, and the
 -- dead may rise again. Every part has a switch in Mod Settings.
 

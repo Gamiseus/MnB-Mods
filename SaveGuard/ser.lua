@@ -1,6 +1,6 @@
 local pairs, ipairs, tostring, type, concat, dump, floor, format = pairs, ipairs, tostring, type, table.concat, string.dump, math.floor, string.format
 
--- Pure visual/UI effects that are safe to discard without affecting gameplay or map terrain
+-- Player tables that are visual only. They are saved as empty tables.
 local ALWAYS_TRANSIENT_KEYS = {
 	particles = true,
 	topParticles = true,
@@ -18,7 +18,7 @@ local ALWAYS_TRANSIENT_KEYS = {
 	fluffBalls = true
 }
 
--- Substrings in deco names that represent combat litter (casings, blood) rather than map cover (dirt, mud, trenches)
+-- A decal whose name contains one of these is combat litter and is left out of the save.
 local DECAL_BLOAT_PATTERNS = {
 	"casing",
 	"shell",
@@ -111,12 +111,12 @@ local function write_table_ex(t, memo, rev_memo, srefs, name)
 
 	for k,v in pairs(t) do
 		if type(k) ~= 'number' or floor(k) ~= k or k < 1 or k > #t then
-			-- 1. Strip visual-only tables (particles, floating text)
+			-- Visual-only tables are written empty.
 			if is_player_root and type(k) == 'string' and type(v) == 'table' and ALWAYS_TRANSIENT_KEYS[k] then
 				m[mi] = (k:match '^[_%a][_%w]*$' and not kw[k]) and (k .. '={}') or ('[' .. write(k, memo, rev_memo) .. ']={}')
 				mi = mi + 1
 
-			-- 2. Clean combat decals (blood/casings) from deco while preserving all map terrain (mud, dirt, trenches)
+			-- deco keeps the map decals (mud, dirt, trenches) and drops combat litter.
 			elseif is_player_root and k == "deco" and type(v) == "table" then
 				local clean_deco = {}
 				for _, item in ipairs(v) do
@@ -144,33 +144,32 @@ return function(t)
 	local srefs = {}
 	local result = {}
 
-	-- 1: recursively descend the table structure
+	-- write_table_ex adds every table it meets to rev_memo, so this loop reaches all of them.
 	local n = 0
 	while rev_memo[n] do
 		result[n + 1] = write_table_ex(rev_memo[n], memo, rev_memo, srefs, n)
 		n = n + 1
 	end
 
-	-- 2: reverse order
+	-- Reversed, so each table is defined before a table that refers to it.
 	for i = 1, n*.5 do
 		local j = n - i + 1
 		result[i], result[j] = result[j], result[i]
 	end
 
-	-- 3: add all cyclic references
+	-- Cyclic references are assigned once every table exists.
 	for i, v in ipairs(srefs) do
 		n = n + 1
 		result[n] = write_key_value_pair(v[2], v[3], memo, rev_memo, '_[' .. v[1] .. ']')
 	end
 
-	-- 4: return main table
+	-- The root table, _[0], is the return value.
 	if result[n]:sub(1, 5) == '_[0]=' then
 		result[n] = 'return ' .. result[n]:sub(6)
 	else
 		result[n + 1] = 'return _[0]'
 	end
 
-	-- 5: concatenate
 	result = concat(result, '\n')
 	return n > 1 and 'local _={}\n' .. result or result
 end

@@ -1,7 +1,6 @@
--- perfkit_particles.lua
 -- Particles, without replacing the game's particle file.
 --
--- Three things live here:
+-- Four things live here:
 --   1. Drawing. The game's two particle loops draw every particle, on screen or not, and
 --      set the colour for each one. draw() skips what is off screen and only changes the
 --      colour when the alpha changes. The result on screen is the game's.
@@ -11,7 +10,6 @@
 --      and removed from the layer when its lifespan runs out or the broom is used.
 --   3. A registry, so a mod can add a particle type with a few lines instead of patching
 --      the game's 6,000-line addParticle. See register() and spawn().
---
 --   4. Removal. The game takes an expired particle out with table.remove, which moves
 --      every particle behind it down one place: with 15,000 particles and 300 expiring in
 --      a frame that is millions of moves, and the lower the frame rate, the more expire per
@@ -337,7 +335,7 @@ local sweeping = nil   -- the list whose update is running under runSwept
 local dead = {}        -- particle -> true, killed during that update
 local deadCount = 0
 
---- Takes the place of the game's `table.remove(list, i)` inside its particle updates.
+--- Replaces the game's `table.remove(list, i)` inside its particle updates.
 --- During an update run by runSwept the particle is only marked; anywhere else this is
 --- the game's own removal.
 function Particles.kill(list, i, p)
@@ -462,7 +460,7 @@ local function drawOne(p, img, isTop)
   return false
 end
 
---- Draws a particle list. Takes the place of the game's two particle loops.
+--- Draws a particle list in place of the game's two particle loops.
 -- cull: skip particles that are off screen.
 function Particles.draw(list, isTop, cull)
   if not list then return end

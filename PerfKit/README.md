@@ -7,7 +7,6 @@ Makes long battles cheaper to draw and update. It replaces none of the game's fi
 | Bake Decals | Blood, craters and rubble are drawn once onto canvases that tile the map. A few canvases are drawn per frame instead of every decal. |
 | Bake Settled Debris | A casing or piece of debris that stopped moving is taken off the game's particle list and drawn onto a canvas until its lifespan ends or the broom is used. |
 | Skip Off-Screen Particles | Particles outside the view are not drawn, and the colour is only set when it changes. |
-
 | Texture Atlas (experimental, off by default) | Small sprites are copied onto a few shared textures, and a draw of one becomes a draw of its rectangle there, so the graphics card gets fewer, larger draw calls. About 130 MB more video memory. |
 
 F11 shows an overlay with FPS, draw calls and how much is baked. In QuarterMaster's debug mode, the mod also warns when the log is growing fast (a mod printing every frame).
@@ -20,30 +19,30 @@ The option **Larger JIT Code Cache** (on by default) raises the limits to 20000 
 
 ## Enemies near a soldier
 
-The game asks "how many enemies are near this soldier?" by looking at every soldier on the map, for each soldier that asks. With 3,000 soldiers that was most of a frame.
+The game asks "how many enemies are near this soldier?" by looking at every soldier on the map, for each soldier that asks. With 3,000 soldiers that takes most of a frame.
 
 With **Faster Enemy-Nearby Checks** (on by default) the soldiers are sorted once per frame by faction and by column of the map, and a question looks only at the other factions' soldiers in the columns within reach. This covers the game's counts of soldiers near a soldier: `enemyNearby`, `friendliesCloseToTarget`, `enemyCqc`, `axisNearby`, `alliedNearby`, `alliedAround`, `alliedCloseBy`, `friendlyNearby`, `friendlyNearby2`, `soldierNearby` and `checkObstruction`. The same option makes `convertedId` look a soldier's place in the list up instead of walking it, and lets `propagandaGathering` skip its walk over every decal when no pamphlet is on the map.
 
 Three more whole-army walks use the same option:
 
-- **`alliedFrontLine`.** Asked many times a frame, in places once per soldier a German looks at. The front is read from the easternmost columns of the sorting. When no flagged Allied soldier is found, the game's own function carries on as before.
-- **`numberOfOGs`.** Before every shot the game counted the holders of the "Original Six" award by walking every soldier's awards. They are counted once per frame, and again at once when an award is given.
-- **`closestflaggedEnemy`.** The game checked the line of sight to every flagged enemy nearer than the nearest one seen so far, in list order. The enemies are now tried nearest first, so the first one in sight is the answer: the same soldier, with a fraction of the sight checks.
+- `alliedFrontLine` is asked many times a frame, in places once per soldier a German looks at. The front is read from the easternmost columns of the sorting. When no flagged Allied soldier is found, the game's own function runs.
+- `numberOfOGs`: before every shot the game counts the holders of the "Original Six" award by walking every soldier's awards. PerfKit counts them once per frame, and again at once when an award is given.
+- `closestflaggedEnemy`: the game checks the line of sight to every flagged enemy nearer than the nearest one seen so far, in list order. PerfKit tries the enemies nearest first, so the first one in sight is the answer: the same soldier, with a fraction of the sight checks.
 
 The counts are the game's, with one limit: a soldier who changes sides is counted on his new side from the next frame. Soldiers added or removed, deaths and movement within the frame are all seen at once. With the option off, the game's own loops run.
 
-Another mod that changes the counting inside these functions is bypassed while the option is on; turn the option off for such a mod. A pamphlet dropped in the very frame another decal is removed is noticed one frame later.
+While the option is on, another mod that changes the counting inside these functions is bypassed; turn the option off for such a mod. A pamphlet dropped in the same frame another decal is removed is noticed one frame later.
 
-## Game loops made cheaper
+## Cheaper game loops
 
-Some of the game's own loops are patched to do the same thing with less work:
+PerfKit patches some of the game's own loops to do the same thing with less work:
 
-- **Fire update.** Once a second the game checked every decal's name with a pattern search, for every fire. With many fires and decals that was a hitch every second. Each name is now looked up.
-- **`slowedDown`.** It asked whether a soldier has the tactical buff once per ground area; it now asks once per call.
-- **Ground areas.** The game keeps trees, cover, water and buildings in one list and walks all of it to ask "is this soldier in a building?" or "is he on slow ground?". Those checks now look at the kind of area first and work out a distance only for an area that could matter. Explosion damage asked whether soldier and explosion share a building up to three times per soldier; it asks once.
-- **Explosions.** Every explosion checks every soldier on the map. The explosion's own building is now worked out once per explosion (and when it is in the open, no soldier's building is looked up), and the cover-save sound is copied only for a soldier it is played for. The random numbers are drawn as before.
-- **Gunner's target search.** A machine gunner looking for targets wrote a debug line for every enemy out of range, with the distance worked out again. The game prints that line for one soldier only, by name; the text is now put together only for him.
-- **Particle removal.** The game took each expired particle out with `table.remove`, moving every particle behind it; the lower the frame rate, the more expire per frame. They are now marked and taken out together when the update returns. One visible-in-theory difference: in the game, the particle behind an expired one skipped that frame's update; it no longer does.
+- Fire update: once a second the game checks every decal's name with a pattern search, for every fire. With many fires and decals that is a hitch every second. PerfKit looks each name up instead.
+- `slowedDown` asks whether a soldier has the tactical buff once per call instead of once per ground area.
+- Ground areas: the game keeps trees, cover, water and buildings in one list and walks all of it to ask "is this soldier in a building?" or "is he on slow ground?". Those checks now look at the kind of area first and work out a distance only for an area that could matter. Explosion damage asks once whether soldier and explosion share a building, where the game asks up to three times per soldier.
+- Explosions: every explosion checks every soldier on the map. The explosion's own building is worked out once per explosion (and when it is in the open, no soldier's building is looked up), and the cover-save sound is copied only for a soldier it is played for. The random numbers are drawn as in the game.
+- Gunner's target search: a machine gunner looking for targets writes a debug line for every enemy out of range, working out the distance again. The game prints that line for one soldier only, by name; PerfKit puts the text together only for him.
+- Particle removal: the game takes each expired particle out with `table.remove`, moving every particle behind it, and the lower the frame rate, the more expire per frame. PerfKit marks them and takes them out together when the update returns. One difference you could in theory see: in the game, the particle behind an expired one skips that frame's update; with PerfKit it does not.
 
 ## Finding out what is slow
 
@@ -66,9 +65,7 @@ The option **Line Sampler For Profiles** switches Ctrl+F11 to LuaJIT's own sampl
 
 To judge an option, profile the same situation with it on and off; the report's first line says which options were on. The atlas helps only where draws of packed sprites follow one another, so compare draw calls and frame time with it on and off.
 
-Not kept from GCore: the forced VSync-off, and the benchmark keys.
-
-Known limit: baked debris is not written to save files, so settled casings are gone after loading a save. Decals are saved as before.
+Known limit: baked debris is not written to save files, so settled casings are gone after loading a save. Decals are saved as usual.
 
 ## For mod authors
 
