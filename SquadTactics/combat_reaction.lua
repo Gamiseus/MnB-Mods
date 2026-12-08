@@ -74,9 +74,14 @@ local function canShoot(dude)
 end
 
 --- Ends the soldier's stop, if any; the order goes on. For a new order or Halt.
+--- The soldier lets go of the target he stopped for, so the game's own targeting starts
+--- afresh instead of firing on at it.
 function Reaction.clear(dude)
   local s = states[dude]
   if not s or not s.active then return end
+  if s.target and dude.targetPointer == s.target.id then
+    dude.aim, dude.targetPointer, dude.vehicleTarget = 0, 0, 0
+  end
   s.active, s.target, s.vehicle, s.timer, s.fired, s.lastRounds = nil, nil, nil, nil, nil, nil
   dude.temporaryStop = 0
 end
@@ -92,6 +97,20 @@ end
 -- ---------------------------------------------------------------------------
 
 local candidates = {}
+
+-- The game's own rule for a vehicle worth shooting (its gunner's vehicle search): one with
+-- someone in it, or armour that fights empty; a horse cart only while someone sits on it.
+-- A hidden vehicle is left to the game's spotting.
+local FIGHTS_EMPTY = { m10 = true, greyHound = true, m20 = true, halfTrack = true, flakPanzer = true, sdkfz222 = true }
+
+local function worthShooting(v)
+  if (v.hidden or 0) ~= 0 then return false end
+  local gunner = tonumber(v.gunner) or 0
+  local crew = (tonumber(v.driver) or 0) + gunner + (tonumber(v.pax) or 0)
+  if crew <= 0 and not FIGHTS_EMPTY[v.tag] then return false end
+  if v.tag == "horseCart" and gunner <= 0 then return false end
+  return true
+end
 
 local function byDistance(a, b) return a.d < b.d end
 
@@ -123,7 +142,7 @@ local function nearestVisible(dude)
   if vehicles then
     for o = 1, #vehicles do
       local v = vehicles[o]
-      if v.faction == "axis" and alive(v) then
+      if v.faction == "axis" and alive(v) and worthShooting(v) then
         local d = distanceCheck2(dude, v)
         if d <= Reaction.VEHICLE_RANGE then
           n = n + 1
@@ -152,6 +171,10 @@ end
 local function aimAt(dude, unit, vehicle)
   dude.targetPointer = unit.id
   dude.vehicleTarget = vehicle and 1 or 0
+  -- A machine gunner switches at each shot to one of his targetOpportunities, which the
+  -- game fills only while he stands and scans: empty, the switch leaves him aiming at
+  -- nothing (nil), and the game crashes on it. His target is the one he stopped for.
+  if not vehicle and dude.spec == "gunner" then dude.targetOpportunities = { unit.id } end
   dude.targetDistance = distanceCheck2(dude, unit)
   dude.aim = 1
   local action = dude.weapon and dude.weapon.action

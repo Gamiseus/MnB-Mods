@@ -91,6 +91,11 @@ end
 -- ---------------------------------------------------------------------------
 
 function SquadTactics.updateSoldier(dude, dt)
+  -- The game compares targetPointer with 0 before anything else; a gunner whose target
+  -- switch found no target leaves it nil, so it goes back to "no target" here.
+  if dude.targetPointer == nil then
+    dude.targetPointer, dude.aim = 0, 0
+  end
   -- The game sets temporaryStop but only some of its code counts it down.
   local stop = dude.temporaryStop or 0
   if stop > 0 then

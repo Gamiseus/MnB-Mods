@@ -150,6 +150,13 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## SquadTactics
 
+### 2.1.1
+
+- fixed a crash (`ai.lua`: attempt to compare number with nil) when a machine gunner who had stopped to fire was halted: his target list was empty, so the game's switch between targets at each shot left him aiming at nothing
+- a machine gunner who stops to fire keeps firing at the enemy he stopped for instead of switching to old targets
+- halting or ending a stop lets go of the target, so the game's own targeting starts afresh
+- soldiers no longer stop to fire at empty gun emplacements and vehicles: the same rule as the game's (crewed, or armour that fights empty); hidden vehicles are left to the game's spotting
+
 ### 2.1.0
 
 - React To Contact rewritten: a soldier on a move order who sees the enemy stops, aims, fires a couple of rounds and carries on; while the enemy stays in sight he stops again every few seconds
