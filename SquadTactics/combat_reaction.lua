@@ -77,6 +77,8 @@ end
 function Reaction.clear(dude)
   local s = states[dude]
   if not s or not s.active then return end
+  local order = QM.AI.order(dude)
+  if order and order.target == s.target then QM.AI.target(dude, nil) end
   s.active, s.target, s.vehicle, s.timer, s.fired, s.lastRounds = nil, nil, nil, nil, nil, nil
   dude.temporaryStop = 0
 end
@@ -146,18 +148,10 @@ end
 -- Stop, aim, fire
 -- ---------------------------------------------------------------------------
 
--- Points the game's firing code at the unit. The game fires when aim is 1 and targetPointer
--- names a unit in sight; semi-automatic and automatic weapons also need rounds left in the
--- burst (currentROF).
-local function aimAt(dude, unit, vehicle)
-  dude.targetPointer = unit.id
-  dude.vehicleTarget = vehicle and 1 or 0
-  dude.targetDistance = distanceCheck2(dude, unit)
-  dude.aim = 1
-  local action = dude.weapon and dude.weapon.action
-  if (action == "semi" or action == "auto") and (dude.currentROF or 0) <= 0 then
-    dude.currentROF = Reaction.BURST
-  end
+-- Orders the soldier to fire at the unit through QuarterMaster's AI hook (QM.AI.target): the
+-- game's own targeting takes it, and he aims and fires with his own weapon.
+local function aimAt(dude, unit)
+  QM.AI.target(dude, unit)
   dude.rotation = math.atan2(dude.y - unit.y, dude.x - unit.x) + 1.5707
 end
 
@@ -172,8 +166,8 @@ local function stop(dude, s, unit, vehicle)
   s.active, s.target, s.vehicle = true, unit, vehicle
   s.timer, s.fired, s.lastRounds = Reaction.MAX_STOP, 0, rounds(dude)
   dude.temporaryStop = 1
-  if dude.bipod == 1 or (dude.primarySwap or "") ~= "" then dude.state = "proneAim" else dude.state = "aim" end
-  aimAt(dude, unit, vehicle)
+  aimAt(dude, unit)
+  -- The game picks its target when its action timer runs out: bring that to an aiming time.
   dude.actionTimer = math.min(tonumber(dude.actionTimer) or 0, aimTime(dude))
 
   if s.quiet >= Reaction.CALLOUT_QUIET then
@@ -233,10 +227,7 @@ function Reaction.update(dude, dt)
       local unit, _, vehicle = nearestVisible(dude)
       if not unit then return carryOn(dude, s) end
       s.target, s.vehicle = unit, vehicle
-      aimAt(dude, unit, vehicle)
-    elseif dude.aim ~= 1 or dude.targetPointer ~= s.target.id then
-      -- The game let go of the target (a bolt cycled, a burst ended): aim again.
-      aimAt(dude, s.target, s.vehicle)
+      aimAt(dude, unit)
     end
     dude.temporaryStop = 1
     return

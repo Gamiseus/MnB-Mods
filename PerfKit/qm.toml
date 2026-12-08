@@ -1,16 +1,15 @@
 [manifest]
-version = "1.4.0"
+version = "1.4.1"
 priority = 10
 
 [publish]
 repository = "Gamiseus/MnB-Mods"
 asset = "PerfKit.zip"
 
-# --- Modules --------------------------------------------------------------
-
 [[patches]]
 [patches.module]
 id = "perfkit:module_layer"
+group = "Modules"
 source = "perfkit_layer.lua"
 before = "main.lua"
 name = "includes/perfkit_layer"
@@ -18,6 +17,7 @@ name = "includes/perfkit_layer"
 [[patches]]
 [patches.module]
 id = "perfkit:module_decals"
+group = "Modules"
 source = "perfkit_decals.lua"
 before = "main.lua"
 name = "includes/perfkit_decals"
@@ -25,6 +25,7 @@ name = "includes/perfkit_decals"
 [[patches]]
 [patches.module]
 id = "perfkit:module_particles"
+group = "Modules"
 source = "perfkit_particles.lua"
 before = "main.lua"
 name = "includes/perfkit_particles"
@@ -32,6 +33,7 @@ name = "includes/perfkit_particles"
 [[patches]]
 [patches.module]
 id = "perfkit:module_atlas"
+group = "Modules"
 source = "perfkit_atlas.lua"
 before = "main.lua"
 name = "includes/perfkit_atlas"
@@ -39,6 +41,7 @@ name = "includes/perfkit_atlas"
 [[patches]]
 [patches.module]
 id = "perfkit:module_timing"
+group = "Modules"
 source = "perfkit_timing.lua"
 before = "main.lua"
 name = "includes/perfkit_timing"
@@ -46,6 +49,7 @@ name = "includes/perfkit_timing"
 [[patches]]
 [patches.module]
 id = "perfkit:module_near"
+group = "Modules"
 source = "perfkit_near.lua"
 before = "main.lua"
 name = "includes/perfkit_near"
@@ -53,6 +57,7 @@ name = "includes/perfkit_near"
 [[patches]]
 [patches.module]
 id = "perfkit:module_profiler"
+group = "Modules"
 source = "perfkit_profiler.lua"
 before = "main.lua"
 name = "includes/perfkit_profiler"
@@ -60,6 +65,7 @@ name = "includes/perfkit_profiler"
 [[patches]]
 [patches.module]
 id = "perfkit:module_main"
+group = "Modules"
 source = "perfkit.lua"
 before = "main.lua"
 name = "includes/perfkit"
@@ -68,19 +74,20 @@ name = "includes/perfkit"
 [[patches]]
 [patches.pattern]
 id = "perfkit:require"
+group = "Modules"
 target = "main.lua"
 pattern = 'require "includes/directives"'
 position = "after"
 payload = 'PerfKit = require "includes/perfkit"'
 stack = "first"
 
-# --- Drawing (includes/drawFiles.lua) --------------------------------------
 # Each of the game's three loops is replaced by one call. With the option off, the call
 # runs the game's own loop.
 
 [[patches]]
 [patches.pattern]
 id = "perfkit:draw_decals"
+group = "Drawing"
 name = "Decal loop"
 target = "includes/drawFiles.lua"
 pattern = '''
@@ -98,6 +105,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:draw_particles"
+group = "Drawing"
 name = "Particle loop"
 target = "includes/drawFiles.lua"
 pattern = '''
@@ -151,6 +159,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:draw_top_particles"
+group = "Drawing"
 name = "Top particle loop"
 target = "includes/drawFiles.lua"
 pattern = '''
@@ -172,6 +181,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:frame"
+group = "Drawing"
 target = "includes/drawFiles.lua"
 pattern = "--cues"
 position = "before"
@@ -181,7 +191,6 @@ payload = '''
 '''
 match_indent = true
 
-# --- Game loops (includes/urb_engine.lua) ----------------------------------
 # Same results as the game's own lines, computed with less work.
 
 # The once-a-second fire update tests every decal's name with a pattern search, for every
@@ -189,6 +198,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:fire_round_large"
+group = "Game loops"
 name = "Fire update: large live rounds"
 target = "includes/urb_engine.lua"
 pattern = 'if string.match(deco.name, "liveRoundLarge") and distanceCheck(deco.x, deco.y, firez.x, firez.y) < firez.size * 150 then'
@@ -200,6 +210,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:fire_round_med"
+group = "Game loops"
 name = "Fire update: medium live rounds"
 target = "includes/urb_engine.lua"
 pattern = 'elseif string.match(deco.name, "liveRoundMed") and distanceCheck(deco.x, deco.y, firez.x, firez.y) < firez.size * 150 then'
@@ -211,6 +222,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:fire_round_small"
+group = "Game loops"
 name = "Fire update: small live rounds"
 target = "includes/urb_engine.lua"
 pattern = 'elseif string.match(deco.name, "liveRoundSmall") and distanceCheck(deco.x, deco.y, firez.x, firez.y) < firez.size * 150 then'
@@ -224,6 +236,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:slowed_once"
+group = "Game loops"
 name = "slowedDown: look up the tactical buff once"
 target = "includes/urb_engine.lua"
 pattern = "function slowedDown(dude)"
@@ -236,6 +249,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:slowed_use"
+group = "Game loops"
 name = "slowedDown: use the answer"
 requires = ["perfkit:slowed_once"]
 target = "includes/urb_engine.lua"
@@ -245,7 +259,6 @@ times = 1
 payload = 'if(__pk_tactical) then'
 match_indent = true
 
-# --- Particle removal (includes/particlesSystem.lua) -------------------------
 # The game removes an expired particle with table.remove, moving every particle behind it.
 # PerfKit.Particles.kill marks it instead; the marked ones leave together when the update
 # returns. Called from anywhere else, kill() is the game's own removal.
@@ -253,6 +266,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:particle_kill"
+group = "Particle removal"
 name = "Particle update: remove expired particles in one pass"
 target = "includes/particlesSystem.lua"
 pattern = "table.remove(player.particles, i)"
@@ -264,6 +278,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:top_particle_kill"
+group = "Particle removal"
 name = "Top particle update: remove expired particles in one pass"
 target = "includes/particlesSystem.lua"
 pattern = "table.remove(player.topParticles, i)"
@@ -272,7 +287,6 @@ times = 1
 payload = "PerfKit.Particles.kill(player.topParticles, i, ticle)"
 match_indent = true
 
-# --- Ground area scans (includes/urb_engine.lua) -----------------------------
 # The game keeps trees, cover, water and buildings in one list (player.groundType) and
 # walks all of it for many questions. These patches ask the cheap part of each question
 # first, so the distance is only worked out for an area that could matter.
@@ -282,6 +296,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:building_kind_first"
+group = "Ground area scans"
 name = "Building checks: look at the kind of area before the distance"
 target = "includes/urb_engine.lua"
 pattern = "if(distanceCheck2(dude, player.groundType[u] ) < player.groundType[u].radius) then"
@@ -294,6 +309,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:slowed_kind_first"
+group = "Ground area scans"
 name = "slowedDown: look at the kind of area before the distance"
 target = "includes/urb_engine.lua"
 pattern = '''
@@ -313,6 +329,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:explosion_same_building_once"
+group = "Ground area scans"
 name = "Explosion damage: ask once whether soldier and explosion share a building"
 target = "includes/urb_engine.lua"
 pattern = '''
@@ -330,7 +347,6 @@ if((__pk_same ==  false and blastSave(dude, explo) == false) or
 '''
 match_indent = true
 
-# --- Enemies near a soldier (includes/urb_engine.lua) ------------------------
 # These three count the soldiers of another faction within a distance by walking every
 # soldier on the map. With the option on they ask PerfKit.Near, which looks only at the
 # soldiers sorted into the columns within reach. With it off the game's loop below runs.
@@ -338,6 +354,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_enemy_nearby"
+group = "Enemies near a soldier"
 name = "enemyNearby: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function enemyNearby(dude)"
@@ -350,6 +367,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_friendlies_close"
+group = "Enemies near a soldier"
 name = "friendliesCloseToTarget: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function friendliesCloseToTarget(target)"
@@ -362,6 +380,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_enemy_cqc"
+group = "Enemies near a soldier"
 name = "enemyCqc: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function enemyCqc(dude)"
@@ -371,7 +390,6 @@ payload = '''
   if PerfKit.Near.on then return PerfKit.Near.count(dude, 30, PerfKit.Near.reveal) end
 '''
 
-# --- Explosions (includes/urb_engine.lua) ------------------------------------
 # Every explosion runs exploDamageCheck for every soldier on the map.
 
 # sameBuilding: the second one asked about is the explosion. Its building is worked out
@@ -380,6 +398,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:same_building_explosion_first"
+group = "Explosions"
 name = "sameBuilding: the explosion's building first, and remembered"
 target = "includes/urb_engine.lua"
 pattern = '''
@@ -400,6 +419,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:blast_save_sound_later"
+group = "Explosions"
 name = "blastSave: copy the cover-save sound only when it plays"
 target = "includes/urb_engine.lua"
 pattern = '''
@@ -418,6 +438,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_axis_nearby"
+group = "Explosions"
 name = "axisNearby: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function axisNearby(dude)"
@@ -430,6 +451,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_allied_nearby"
+group = "Explosions"
 name = "alliedNearby: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function alliedNearby(dude)"
@@ -442,6 +464,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_allied_around"
+group = "Explosions"
 name = "alliedAround: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function alliedAround(dude)"
@@ -454,6 +477,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_allied_close_by"
+group = "Explosions"
 name = "alliedCloseBy: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function alliedCloseBy(dude)"
@@ -466,6 +490,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_friendly_nearby"
+group = "Explosions"
 name = "friendlyNearby: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function friendlyNearby(dude)"
@@ -478,6 +503,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_friendly_nearby2"
+group = "Explosions"
 name = "friendlyNearby2: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function friendlyNearby2(dude)"
@@ -490,6 +516,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_soldier_nearby"
+group = "Explosions"
 name = "soldierNearby: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = "function soldierNearby(dude)"
@@ -504,6 +531,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_check_obstruction"
+group = "Explosions"
 name = "checkObstruction: count from the per-frame sorting"
 target = "includes/urb_engine.lua"
 pattern = '''
@@ -528,6 +556,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_converted_id"
+group = "Explosions"
 name = "convertedId: look the soldier's place up"
 target = "includes/urb_engine.lua"
 pattern = "function convertedId(idzz)"
@@ -548,6 +577,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_propaganda"
+group = "Explosions"
 name = "propagandaGathering: skip when no pamphlet is on the map"
 target = "includes/urb_engine.lua"
 pattern = "function propagandaGathering(dude)"
@@ -557,14 +587,13 @@ payload = '''
   if PerfKit.Near.on and not PerfKit.Near.decalNamed("pamphletSmall") then return end
 '''
 
-# --- The AI's whole-army walks ---------------------------------------------------------
-
 # A machine gunner's target search writes a debug line for every enemy it passes over.
 # The game only prints it for one soldier, by name, but puts the text together, with a
 # distance worked out again, for every enemy on the map each time a gunner looks.
 [[patches]]
 [patches.pattern]
 id = "perfkit:gunner_debug_within"
+group = "Whole-army walks"
 name = "soldierAI: gunner debug text only when it is printed (within range)"
 target = "includes/ai.lua"
 pattern = 'ltDebug(soldier, "gunner debug: enemy within range ("..distanceCheck(soldier.x, soldier.y, player.deployedTroops[u].x, player.deployedTroops[u].y) ..") but not closer than current target ("..soldier.targetDistance ..")")'
@@ -576,6 +605,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:gunner_debug_beyond"
+group = "Whole-army walks"
 name = "soldierAI: gunner debug text only when it is printed (beyond range)"
 target = "includes/ai.lua"
 pattern = 'ltDebug(soldier, "gunner debug: enemy beyond range ("..distanceCheck(soldier.x, soldier.y, player.deployedTroops[u].x, player.deployedTroops[u].y) ..")")'
@@ -589,6 +619,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_original_six"
+group = "Whole-army walks"
 name = "numberOfOGs: count once per frame"
 target = "includes/urb_engine.lua"
 pattern = "function numberOfOGs()"
@@ -603,6 +634,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_allied_front"
+group = "Whole-army walks"
 name = "alliedFrontLine: read the front from the sorting"
 target = "includes/urb_engine.lua"
 pattern = "function alliedFrontLine()"
@@ -618,6 +650,7 @@ payload = '''
 [[patches]]
 [patches.pattern]
 id = "perfkit:near_closest_flagged"
+group = "Whole-army walks"
 name = "closestflaggedEnemy: try the nearest enemy first"
 target = "includes/urb_engine.lua"
 pattern = "function closestflaggedEnemy(dude)"

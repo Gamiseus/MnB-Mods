@@ -8,6 +8,11 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.4.1
+
+- patches are listed under groups on the launcher's Patches tab
+- sprite atlas: images QuarterMaster shows at another size than their pixels are no longer drawn at half size; ones it moves, turns or mirrors in their box stay out of the atlas
+
 ### 1.4.0
 
 - `alliedFrontLine` reads the front from the per-frame sorting instead of walking every soldier; with no flagged Allied soldier the game's own function answers
@@ -94,6 +99,13 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## Wayfinder
 
+### 1.3.0
+
+- fixed the enemy flowing round buildings instead of using their cover: paths treated every building but the one a soldier started in or was sent to as a wall (since 1.2.0, as four times the cost of open ground), where the game walks soldiers straight through buildings; a building's floor on the way now counts as cover, so soldiers pass through it and fight from it
+- Path Through Buildings now means walking through buildings as the game does; off, paths go round them as before
+- patches are listed under groups on the launcher's Patches tab
+- the navigation grid overlay's keybind id is `wayfinder_navgrid_overlay`; a key you had rebound for it goes back to Shift+F9
+
 ### 1.2.0
 
 - fixed soldiers getting stuck on dragon's teeth and other objects: the push-back that keeps them out of solid objects could pin a soldier in place for good; now a soldier held back gets a new path from where he stands, and one still held back after 2 s steps across, as the game itself allows
@@ -138,6 +150,11 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## TrueSight
 
+### 1.0.2
+
+- patches are listed under groups on the launcher's Patches tab
+- the line of sight overlay's keybind id is `true_sight_los_overlay`; a key you had rebound for it goes back to F10
+
 ### 1.0.1
 
 - release zip holds a single `TrueSight/` folder again (v2.0's zips had the files loose)
@@ -149,6 +166,11 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 - obstacle world rebuilt on change or every 10 frames, not every frame
 
 ## SquadTactics
+
+### 2.1.1
+
+- patches are listed under groups on the launcher's Patches tab
+- React To Contact gives its fire orders through QuarterMaster's AI hook (`QM.AI.target`) instead of setting the game's targeting fields itself; needs QuarterMaster 2.4.0
 
 ### 2.1.0
 
@@ -179,6 +201,12 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 - needs Wayfinder; uses TrueSight when present
 
 ## SeasonalEvents
+
+### 2.0.2
+
+- patches are listed under groups on the launcher's Patches tab
+- deaths come from QuarterMaster's `soldier_killed` event instead of three patches on the game's death and hand-to-hand code; Halloween's "Zombie Kills Only" reads the killer from it; needs QuarterMaster 2.4.0
+- event modules: `onDeath(dude, core, killer, weapon)`; `onCqcHit` is gone
 
 ### 2.0.1
 

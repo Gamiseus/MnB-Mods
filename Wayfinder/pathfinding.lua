@@ -112,8 +112,8 @@ for _, kind in ipairs(pathfinding.COLLISION_KINDS) do
   for _, name in ipairs(kind.names) do KIND_OF[name] = kind end
 end
 pathfinding.VAULT_COST = 6.0          -- an object soldiers may cross: crossed when going round costs more
-pathfinding.BUILDING_COST = 4.0       -- a building cell on a path through it: at CORRIDOR_MAX_COST, so no
-                                      -- shortcut cuts through, and the way round wins unless far longer
+pathfinding.BUILDING_COST = 0.85      -- a building's floor on a path through it: as cover, a little less than
+                                      -- open ground, since the game walks soldiers through buildings
 
 local navGrid = {
   originX = -256,
@@ -791,8 +791,9 @@ local function getEffectiveCellCost(idx, unit, isVehicle, startBldId, goalBldId,
         return 0.85
       end
     elseif navGrid.throughBuildingCost then
-      -- Through another building: allowed, at a cost, so a short way round still wins.
-      if base < navGrid.throughBuildingCost then base = navGrid.throughBuildingCost end
+      -- Through another building: its floor is cover on the way; wire, fire and mines in it
+      -- keep their own cost.
+      if base <= 1.0 then base = navGrid.throughBuildingCost end
     else
       return -1
     end
@@ -1298,7 +1299,7 @@ local function unitCellCost(g, job, idx)
     if bId == job.startBldId or bId == job.goalBldId then
       if base < 6.0 then return 0.85 end
     elseif g.throughBuildingCost then
-      if base < g.throughBuildingCost then base = g.throughBuildingCost end
+      if base <= 1.0 then base = g.throughBuildingCost end
     else
       return -1
     end

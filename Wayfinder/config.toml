@@ -30,7 +30,7 @@ id = "path_through_buildings"
 label = "Path Through Buildings"
 type = "checkbox"
 default = true
-description = "Paths may lead through a building when walking round it is far longer. Off: soldiers only enter the building they start in or are sent to"
+description = "Soldiers walk through buildings on the way, as in the game, and so take their cover. Off: paths go round buildings, and soldiers only enter the one they start in or are sent to"
 aliases = ["pathThroughBuildingsEnabled"]
 
 [[options]]
@@ -181,7 +181,7 @@ tab = "Wayfinder"
 description = "Hold while giving a move order: the soldiers walk straight to the spot, through wire or anything else, with no detour. A later order without the key uses pathfinding again"
 
 [[keybinds]]
-id = "navgrid_overlay"
+id = "wayfinder_navgrid_overlay"
 name = "Toggle Navigation Grid Overlay"
 category = "Diagnostics"
 default = "f9"

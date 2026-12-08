@@ -3,7 +3,7 @@
   "schema_version": 1,
   "id": "squad_tactics",
   "name": "Squad Tactics",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "game_version": ">=0.5.3",
   "authors": [
     "Gamiseus"
@@ -40,6 +40,7 @@
     "shared_field:pathQueue"
   ],
   "qm_features": [
-    "apply_as"
+    "apply_as",
+    "ai_hook"
   ]
 }

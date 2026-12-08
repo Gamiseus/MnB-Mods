@@ -1,11 +1,11 @@
 # Wayfinder
 
-A* pathfinding for infantry and vehicles on a 16 px grid. Units route around solid objects, buildings, trees, wire, fire and known mines. Paths are solved on a background thread. This changes how units move.
+A* pathfinding for infantry and vehicles on a 16 px grid. Units route around solid objects, trees, wire, fire and known mines, and walk through buildings as the game has them do. Paths are solved on a background thread. This changes how units move.
 
 The grid is built from the game's own objects:
 
 - Solid objects whose collision is on (see the collision options below), by the size of their sprites, scaled and turned as the game draws them: dragon's teeth, hedgehogs, barricades, barrel and breastwork walls, fences, palisades, cars, carts, trucks, tractors, wagons, cannons, radar bases, stacks and piles, hay, crates, barrels, wheelbarrows and tombs. A soldier's width round each is kept clear, so paths do not brush them.
-- Buildings can be entered; paths lead through one only when going round is far longer.
+- Buildings are walked through, as in the game: a building's floor on the way counts as cover, so soldiers pass through it and use it.
 - Rocks are walkable, as in the game (soldiers can stand on them); vehicles go round.
 - Wire and entanglements are costly; soldiers who can cut wire go through.
 - Trees, mud, water and slopes cost a little more; fires and known mines a lot.
@@ -18,7 +18,7 @@ Collision options:
 
 - **Infantry Collision** (on): solid objects stop soldiers, who walk round them. Off, soldiers can cross anything, as in the game; paths still prefer to go round.
 - **Fine Tuned Collisions**: a submenu with one switch per kind of object: Dragon's Teeth, Hedgehogs And Obstacles, Barricades, Low Walls, Fences, Palisades, Vehicles And Wagons, Cannons, Radar Bases, Stacks And Piles, Hay, Crates And Barrels, Tombs. On, that kind stops soldiers; off, they can cross it, and paths cross it only when going round is longer. Low Walls and Fences are off by default: maps lay them in lines across the field as cover to climb over. Vehicles go round every kind.
-- **Path Through Buildings** (on): paths may lead through a building when walking round it is far longer. Off, soldiers only enter the building they start in or are sent to.
+- **Path Through Buildings** (on): soldiers walk through buildings on the way, as in the game, and so take their cover. Off, paths go round buildings, and soldiers only enter the one they start in or are sent to.
 
 Two ways to have your soldiers walk straight where you send them:
 
@@ -43,6 +43,6 @@ For other mods, the global `pathfinding`:
 | `COLLISION_KINDS` | The kinds of solid object, each with its option alias, default and placeable names. |
 | `collides(name)` | Whether a placeable of that name stops soldiers, by the options. |
 
-The grid's settings are fields on `pathfinding`: `CELL_SIZE` (16 px), `BODY_RADIUS` (8 px kept clear round solid objects), `MARGIN_COST`, `VAULT_COST` (an object soldiers may cross), `BUILDING_COST` (a building cell on a path through it), `CORRIDOR_MAX_COST`, `MAX_EXPANSIONS`, `NEAREST_SEARCH`, `UNSTICK_REPLAN` (0.4 s) and `UNSTICK_PASS` (2 s).
+The grid's settings are fields on `pathfinding`: `CELL_SIZE` (16 px), `BODY_RADIUS` (8 px kept clear round solid objects), `MARGIN_COST`, `VAULT_COST` (an object soldiers may cross), `BUILDING_COST` (a building's floor on a path through it), `CORRIDOR_MAX_COST`, `MAX_EXPANSIONS`, `NEAREST_SEARCH`, `UNSTICK_REPLAN` (0.4 s) and `UNSTICK_PASS` (2 s).
 
 The mod keeps its state on units in `pathQueue`, `_pfGoalX`, `_pfGoalY` and `_pfRecheckTimer`.

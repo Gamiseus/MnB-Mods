@@ -1,0 +1,3052 @@
+#:schema https://gamiseus.github.io/schemas/structures.schema.json
+# Walls, windows and doors of the game's buildings. Points are the floor image's pixels, 0, 0 its
+# middle, y down.
+
+# The church: stone nave with three windows a side, a round apse with two windows, and its door
+# in the east end behind the porch steps. Fortified, sandbags line the inside of its walls;
+# destroyed, its walls stand low and broken, the apse is a ring of rubble, and fallen pews lie
+# across the floor.
+[[church.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-300, -115.5], [414, -115.5]]
+thickness = 12
+
+[[church.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-300, 174.5], [414, 174.5]]
+thickness = 14
+
+[[church.zones]]
+name = "east wall"
+kind = "wall"
+line = [[406.5, -121], [406.5, 181]]
+thickness = 16
+
+[[church.zones]]
+name = "apse"
+kind = "wall"
+line = [[-300, -115.5], [-375, -96]]
+thickness = 14
+
+[[church.zones]]
+name = "north apse window"
+kind = "window"
+line = [[-375, -96], [-430, -45]]
+thickness = 14
+
+[[church.zones]]
+name = "apse"
+kind = "wall"
+line = [[-430, -45], [-450, 30]]
+thickness = 14
+
+[[church.zones]]
+name = "apse"
+kind = "wall"
+line = [[-450, 30], [-430, 105]]
+thickness = 14
+
+[[church.zones]]
+name = "south apse window"
+kind = "window"
+line = [[-430, 105], [-375, 156]]
+thickness = 14
+
+[[church.zones]]
+name = "apse"
+kind = "wall"
+line = [[-375, 156], [-300, 174.5]]
+thickness = 14
+
+[[church.zones]]
+name = "north window 1"
+kind = "window"
+line = [[-168, -115.5], [-109, -115.5]]
+thickness = 14
+cover = 60
+facing = "out"
+when = ["standing", "fortified", "destroyed"]
+
+[[church.zones]]
+name = "north window 2"
+kind = "window"
+line = [[22, -115.5], [81, -115.5]]
+thickness = 14
+cover = 60
+facing = "out"
+when = ["standing", "fortified", "destroyed"]
+
+[[church.zones]]
+name = "north window 3"
+kind = "window"
+line = [[212, -115.5], [271, -115.5]]
+thickness = 14
+cover = 60
+facing = "out"
+when = ["standing", "fortified", "destroyed"]
+
+[[church.zones]]
+name = "south window 1"
+kind = "window"
+line = [[-168, 174.5], [-109, 174.5]]
+thickness = 16
+cover = 60
+facing = "out"
+when = ["standing", "fortified", "destroyed"]
+
+[[church.zones]]
+name = "south window 2"
+kind = "window"
+line = [[22, 174.5], [81, 174.5]]
+thickness = 16
+cover = 60
+facing = "out"
+when = ["standing", "fortified", "destroyed"]
+
+[[church.zones]]
+name = "south window 3"
+kind = "window"
+line = [[212, 174.5], [271, 174.5]]
+thickness = 16
+cover = 60
+facing = "out"
+when = ["standing", "fortified", "destroyed"]
+
+[[church.zones]]
+name = "east door"
+kind = "door"
+line = [[406.5, 10], [406.5, 70]]
+thickness = 18
+
+[[church.zones]]
+name = "altar"
+box = [-349, -24, -289, 77]
+cover = 65
+move = false
+when = ["standing", "fortified", "destroyed"]
+
+[[church.zones]]
+name = "pew"
+line = [[-180.1, -84.2], [-163.2, 13.1]]
+thickness = 33
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[-187.4, 153.7], [-177.8, 56.4]]
+thickness = 33
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[-62.7, 20.4], [-39, -74.6]]
+thickness = 33
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[-0.5, 150.7], [37.5, 59.3]]
+thickness = 33
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[58.4, -77.9], [60.8, 19.7]]
+thickness = 34
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[123.8, 17.2], [168.4, 105]]
+thickness = 32
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[174.9, 3.7], [201.2, -91.7]]
+thickness = 33
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[284, -76.2], [335.7, 6.6]]
+thickness = 32
+cover = 55
+
+[[church.zones]]
+name = "pew"
+line = [[297.3, 155.7], [321.2, 60.2]]
+thickness = 34
+cover = 55
+
+[[church.zones]]
+name = "sandbags north"
+line = [[-300, -98.5], [400, -98.5]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags south"
+line = [[-300, 161], [400, 161]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags east"
+line = [[396.5, -104], [396.5, -2]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags east"
+line = [[396.5, 70], [396.5, 166]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags apse"
+line = [[-300, -104], [-345, -95]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags apse"
+line = [[-345, -95], [-400, -55]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags apse"
+line = [[-400, -55], [-422, 0]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags apse"
+line = [[-422, 0], [-422, 60]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags apse"
+line = [[-422, 60], [-400, 115]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags apse"
+line = [[-400, 115], [-360, 150]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "sandbags apse"
+line = [[-360, 150], [-300, 162]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[church.zones]]
+name = "broken north wall"
+line = [[-300, -115.5], [414, -115.5]]
+thickness = 12
+cover = 50
+facing = "out"
+when = "destroyed"
+
+[[church.zones]]
+name = "broken south wall"
+line = [[-300, 174.5], [414, 174.5]]
+thickness = 14
+cover = 50
+facing = "out"
+when = "destroyed"
+
+[[church.zones]]
+name = "broken east wall"
+line = [[406.5, -121], [406.5, 181]]
+thickness = 16
+cover = 50
+facing = "out"
+when = "destroyed"
+
+[[church.zones]]
+name = "apse rubble"
+line = [[-300, -115.5], [-375, -96]]
+thickness = 22
+cover = 25
+when = "destroyed"
+
+[[church.zones]]
+name = "apse rubble"
+line = [[-375, -96], [-430, -45]]
+thickness = 22
+cover = 25
+when = "destroyed"
+
+[[church.zones]]
+name = "apse rubble"
+line = [[-430, -45], [-450, 30]]
+thickness = 22
+cover = 25
+when = "destroyed"
+
+[[church.zones]]
+name = "apse rubble"
+line = [[-450, 30], [-430, 105]]
+thickness = 22
+cover = 25
+when = "destroyed"
+
+[[church.zones]]
+name = "apse rubble"
+line = [[-430, 105], [-375, 156]]
+thickness = 22
+cover = 25
+when = "destroyed"
+
+[[church.zones]]
+name = "apse rubble"
+line = [[-375, 156], [-300, 174.5]]
+thickness = 22
+cover = 25
+when = "destroyed"
+
+[[church.zones]]
+name = "fallen pew"
+line = [[-274.4, 144.7], [-228.1, 56.8]]
+thickness = 33
+cover = 55
+when = "destroyed"
+
+[[church.zones]]
+name = "fallen pew"
+line = [[-213.5, -206.2], [-123.5, -166.9]]
+thickness = 30
+cover = 55
+when = "destroyed"
+
+[[church.zones]]
+name = "fallen pew"
+line = [[279.5, 148.5], [373.5, 148.5]]
+thickness = 32
+cover = 55
+when = "destroyed"
+
+[[church.zones]]
+name = "fallen pew"
+line = [[329.3, -99.9], [379.6, -15.6]]
+thickness = 33
+cover = 55
+when = "destroyed"
+
+[[church.zones]]
+name = "fallen pew"
+line = [[-183.1, 32.2], [-95.7, -16.9]]
+thickness = 31
+cover = 55
+when = "destroyed"
+
+[[church.zones]]
+name = "ruin floor"
+box = [-300, -110, 400, 166]
+cover = 25
+when = "destroyed"
+
+[[church.zones]]
+name = "ruin floor"
+circle = [-300, 33, 150]
+cover = 25
+when = "destroyed"
+
+# The small house: a cottage with its door in the middle of the north front, a window either
+# side of it, and two windows at the back; the gable ends are blind. Fortified, stones line the
+# inside of its walls; destroyed, the south wall still stands, the side walls are broken and the
+# front is mostly rubble.
+[smallHouse]
+
+[[smallHouse.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-145, -96], [142, -96]]
+thickness = 13
+
+[[smallHouse.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-145, 95.5], [142, 95.5]]
+thickness = 11
+
+[[smallHouse.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-139, -102.5], [-139, 100.5]]
+thickness = 12
+
+[[smallHouse.zones]]
+name = "east wall"
+kind = "wall"
+line = [[136, -102.5], [136, 100.5]]
+thickness = 12
+
+[[smallHouse.zones]]
+name = "door"
+kind = "door"
+line = [[-24, -96], [20, -96]]
+thickness = 15
+
+[[smallHouse.zones]]
+name = "north window west"
+kind = "window"
+line = [[-105, -96], [-75, -96]]
+thickness = 15
+cover = 60
+facing = "out"
+
+[[smallHouse.zones]]
+name = "north window east"
+kind = "window"
+line = [[71, -96], [101, -96]]
+thickness = 15
+cover = 60
+facing = "out"
+
+[[smallHouse.zones]]
+name = "south window west"
+kind = "window"
+line = [[-85, 95.5], [-55, 95.5]]
+thickness = 13
+cover = 60
+facing = "out"
+
+[[smallHouse.zones]]
+name = "south window east"
+kind = "window"
+line = [[51, 95.5], [81, 95.5]]
+thickness = 13
+cover = 60
+facing = "out"
+
+[[smallHouse.zones]]
+name = "stones north"
+line = [[-130, -84], [130, -84]]
+thickness = 13
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[smallHouse.zones]]
+name = "stones south"
+line = [[-130, 79], [130, 79]]
+thickness = 14
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[smallHouse.zones]]
+name = "stones west"
+line = [[-122.5, -90], [-122.5, 86]]
+thickness = 15
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[smallHouse.zones]]
+name = "stones east"
+line = [[121, -90], [121, 86]]
+thickness = 16
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[smallHouse.zones]]
+name = "broken south wall"
+line = [[-145, 95.5], [142, 95.5]]
+thickness = 11
+cover = 50
+facing = "out"
+when = "destroyed"
+
+[[smallHouse.zones]]
+name = "broken west wall"
+line = [[-139, -102.5], [-139, 100.5]]
+thickness = 12
+cover = 40
+facing = "out"
+when = "destroyed"
+
+[[smallHouse.zones]]
+name = "broken east wall"
+line = [[136, -102.5], [136, 100.5]]
+thickness = 12
+cover = 40
+facing = "out"
+when = "destroyed"
+
+[[smallHouse.zones]]
+name = "rubble of the front"
+line = [[-145, -96], [142, -96]]
+thickness = 13
+cover = 25
+facing = "out"
+when = "destroyed"
+
+[[smallHouse.zones]]
+name = "ruin floor"
+box = [-133, -90, 130, 90]
+cover = 25
+when = "destroyed"
+
+
+# The tiny house: a log cabin; its door in the middle of the south wall and a small window in
+# each of the others. Fortified, stones line the inside of its walls; destroyed, its logs lie
+# fallen across the floor, still cover.
+[[tinyHouse.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-89, -78.5], [87, -78.5]]
+thickness = 18
+
+[[tinyHouse.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-89, 75.5], [87, 75.5]]
+thickness = 18
+
+[[tinyHouse.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-80, -87.5], [-80, 84.5]]
+thickness = 18
+
+[[tinyHouse.zones]]
+name = "east wall"
+kind = "wall"
+line = [[78, -87.5], [78, 84.5]]
+thickness = 18
+
+[[tinyHouse.zones]]
+name = "door"
+kind = "door"
+line = [[-17, 75.5], [17, 75.5]]
+thickness = 20
+
+[[tinyHouse.zones]]
+name = "north window"
+kind = "window"
+line = [[-15, -78.5], [15, -78.5]]
+thickness = 20
+cover = 60
+facing = "out"
+
+[[tinyHouse.zones]]
+name = "west window"
+kind = "window"
+line = [[-80, -15], [-80, 15]]
+thickness = 20
+cover = 60
+facing = "out"
+
+[[tinyHouse.zones]]
+name = "east window"
+kind = "window"
+line = [[78, -15], [78, 15]]
+thickness = 20
+cover = 60
+facing = "out"
+
+[[tinyHouse.zones]]
+name = "stones north"
+line = [[-70, -61.5], [70, -61.5]]
+thickness = 13
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[tinyHouse.zones]]
+name = "stones south"
+line = [[-70, 60], [70, 60]]
+thickness = 14
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[tinyHouse.zones]]
+name = "stones west"
+line = [[-65, -68], [-65, 68]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[tinyHouse.zones]]
+name = "stones east"
+line = [[65, -68], [65, 68]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[tinyHouse.zones]]
+name = "fallen log"
+line = [[-100, -90], [-130, 80]]
+thickness = 20
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[tinyHouse.zones]]
+name = "fallen log"
+line = [[-95, -95], [90, -80]]
+thickness = 20
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[tinyHouse.zones]]
+name = "fallen log"
+line = [[-10, -82], [100, 75]]
+thickness = 20
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[tinyHouse.zones]]
+name = "fallen log"
+line = [[40, -75], [130, 60]]
+thickness = 20
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[tinyHouse.zones]]
+name = "fallen log"
+line = [[-95, 82], [90, 82]]
+thickness = 20
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[tinyHouse.zones]]
+name = "ruin floor"
+box = [-75, -75, 70, 70]
+cover = 25
+when = ["destroyed"]
+
+
+# The big house: an L of stone walls, its door in the east face of the north wing behind the
+# step; two windows in the west wall and in the south wall, one in the north wall, the east wall
+# of the south wing and the wall between the wings. Fortified, stones line the inside of its
+# walls; destroyed, its walls stand broken round the floor.
+[[bigHouse.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-155.5, -136], [22.5, -136]]
+thickness = 11
+
+[[bigHouse.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-149.5, -141.5], [-149.5, 140.5]]
+thickness = 12
+
+[[bigHouse.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-155.5, 134], [154.5, 134]]
+thickness = 13
+
+[[bigHouse.zones]]
+name = "east wall of the north wing"
+kind = "wall"
+line = [[16.5, -141.5], [16.5, 27]]
+thickness = 12
+
+[[bigHouse.zones]]
+name = "wall between the wings"
+kind = "wall"
+line = [[10.5, 21], [154.5, 21]]
+thickness = 12
+
+[[bigHouse.zones]]
+name = "east wall"
+kind = "wall"
+line = [[149, 15], [149, 140.5]]
+thickness = 12
+
+[[bigHouse.zones]]
+name = "door"
+kind = "door"
+line = [[16.5, -75], [16.5, -35]]
+thickness = 14
+
+[[bigHouse.zones]]
+name = "north window"
+kind = "window"
+line = [[-90, -136], [-60, -136]]
+thickness = 13
+cover = 60
+facing = "out"
+
+[[bigHouse.zones]]
+name = "west window north"
+kind = "window"
+line = [[-149.5, -90], [-149.5, -60]]
+thickness = 14
+cover = 60
+facing = "out"
+
+[[bigHouse.zones]]
+name = "west window south"
+kind = "window"
+line = [[-149.5, 50], [-149.5, 80]]
+thickness = 14
+cover = 60
+facing = "out"
+
+[[bigHouse.zones]]
+name = "south window west"
+kind = "window"
+line = [[-100, 134], [-70, 134]]
+thickness = 15
+cover = 60
+facing = "out"
+
+[[bigHouse.zones]]
+name = "south window east"
+kind = "window"
+line = [[60, 134], [90, 134]]
+thickness = 15
+cover = 60
+facing = "out"
+
+[[bigHouse.zones]]
+name = "east window"
+kind = "window"
+line = [[149, 60], [149, 90]]
+thickness = 14
+cover = 60
+facing = "out"
+
+[[bigHouse.zones]]
+name = "window between the wings"
+kind = "window"
+line = [[70, 21], [100, 21]]
+thickness = 14
+cover = 60
+facing = "out"
+
+[[bigHouse.zones]]
+name = "stones west"
+line = [[-137, -128], [-137, 125]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[bigHouse.zones]]
+name = "stones north"
+line = [[-137, -125], [6, -125]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[bigHouse.zones]]
+name = "stones east of the north wing"
+line = [[6, -125], [6, 33]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[bigHouse.zones]]
+name = "stones between the wings"
+line = [[6, 33], [140, 33]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[bigHouse.zones]]
+name = "stones east"
+line = [[137, 33], [137, 122]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[bigHouse.zones]]
+name = "stones south"
+line = [[-137, 121], [140, 121]]
+thickness = 12
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[bigHouse.zones]]
+name = "broken north wall"
+line = [[-155.5, -136], [22.5, -136]]
+thickness = 11
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[bigHouse.zones]]
+name = "broken west wall"
+line = [[-149.5, -141.5], [-149.5, 140.5]]
+thickness = 12
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[bigHouse.zones]]
+name = "broken south wall"
+line = [[-155.5, 134], [154.5, 134]]
+thickness = 13
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[bigHouse.zones]]
+name = "broken east wall"
+line = [[16.5, -141.5], [16.5, 27]]
+thickness = 12
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[bigHouse.zones]]
+name = "broken wall between the wings"
+line = [[10.5, 21], [154.5, 21]]
+thickness = 12
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[bigHouse.zones]]
+name = "broken east wall"
+line = [[149, 15], [149, 140.5]]
+thickness = 12
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[bigHouse.zones]]
+name = "ruin floor"
+box = [-143.5, -130.5, 10.5, 127.5]
+cover = 25
+when = ["destroyed"]
+
+[[bigHouse.zones]]
+name = "ruin floor"
+box = [10.5, 27, 143, 127.5]
+cover = 25
+when = ["destroyed"]
+
+
+# The farmhouse: stone walls with two windows in each long wall, its door in the south wall
+# above the steps, the hearth along the north wall and a dresser at the east end. Destroyed, its
+# walls stand broken and the hearth still stands.
+[[farmHouse.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-225.5, -94], [224.5, -94]]
+thickness = 8
+
+[[farmHouse.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-225.5, 75.5], [224.5, 75.5]]
+thickness = 9
+
+[[farmHouse.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-219.5, -98], [-219.5, 80]]
+thickness = 12
+
+[[farmHouse.zones]]
+name = "east wall"
+kind = "wall"
+line = [[218.5, -98], [218.5, 80]]
+thickness = 11
+
+[[farmHouse.zones]]
+name = "north window west"
+kind = "window"
+line = [[-163.5, -94], [-115.5, -94]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[farmHouse.zones]]
+name = "north window east"
+kind = "window"
+line = [[116.5, -94], [166.5, -94]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[farmHouse.zones]]
+name = "south window west"
+kind = "window"
+line = [[-163.5, 75.5], [-115.5, 75.5]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[farmHouse.zones]]
+name = "south window east"
+kind = "window"
+line = [[116.5, 75.5], [166.5, 75.5]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[farmHouse.zones]]
+name = "door"
+kind = "door"
+line = [[-28, 75.5], [22, 75.5]]
+thickness = 12
+
+[[farmHouse.zones]]
+name = "hearth"
+box = [-65, -88, 66, -50]
+move = false
+cover = 65
+when = ["standing", "fortified", "destroyed"]
+
+[[farmHouse.zones]]
+name = "dresser"
+box = [180, -63, 212, 30]
+move = false
+cover = 60
+
+[[farmHouse.zones]]
+name = "broken north wall"
+line = [[-225.5, -94], [224.5, -94]]
+thickness = 8
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[farmHouse.zones]]
+name = "broken south wall"
+line = [[-225.5, 75.5], [224.5, 75.5]]
+thickness = 9
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[farmHouse.zones]]
+name = "broken west wall"
+line = [[-219.5, -98], [-219.5, 80]]
+thickness = 12
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[farmHouse.zones]]
+name = "broken east wall"
+line = [[218.5, -98], [218.5, 80]]
+thickness = 11
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[farmHouse.zones]]
+name = "ruin floor"
+box = [-213.5, -90, 212.5, 71.5]
+cover = 25
+when = ["destroyed"]
+
+
+# The barn: plank walls, its doors standing open across the west end; a water trough, a stack of
+# hay bales and a heap of loose hay inside. Destroyed, its walls are broken and leaning, two
+# crates and the hay bales lie about.
+[[barn.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-162, -119.5], [184.5, -119.5]]
+thickness = 10
+
+[[barn.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-162, 47.5], [184.5, 47.5]]
+thickness = 14
+
+[[barn.zones]]
+name = "east wall"
+kind = "wall"
+line = [[179.5, -124], [179.5, 55]]
+thickness = 9
+
+[[barn.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-156, -124], [-156, 55]]
+thickness = 12
+
+[[barn.zones]]
+name = "west doors"
+kind = "opening"
+line = [[-156, -105], [-156, 38]]
+thickness = 14
+
+[[barn.zones]]
+name = "trough"
+box = [-106.5, -104, -44.5, -78]
+move = false
+cover = 55
+
+[[barn.zones]]
+name = "hay bales"
+box = [-83, -1, 17, 41]
+move = false
+cover = 60
+
+[[barn.zones]]
+name = "loose hay"
+box = [75, -5, 175, 45]
+cover = 30
+
+[[barn.zones]]
+name = "broken north wall"
+line = [[-162, -119.5], [184.5, -119.5]]
+thickness = 10
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[barn.zones]]
+name = "broken south wall"
+line = [[-162, 47.5], [184.5, 47.5]]
+thickness = 14
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[barn.zones]]
+name = "broken east wall"
+line = [[179.5, -124], [179.5, 55]]
+thickness = 9
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[barn.zones]]
+name = "crate"
+poly = [[-210.5, -21.5], [-247.9, -81.5], [-218, -100.2], [-180.5, -40.2]]
+move = false
+cover = 60
+when = ["destroyed"]
+
+[[barn.zones]]
+name = "crate"
+poly = [[-209.6, 2.5], [-164.7, -23.2], [-140.9, 18.6], [-185.8, 44.3]]
+move = false
+cover = 60
+when = ["destroyed"]
+
+[[barn.zones]]
+name = "ruin floor"
+box = [-150, -114, 175, 42]
+cover = 25
+when = ["destroyed"]
+
+
+# The workshop: brick walls, its wide doors open at both ends, two workbenches down the middle
+# and a stack of tyres. Destroyed, its plank walls are broken and the benches thrown askew.
+[[workshop.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-142, -118], [143, -118]]
+thickness = 17
+
+[[workshop.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-142, 117], [143, 117]]
+thickness = 17
+
+[[workshop.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-133.5, -126], [-133.5, 125]]
+thickness = 17
+
+[[workshop.zones]]
+name = "east wall"
+kind = "wall"
+line = [[134, -126], [134, 125]]
+thickness = 17
+
+[[workshop.zones]]
+name = "west doors"
+kind = "opening"
+line = [[-133.5, -78], [-133.5, 70]]
+thickness = 19
+
+[[workshop.zones]]
+name = "east doors"
+kind = "opening"
+line = [[134, -78], [134, 70]]
+thickness = 19
+
+[[workshop.zones]]
+name = "workbench"
+box = [-88, -51, 92, -21]
+move = false
+cover = 60
+
+[[workshop.zones]]
+name = "workbench"
+box = [-88, 17.5, 92, 47.5]
+move = false
+cover = 60
+
+[[workshop.zones]]
+name = "tyres"
+box = [-115, 72, -60, 108]
+cover = 50
+
+[[workshop.zones]]
+name = "broken north wall"
+line = [[-135, -98], [135, -98]]
+thickness = 14
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[workshop.zones]]
+name = "broken south wall"
+line = [[-135, 120], [135, 120]]
+thickness = 12
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[workshop.zones]]
+name = "broken west wall"
+line = [[-134, -105], [-134, 125]]
+thickness = 14
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[workshop.zones]]
+name = "broken east wall"
+line = [[140, -105], [140, 125]]
+thickness = 14
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[workshop.zones]]
+name = "workbench"
+poly = [[-84.9, -75.4], [94, -26.4], [85.6, 4.4], [-93.3, -44.6]]
+move = false
+cover = 60
+when = ["destroyed"]
+
+[[workshop.zones]]
+name = "workbench"
+poly = [[-54.5, -41.4], [78.3, 85.7], [56.2, 108.7], [-76.6, -18.4]]
+move = false
+cover = 60
+when = ["destroyed"]
+
+[[workshop.zones]]
+name = "ruin floor"
+box = [-118, -92, 125, 114]
+cover = 25
+when = ["destroyed"]
+
+
+# The manor: three rooms in an H, stone walls, two windows in the north and south walls of the
+# end rooms, one in the west wall of the hall (its frame lies blown out below it), the front door
+# in the hall's east wall. The hall is open to both end rooms. Hearths in the north room and the
+# hall, a map table, and three beds in the south room. Destroyed, its walls stand broken and the
+# hearths still stand.
+[[manor.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-226, -313.5], [224, -313.5]]
+thickness = 8
+
+[[manor.zones]]
+name = "north room west wall"
+kind = "wall"
+line = [[-220, -318], [-220, -144]]
+thickness = 9
+
+[[manor.zones]]
+name = "north room east wall"
+kind = "wall"
+line = [[220, -318], [220, -144]]
+thickness = 9
+
+[[manor.zones]]
+name = "north room south wall west"
+kind = "wall"
+line = [[-226, -148], [-143, -148]]
+thickness = 8
+
+[[manor.zones]]
+name = "north room south wall east"
+kind = "wall"
+line = [[140, -148], [224, -148]]
+thickness = 8
+
+[[manor.zones]]
+name = "hall west wall"
+kind = "wall"
+line = [[-143, -152], [-143, 180]]
+thickness = 9
+
+[[manor.zones]]
+name = "hall east wall"
+kind = "wall"
+line = [[140, -152], [140, 180]]
+thickness = 9
+
+[[manor.zones]]
+name = "south room north wall west"
+kind = "wall"
+line = [[-222, 176], [-143, 176]]
+thickness = 8
+
+[[manor.zones]]
+name = "south room north wall east"
+kind = "wall"
+line = [[140, 176], [218, 176]]
+thickness = 8
+
+[[manor.zones]]
+name = "south room west wall"
+kind = "wall"
+line = [[-218, 172], [-218, 347.5]]
+thickness = 9
+
+[[manor.zones]]
+name = "south room east wall"
+kind = "wall"
+line = [[214, 172], [214, 347.5]]
+thickness = 9
+
+[[manor.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-222, 343.5], [218, 343.5]]
+thickness = 8
+
+[[manor.zones]]
+name = "north window west"
+kind = "window"
+line = [[-165, -313.5], [-118, -313.5]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[manor.zones]]
+name = "north window east"
+kind = "window"
+line = [[112, -313.5], [168, -313.5]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[manor.zones]]
+name = "south window west"
+kind = "window"
+line = [[-170, 343.5], [-120, 343.5]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[manor.zones]]
+name = "south window east"
+kind = "window"
+line = [[105, 343.5], [160, 343.5]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[manor.zones]]
+name = "hall window"
+kind = "window"
+line = [[-143, -105], [-143, -65]]
+thickness = 12
+cover = 60
+facing = "out"
+
+[[manor.zones]]
+name = "front door"
+kind = "door"
+line = [[140, -25], [140, 55]]
+thickness = 13
+
+[[manor.zones]]
+name = "north hearth"
+box = [-62, -310, 65, -268]
+move = false
+cover = 65
+when = ["standing", "fortified", "destroyed"]
+
+[[manor.zones]]
+name = "hall hearth"
+box = [-132, -26.5, -100, 66.5]
+move = false
+cover = 65
+when = ["standing", "fortified", "destroyed"]
+
+[[manor.zones]]
+name = "map table"
+box = [-60, -242, 32, -195]
+cover = 50
+
+[[manor.zones]]
+name = "map table"
+box = [-215, 218, -168, 300]
+cover = 50
+
+[[manor.zones]]
+name = "bed"
+box = [-95, 240, -50, 332]
+cover = 45
+
+[[manor.zones]]
+name = "bed"
+box = [-25, 245, 15, 332]
+cover = 45
+
+[[manor.zones]]
+name = "bed"
+box = [40, 240, 95, 322]
+cover = 45
+
+[[manor.zones]]
+name = "broken north wall"
+line = [[-226, -313.5], [224, -313.5]]
+thickness = 8
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "broken north room walls"
+line = [[-220, -318], [-220, -144]]
+thickness = 9
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "broken north room walls"
+line = [[220, -318], [220, -144]]
+thickness = 9
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "broken hall walls"
+line = [[-143, -152], [-143, 180]]
+thickness = 9
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "broken hall walls"
+line = [[140, -152], [140, 180]]
+thickness = 9
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "broken south room walls"
+line = [[-218, 172], [-218, 347.5]]
+thickness = 9
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "broken south room walls"
+line = [[214, 172], [214, 347.5]]
+thickness = 9
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "broken south wall"
+line = [[-222, 343.5], [218, 343.5]]
+thickness = 8
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "ruin floor"
+box = [-215, -309, 215, -144]
+cover = 25
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "ruin floor"
+box = [-138, -144, 135, 172]
+cover = 25
+when = ["destroyed"]
+
+[[manor.zones]]
+name = "ruin floor"
+box = [-213, 180, 209, 339]
+cover = 25
+when = ["destroyed"]
+
+
+# The mausoleum: thick stone walls, blind but for its door in the west face between two urns, and
+# the stone tomb in the middle. Destroyed, its walls are a ring of fallen stone and the tomb still
+# lies there.
+[[mausoleum.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-103, -78], [127, -78]]
+thickness = 13
+
+[[mausoleum.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-103, 75.5], [127, 75.5]]
+thickness = 11
+
+[[mausoleum.zones]]
+name = "east wall"
+kind = "wall"
+line = [[120, -84.5], [120, 80.5]]
+thickness = 15
+
+[[mausoleum.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-103, -84.5], [-103, 80.5]]
+thickness = 12
+
+[[mausoleum.zones]]
+name = "door"
+kind = "door"
+line = [[-103, -28], [-103, 28]]
+thickness = 14
+
+[[mausoleum.zones]]
+name = "urn"
+circle = [-83, -46, 14]
+move = false
+cover = 60
+
+[[mausoleum.zones]]
+name = "urn"
+circle = [-83, 50, 14]
+move = false
+cover = 60
+
+[[mausoleum.zones]]
+name = "tomb"
+box = [-28, -28, 90, 25]
+move = false
+cover = 70
+
+[[mausoleum.zones]]
+name = "fallen stones"
+poly = [[-110, -70], [20, -100], [130, -55], [130, 75], [20, 90], [-130, 70]]
+cover = 25
+when = ["destroyed"]
+
+[[mausoleum.zones]]
+name = "tomb"
+poly = [[-40, -25], [65, -25], [68, 28], [-38, 30]]
+move = false
+cover = 70
+when = ["destroyed"]
+
+
+# The German house: a timber frame, two rooms: the kitchen with its stove and chimney to the north,
+# and to the south a stone-floored room between two passages, with barrels and sacks. A door in
+# the middle of the wall between the rooms and of the stone room's south wall; the front door in
+# the south wall; windows in the long walls. Destroyed, the frame stands broken round the fallen
+# beams, the stove still stands.
+[[germanBuilding.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-157, -238], [158, -238]]
+thickness = 12
+
+[[germanBuilding.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-157, 239.5], [158, 239.5]]
+thickness = 15
+
+[[germanBuilding.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-150.5, -244], [-150.5, 247]]
+thickness = 13
+
+[[germanBuilding.zones]]
+name = "east wall"
+kind = "wall"
+line = [[152, -244], [152, 247]]
+thickness = 12
+
+[[germanBuilding.zones]]
+name = "wall between the rooms"
+kind = "wall"
+line = [[-150, 0], [152, 0]]
+thickness = 10
+
+[[germanBuilding.zones]]
+name = "stone room west wall"
+kind = "wall"
+line = [[-88, 0], [-88, 152]]
+thickness = 10
+
+[[germanBuilding.zones]]
+name = "stone room east wall"
+kind = "wall"
+line = [[86, 0], [86, 152]]
+thickness = 10
+
+[[germanBuilding.zones]]
+name = "stone room south wall"
+kind = "wall"
+line = [[-88, 150], [86, 150]]
+thickness = 10
+
+[[germanBuilding.zones]]
+name = "kitchen door"
+kind = "door"
+line = [[-22, 0], [22, 0]]
+thickness = 12
+
+[[germanBuilding.zones]]
+name = "stone room door"
+kind = "door"
+line = [[-22, 150], [22, 150]]
+thickness = 12
+
+[[germanBuilding.zones]]
+name = "front door"
+kind = "door"
+line = [[-25, 239.5], [25, 239.5]]
+thickness = 17
+
+[[germanBuilding.zones]]
+name = "west window north"
+kind = "window"
+line = [[-150.5, -150], [-150.5, -110]]
+thickness = 15
+cover = 60
+facing = "out"
+
+[[germanBuilding.zones]]
+name = "west window south"
+kind = "window"
+line = [[-150.5, 60], [-150.5, 100]]
+thickness = 15
+cover = 60
+facing = "out"
+
+[[germanBuilding.zones]]
+name = "east window north"
+kind = "window"
+line = [[152, -150], [152, -110]]
+thickness = 14
+cover = 60
+facing = "out"
+
+[[germanBuilding.zones]]
+name = "east window south"
+kind = "window"
+line = [[152, 60], [152, 100]]
+thickness = 14
+cover = 60
+facing = "out"
+
+[[germanBuilding.zones]]
+name = "stove"
+box = [-45, -232, 50, -160]
+move = false
+cover = 65
+when = ["standing", "fortified", "destroyed"]
+
+[[germanBuilding.zones]]
+name = "barrels and sacks"
+box = [-150, 160, -40, 235]
+cover = 55
+
+[[germanBuilding.zones]]
+name = "broken north wall"
+line = [[-157, -238], [158, -238]]
+thickness = 12
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[germanBuilding.zones]]
+name = "broken south wall"
+line = [[-157, 239.5], [158, 239.5]]
+thickness = 15
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[germanBuilding.zones]]
+name = "broken west wall"
+line = [[-150.5, -244], [-150.5, 247]]
+thickness = 13
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[germanBuilding.zones]]
+name = "broken east wall"
+line = [[152, -244], [152, 247]]
+thickness = 12
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[germanBuilding.zones]]
+name = "ruin floor"
+box = [-144, -232, 146, 232]
+cover = 25
+when = ["destroyed"]
+
+# The medium German house: stone walls with a breach blown through the south wall, the way in;
+# crates in the west and north-east corners. The art draws no windows in its stone walls; the
+# windows here are spaced along them. Destroyed, its walls stand broken round fallen beams.
+[[mediumGermanBuilding.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-227, -175], [229, -175]]
+thickness = 16
+
+[[mediumGermanBuilding.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-227, 122], [229, 122]]
+thickness = 16
+
+[[mediumGermanBuilding.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-218.5, -183], [-218.5, 130]]
+thickness = 17
+
+[[mediumGermanBuilding.zones]]
+name = "east wall"
+kind = "wall"
+line = [[220.5, -183], [220.5, 130]]
+thickness = 16
+
+[[mediumGermanBuilding.zones]]
+name = "breach"
+kind = "opening"
+line = [[-128, 122], [-42, 122]]
+thickness = 20
+cover = 30
+
+[[mediumGermanBuilding.zones]]
+name = "north window west"
+kind = "window"
+line = [[-150, -175], [-110, -175]]
+thickness = 18
+cover = 60
+facing = "out"
+
+[[mediumGermanBuilding.zones]]
+name = "north window east"
+kind = "window"
+line = [[100, -175], [140, -175]]
+thickness = 18
+cover = 60
+facing = "out"
+
+[[mediumGermanBuilding.zones]]
+name = "south window"
+kind = "window"
+line = [[30, 122], [70, 122]]
+thickness = 18
+cover = 60
+facing = "out"
+
+[[mediumGermanBuilding.zones]]
+name = "south window east"
+kind = "window"
+line = [[130, 122], [170, 122]]
+thickness = 18
+cover = 60
+facing = "out"
+
+[[mediumGermanBuilding.zones]]
+name = "west window"
+kind = "window"
+line = [[-218.5, -100], [-218.5, -60]]
+thickness = 19
+cover = 60
+facing = "out"
+
+[[mediumGermanBuilding.zones]]
+name = "east window"
+kind = "window"
+line = [[220.5, -40], [220.5, 0]]
+thickness = 18
+cover = 60
+facing = "out"
+
+[[mediumGermanBuilding.zones]]
+name = "crate"
+poly = [[-191, -11], [-125, 2], [-133, 45], [-199, 31]]
+move = false
+cover = 60
+
+[[mediumGermanBuilding.zones]]
+name = "crate"
+poly = [[178, -160], [208, -140], [193, -112], [162, -130]]
+move = false
+cover = 60
+
+[[mediumGermanBuilding.zones]]
+name = "crate"
+box = [172, -103, 210, -70]
+move = false
+cover = 60
+
+[[mediumGermanBuilding.zones]]
+name = "broken north wall"
+line = [[-225, -168], [235, -168]]
+thickness = 14
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[mediumGermanBuilding.zones]]
+name = "broken south wall"
+line = [[-225, 128], [235, 128]]
+thickness = 15
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[mediumGermanBuilding.zones]]
+name = "broken west wall"
+line = [[-218, -170], [-218, 128]]
+thickness = 17
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[mediumGermanBuilding.zones]]
+name = "broken east wall"
+line = [[230, -170], [230, 128]]
+thickness = 17
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[mediumGermanBuilding.zones]]
+name = "ruin floor"
+box = [-208, -160, 222, 120]
+cover = 25
+when = ["destroyed"]
+
+# The city block: thick stone outer walls round one open floor of four rooms (planks, tiles, a
+# carpet) with no walls between them; the door over the planked step in the north wall and the
+# street door over the step in the east wall. The art draws no windows; the windows here are
+# spaced along the walls. Fortified, sandbags line the inside of the outer walls; destroyed, the
+# outer walls are scattered stone.
+[[cityBlock.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-326, -289], [327, -289]]
+thickness = 34
+
+[[cityBlock.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-326, 295], [327, 295]]
+thickness = 32
+
+[[cityBlock.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-308, -306], [-308, 312]]
+thickness = 32
+
+[[cityBlock.zones]]
+name = "east wall"
+kind = "wall"
+line = [[307.5, -306], [307.5, 312]]
+thickness = 35
+
+[[cityBlock.zones]]
+name = "north door"
+kind = "door"
+line = [[-36, -289], [48, -289]]
+thickness = 36
+
+[[cityBlock.zones]]
+name = "street door"
+kind = "door"
+line = [[307.5, -62], [307.5, 56]]
+thickness = 37
+
+[[cityBlock.zones]]
+name = "north window west"
+kind = "window"
+line = [[-200, -289], [-160, -289]]
+thickness = 36
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "north window east"
+kind = "window"
+line = [[140, -289], [180, -289]]
+thickness = 36
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "south window west"
+kind = "window"
+line = [[-200, 295], [-160, 295]]
+thickness = 34
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "south window east"
+kind = "window"
+line = [[120, 295], [160, 295]]
+thickness = 34
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "west window north"
+kind = "window"
+line = [[-308, -180], [-308, -140]]
+thickness = 34
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "west window south"
+kind = "window"
+line = [[-308, 140], [-308, 180]]
+thickness = 34
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "east window north"
+kind = "window"
+line = [[307.5, -200], [307.5, -160]]
+thickness = 37
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "east window south"
+kind = "window"
+line = [[307.5, 150], [307.5, 190]]
+thickness = 37
+cover = 60
+facing = "out"
+
+[[cityBlock.zones]]
+name = "sandbags north"
+line = [[-296, -256], [283, -256]]
+thickness = 22
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[cityBlock.zones]]
+name = "sandbags south"
+line = [[-296, 265], [283, 265]]
+thickness = 24
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[cityBlock.zones]]
+name = "sandbags west"
+line = [[-286, -266], [-286, 276]]
+thickness = 20
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[cityBlock.zones]]
+name = "sandbags east"
+line = [[270, -266], [270, 276]]
+thickness = 24
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[cityBlock.zones]]
+name = "broken north wall"
+line = [[-326, -289], [327, -289]]
+thickness = 34
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[cityBlock.zones]]
+name = "broken south wall"
+line = [[-326, 295], [327, 295]]
+thickness = 32
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[cityBlock.zones]]
+name = "broken west wall"
+line = [[-308, -306], [-308, 312]]
+thickness = 32
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[cityBlock.zones]]
+name = "broken east wall"
+line = [[307.5, -306], [307.5, 312]]
+thickness = 35
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[cityBlock.zones]]
+name = "ruin floor"
+box = [-292, -272, 290, 278]
+cover = 25
+when = ["destroyed"]
+
+
+# The Brest fort: a stone-walled room, embrasures in its west, north and south walls facing the
+# attack, its door at the back in the east wall. Destroyed, its walls stand broken round the
+# fallen floor.
+[[brestFort.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-97, -91], [98, -91]]
+thickness = 11
+
+[[brestFort.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-97, 92], [98, 92]]
+thickness = 9
+
+[[brestFort.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-92, -97], [-92, 96]]
+thickness = 10
+
+[[brestFort.zones]]
+name = "east wall"
+kind = "wall"
+line = [[94, -97], [94, 96]]
+thickness = 8
+
+[[brestFort.zones]]
+name = "west embrasure north"
+kind = "window"
+line = [[-92, -50], [-92, -30]]
+thickness = 12
+cover = 70
+facing = "out"
+
+[[brestFort.zones]]
+name = "west embrasure south"
+kind = "window"
+line = [[-92, 30], [-92, 50]]
+thickness = 12
+cover = 70
+facing = "out"
+
+[[brestFort.zones]]
+name = "north embrasure"
+kind = "window"
+line = [[-10, -91], [10, -91]]
+thickness = 13
+cover = 70
+facing = "out"
+
+[[brestFort.zones]]
+name = "south embrasure"
+kind = "window"
+line = [[-10, 92], [10, 92]]
+thickness = 11
+cover = 70
+facing = "out"
+
+[[brestFort.zones]]
+name = "door"
+kind = "door"
+line = [[94, -18], [94, 18]]
+thickness = 10
+
+[[brestFort.zones]]
+name = "broken north wall"
+line = [[-100, -90], [100, -90]]
+thickness = 14
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[brestFort.zones]]
+name = "broken south wall"
+line = [[-100, 105], [100, 105]]
+thickness = 14
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[brestFort.zones]]
+name = "broken west wall"
+line = [[-98, -90], [-98, 105]]
+thickness = 14
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[brestFort.zones]]
+name = "broken east wall"
+line = [[98, -90], [98, 105]]
+thickness = 14
+cover = 45
+facing = "out"
+when = ["destroyed"]
+
+[[brestFort.zones]]
+name = "ruin floor"
+box = [-90, -84, 92, 98]
+cover = 25
+when = ["destroyed"]
+
+
+# The pillbox: a round concrete wall with machine-gun embrasures facing west and east and its
+# entrance beside the hatch in the north-west; ammunition crates against the wall. Destroyed, its
+# wall is a ring of broken concrete.
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[108, 0], [99.8, 41.3]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[99.8, 41.3], [76.4, 76.4]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[76.4, 76.4], [41.3, 99.8]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[41.3, 99.8], [0, 108]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[0, 108], [-41.3, 99.8]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-41.3, 99.8], [-76.4, 76.4]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-76.4, 76.4], [-99.8, 41.3]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-99.8, 41.3], [-108, 0]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-108, 0], [-99.8, -41.3]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-99.8, -41.3], [-76.4, -76.4]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-76.4, -76.4], [-41.3, -99.8]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-41.3, -99.8], [-0, -108]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[-0, -108], [41.3, -99.8]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[41.3, -99.8], [76.4, -76.4]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[76.4, -76.4], [99.8, -41.3]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "wall"
+kind = "wall"
+line = [[99.8, -41.3], [108, -0]]
+thickness = 10
+
+[[pillBox.zones]]
+name = "west embrasure"
+kind = "window"
+line = [[-108, -14], [-108, 14]]
+thickness = 14
+cover = 75
+facing = "out"
+
+[[pillBox.zones]]
+name = "east embrasure"
+kind = "window"
+line = [[108, -14], [108, 14]]
+thickness = 14
+cover = 75
+facing = "out"
+
+[[pillBox.zones]]
+name = "entrance"
+kind = "door"
+line = [[-66.5, -85], [-40.5, -100]]
+thickness = 14
+
+[[pillBox.zones]]
+name = "hatch"
+poly = [[-60, -104], [-15, -118], [-3, -75], [-45, -55]]
+move = false
+cover = 60
+
+[[pillBox.zones]]
+name = "crate"
+box = [-42, 72, 45, 103]
+move = false
+cover = 60
+
+[[pillBox.zones]]
+name = "crate"
+poly = [[85, 0], [110, 12], [80, 85], [55, 72]]
+move = false
+cover = 60
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[103, 0], [95.2, 39.4]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[95.2, 39.4], [72.8, 72.8]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[72.8, 72.8], [39.4, 95.2]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[39.4, 95.2], [0, 103]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[0, 103], [-39.4, 95.2]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-39.4, 95.2], [-72.8, 72.8]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-72.8, 72.8], [-95.2, 39.4]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-95.2, 39.4], [-103, 0]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-103, 0], [-95.2, -39.4]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-95.2, -39.4], [-72.8, -72.8]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-72.8, -72.8], [-39.4, -95.2]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-39.4, -95.2], [-0, -103]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[-0, -103], [39.4, -95.2]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[39.4, -95.2], [72.8, -72.8]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[72.8, -72.8], [95.2, -39.4]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "broken wall"
+line = [[95.2, -39.4], [103, -0]]
+thickness = 20
+cover = 40
+facing = "out"
+when = ["destroyed"]
+
+[[pillBox.zones]]
+name = "ruin floor"
+circle = [0, 0, 92]
+cover = 25
+when = ["destroyed"]
+
+
+# The log bunker: a dugout between two rows of sandbags, a roof of planks on log frames; its
+# ends are open. Soldiers fire over the sandbags under the roof. Destroyed, it is a crater.
+[[bunker1.zones]]
+name = "north sandbags"
+kind = "window"
+line = [[-103, -54.5], [103, -54.5]]
+thickness = 25
+cover = 75
+facing = "out"
+
+[[bunker1.zones]]
+name = "south sandbags"
+kind = "window"
+line = [[-103, 51], [103, 51]]
+thickness = 28
+cover = 75
+facing = "out"
+
+[[bunker1.zones]]
+name = "ruin floor"
+box = [-105, -45, 92, 40]
+cover = 25
+when = ["destroyed"]
+
+
+# The concrete bunker: thick walls, the firing slit along the south wall, its steel door in the
+# east wall.
+[[bunker2a.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-100, -54], [100, -54]]
+thickness = 11
+
+[[bunker2a.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-100, 47.5], [100, 47.5]]
+thickness = 11
+
+[[bunker2a.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-94, -59], [-94, 53]]
+thickness = 12
+
+[[bunker2a.zones]]
+name = "east wall"
+kind = "wall"
+line = [[94, -59], [94, 53]]
+thickness = 12
+
+[[bunker2a.zones]]
+name = "embrasure"
+kind = "window"
+line = [[-85, 47.5], [85, 47.5]]
+thickness = 13
+cover = 75
+facing = "out"
+
+[[bunker2a.zones]]
+name = "door"
+kind = "door"
+line = [[94, -25], [94, 5]]
+thickness = 14
+
+
+# The concrete bunker, cracked by a first hit: as before.
+[[bunker2b.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-100, -54], [100, -54]]
+thickness = 11
+
+[[bunker2b.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-100, 47.5], [100, 47.5]]
+thickness = 11
+
+[[bunker2b.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-94, -59], [-94, 53]]
+thickness = 12
+
+[[bunker2b.zones]]
+name = "east wall"
+kind = "wall"
+line = [[94, -59], [94, 53]]
+thickness = 12
+
+[[bunker2b.zones]]
+name = "embrasure"
+kind = "window"
+line = [[-85, 47.5], [85, 47.5]]
+thickness = 13
+cover = 75
+facing = "out"
+
+[[bunker2b.zones]]
+name = "door"
+kind = "door"
+line = [[94, -25], [94, 5]]
+thickness = 14
+
+
+# The concrete bunker, broken open: its walls still stand, its door blown off.
+[[bunker2c.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-100, -54], [100, -54]]
+thickness = 11
+
+[[bunker2c.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-100, 47.5], [100, 47.5]]
+thickness = 11
+
+[[bunker2c.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-94, -59], [-94, 53]]
+thickness = 12
+
+[[bunker2c.zones]]
+name = "east wall"
+kind = "wall"
+line = [[94, -59], [94, 53]]
+thickness = 12
+
+[[bunker2c.zones]]
+name = "embrasure"
+kind = "window"
+line = [[-85, 47.5], [85, 47.5]]
+thickness = 13
+cover = 75
+facing = "out"
+
+[[bunker2c.zones]]
+name = "doorway"
+kind = "opening"
+line = [[94, -25], [94, 5]]
+thickness = 14
+
+
+# The small concrete bunker: thin walls, its door in the west wall. Destroyed, it is a heap of
+# rubble.
+[[bunker2.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-101, -46.5], [99, -46.5]]
+thickness = 6
+
+[[bunker2.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-101, 45.5], [99, 45.5]]
+thickness = 6
+
+[[bunker2.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-98.5, -49], [-98.5, 48]]
+thickness = 6
+
+[[bunker2.zones]]
+name = "east wall"
+kind = "wall"
+line = [[96.5, -49], [96.5, 48]]
+thickness = 6
+
+[[bunker2.zones]]
+name = "door"
+kind = "door"
+line = [[-98.5, -20], [-98.5, 15]]
+thickness = 8
+
+[[bunker2.zones]]
+name = "ruin floor"
+box = [-95, -55, 110, 60]
+cover = 25
+when = ["destroyed"]
+
+
+# The tent: canvas walls that hide but stop nothing, the flap on the south side; sandbags piled
+# against its north side, crates by its west side and a generator by its east side. Destroyed,
+# its kit lies scattered.
+[[tent.zones]]
+name = "canvas north"
+kind = "wall"
+line = [[-62, -62], [65, -62]]
+thickness = 4
+
+[[tent.zones]]
+name = "canvas south"
+kind = "wall"
+line = [[-62, 62], [65, 62]]
+thickness = 4
+
+[[tent.zones]]
+name = "canvas west"
+kind = "wall"
+line = [[-62, -62], [-62, 62]]
+thickness = 4
+
+[[tent.zones]]
+name = "canvas east"
+kind = "wall"
+line = [[65, -62], [65, 62]]
+thickness = 4
+
+[[tent.zones]]
+name = "flap"
+kind = "door"
+line = [[-15, 62], [15, 62]]
+thickness = 6
+
+[[tent.zones]]
+name = "sandbags"
+box = [-52, -76, 56, -57]
+move = false
+cover = 60
+facing = "out"
+
+[[tent.zones]]
+name = "crates"
+box = [-92, -32, -58, 54]
+move = false
+cover = 55
+
+[[tent.zones]]
+name = "generator"
+box = [72, 2, 93, 36]
+move = false
+cover = 50
+
+# The box car: plank walls on a steel frame, its sliding doors in the middle of each side (the art
+# draws none). Fortified, sandbags line its walls (the game draws the fortified floor off to the
+# side, about 60 px east and 40 px south); wrecked, it is a heap of planks.
+[[boxCar.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-49.5, -155], [-49.5, 154]]
+thickness = 9
+
+[[boxCar.zones]]
+name = "east wall"
+kind = "wall"
+line = [[50.5, -155], [50.5, 154]]
+thickness = 7
+
+[[boxCar.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-54, -152], [54, -152]]
+thickness = 6
+
+[[boxCar.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-54, 151], [54, 151]]
+thickness = 7
+
+[[boxCar.zones]]
+name = "west door"
+kind = "door"
+line = [[-49.5, -25], [-49.5, 25]]
+thickness = 11
+
+[[boxCar.zones]]
+name = "east door"
+kind = "door"
+line = [[50.5, -25], [50.5, 25]]
+thickness = 9
+
+[[boxCar.zones]]
+name = "sandbags west"
+line = [[-43.5, -150], [-43.5, 150]]
+thickness = 17
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[boxCar.zones]]
+name = "sandbags east"
+line = [[46, -150], [46, 150]]
+thickness = 20
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[boxCar.zones]]
+name = "sandbags north"
+line = [[-52, -140], [56, -140]]
+thickness = 20
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[boxCar.zones]]
+name = "sandbags south"
+line = [[-52, 139], [56, 139]]
+thickness = 22
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[boxCar.zones]]
+name = "sandbags across the middle"
+line = [[-35, 1], [36, 1]]
+thickness = 14
+cover = 75
+facing = "out"
+when = "fortified"
+
+[[boxCar.zones]]
+name = "wreck"
+box = [-52, -150, 58, 170]
+cover = 40
+when = ["destroyed"]
+
+# The glider: a plywood fuselage that hides but stops little, open at the back where the tail
+# comes off. Destroyed, its wreck lies to the east of where it stood.
+[[glider.zones]]
+name = "hull west"
+kind = "wall"
+line = [[-36, -230], [-36, 30]]
+thickness = 4
+
+[[glider.zones]]
+name = "hull east"
+kind = "wall"
+line = [[36, -230], [36, 30]]
+thickness = 4
+
+[[glider.zones]]
+name = "nose west"
+kind = "wall"
+line = [[-36, -230], [-28, -292]]
+thickness = 4
+
+[[glider.zones]]
+name = "nose east"
+kind = "wall"
+line = [[36, -230], [33, -292]]
+thickness = 4
+
+[[glider.zones]]
+name = "nose"
+kind = "wall"
+line = [[-28, -293], [33, -293]]
+thickness = 4
+
+[[glider.zones]]
+name = "wreck"
+poly = [[15, -290], [120, -290], [110, 230], [30, 230]]
+cover = 30
+when = ["destroyed"]
+
+
+# The Brest gun casemate: thick concrete walls round the room under the gun turret, its door in
+# the south wall over the step; a map table and a crate. Destroyed, its walls stand broken.
+[[brestGun.zones]]
+name = "north wall"
+kind = "wall"
+line = [[-105, -81.5], [104, -81.5]]
+thickness = 17
+
+[[brestGun.zones]]
+name = "south wall"
+kind = "wall"
+line = [[-105, 80], [104, 80]]
+thickness = 16
+
+[[brestGun.zones]]
+name = "west wall"
+kind = "wall"
+line = [[-96, -90], [-96, 88]]
+thickness = 18
+
+[[brestGun.zones]]
+name = "east wall"
+kind = "wall"
+line = [[94.5, -90], [94.5, 88]]
+thickness = 19
+
+[[brestGun.zones]]
+name = "door"
+kind = "door"
+line = [[-20, 80], [20, 80]]
+thickness = 18
+
+[[brestGun.zones]]
+name = "map table"
+box = [-78, -74, -28, -38]
+move = false
+cover = 50
+
+[[brestGun.zones]]
+name = "crate"
+poly = [[60, -75], [87, -62], [80, -43], [52, -55]]
+move = false
+cover = 60
+
+[[brestGun.zones]]
+name = "broken north wall"
+line = [[-108, -84], [106, -84]]
+thickness = 18
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[brestGun.zones]]
+name = "broken south wall"
+line = [[-108, 82], [106, 82]]
+thickness = 18
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[brestGun.zones]]
+name = "broken west wall"
+line = [[-98, -93], [-98, 92]]
+thickness = 18
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[brestGun.zones]]
+name = "broken east wall"
+line = [[96, -93], [96, 92]]
+thickness = 18
+cover = 50
+facing = "out"
+when = ["destroyed"]
+
+[[brestGun.zones]]
+name = "ruin floor"
+box = [-86, -74, 84, 72]
+cover = 30
+when = ["destroyed"]
+
+
+# A ruin: heaps of rubble round a plank floor, see-through and walkable, a little cover behind
+# the heaps; the floor keeps the game's own cover.
+[[ruins1.zones]]
+name = "rubble north"
+line = [[-96, -84.5], [96, -84.5]]
+thickness = 23
+cover = 40
+facing = "out"
+
+[[ruins1.zones]]
+name = "rubble south"
+line = [[-96, 84], [96, 84]]
+thickness = 24
+cover = 40
+facing = "out"
+
+[[ruins1.zones]]
+name = "rubble west"
+line = [[-84, -96], [-84, 96]]
+thickness = 24
+cover = 40
+facing = "out"
+
+[[ruins1.zones]]
+name = "rubble east"
+line = [[84.5, -96], [84.5, 96]]
+thickness = 23
+cover = 40
+facing = "out"
+
+
+# The ruin fortified: a ring of sandbags inside the rubble.
+[[fortified_ruins1.zones]]
+name = "sandbags north"
+line = [[-83, -68.5], [78, -68.5]]
+thickness = 17
+cover = 75
+facing = "out"
+
+[[fortified_ruins1.zones]]
+name = "sandbags south"
+line = [[-83, 74], [78, 74]]
+thickness = 22
+cover = 75
+facing = "out"
+
+[[fortified_ruins1.zones]]
+name = "sandbags west"
+line = [[-73, -77], [-73, 85]]
+thickness = 20
+cover = 75
+facing = "out"
+
+[[fortified_ruins1.zones]]
+name = "sandbags east"
+line = [[68, -77], [68, 85]]
+thickness = 20
+cover = 75
+facing = "out"
+
+[[fortified_ruins1.zones]]
+name = "rubble north"
+line = [[-96, -84.5], [96, -84.5]]
+thickness = 23
+cover = 40
+facing = "out"
+
+[[fortified_ruins1.zones]]
+name = "rubble south"
+line = [[-96, 84], [96, 84]]
+thickness = 24
+cover = 40
+facing = "out"
+
+[[fortified_ruins1.zones]]
+name = "rubble west"
+line = [[-84, -96], [-84, 96]]
+thickness = 24
+cover = 40
+facing = "out"
+
+[[fortified_ruins1.zones]]
+name = "rubble east"
+line = [[84.5, -96], [84.5, 96]]
+thickness = 23
+cover = 40
+facing = "out"
+
+
+# A ruin with its walls partly standing: low stone walls on three sides, rubble on the east,
+# see-through and walkable; the floor inside keeps the game's own cover.
+[[ruins2.zones]]
+name = "north wall"
+line = [[-78, -65], [97, -65]]
+thickness = 16
+cover = 50
+facing = "out"
+
+[[ruins2.zones]]
+name = "south wall"
+line = [[-98, 65], [80, 65]]
+thickness = 18
+cover = 50
+facing = "out"
+
+[[ruins2.zones]]
+name = "west wall"
+line = [[-89, -48], [-89, -28]]
+thickness = 18
+cover = 50
+facing = "out"
+
+[[ruins2.zones]]
+name = "west wall"
+line = [[-89, 0], [-89, 62]]
+thickness = 18
+cover = 50
+facing = "out"
+
+[[ruins2.zones]]
+name = "east rubble"
+line = [[90, -55], [90, 52]]
+thickness = 16
+cover = 40
+facing = "out"
+
+
+# The ruin fortified: a ring of sandbags inside its walls.
+[[fortified_ruins2.zones]]
+name = "sandbags north"
+line = [[-78, -57.5], [95, -57.5]]
+thickness = 19
+cover = 75
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "sandbags south"
+line = [[-98, 52], [80, 52]]
+thickness = 20
+cover = 75
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "sandbags west"
+line = [[-77.5, -66], [-77.5, 62]]
+thickness = 15
+cover = 75
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "sandbags east"
+line = [[74, -66], [74, 62]]
+thickness = 16
+cover = 75
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "north wall"
+line = [[-78, -65], [97, -65]]
+thickness = 16
+cover = 50
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "south wall"
+line = [[-98, 65], [80, 65]]
+thickness = 18
+cover = 50
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "west wall"
+line = [[-89, -48], [-89, -28]]
+thickness = 18
+cover = 50
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "west wall"
+line = [[-89, 0], [-89, 62]]
+thickness = 18
+cover = 50
+facing = "out"
+
+[[fortified_ruins2.zones]]
+name = "east rubble"
+line = [[90, -55], [90, 52]]
+thickness = 16
+cover = 40
+facing = "out"
+
+
+# The big ruin: a plank floor under fallen beams (the game's own floor cover) in a field of
+# rubble, see-through and walkable with only a little cover.
+[[bigRuin.zones]]
+name = "rubble north"
+box = [-160, -140, 155, -95]
+cover = 25
+
+[[bigRuin.zones]]
+name = "rubble south"
+box = [-160, 90, 155, 135]
+cover = 25
+
+[[bigRuin.zones]]
+name = "rubble west"
+box = [-160, -95, -125, 90]
+cover = 25
+
+[[bigRuin.zones]]
+name = "rubble east"
+box = [115, -95, 155, 90]
+cover = 25
+
+
+# The big ruin fortified: a ring of sandbags round the floor.
+[[fortified_bigRuin.zones]]
+name = "sandbags north"
+line = [[-127, -97], [116, -97]]
+thickness = 10
+cover = 75
+facing = "out"
+
+[[fortified_bigRuin.zones]]
+name = "sandbags south"
+line = [[-127, 84], [116, 84]]
+thickness = 12
+cover = 75
+facing = "out"
+
+[[fortified_bigRuin.zones]]
+name = "sandbags west"
+line = [[-122, -102], [-122, 90]]
+thickness = 10
+cover = 75
+facing = "out"
+
+[[fortified_bigRuin.zones]]
+name = "sandbags east"
+line = [[110, -102], [110, 90]]
+thickness = 12
+cover = 75
+facing = "out"
+
+[[fortified_bigRuin.zones]]
+name = "rubble north"
+box = [-160, -140, 155, -95]
+cover = 25
+
+[[fortified_bigRuin.zones]]
+name = "rubble south"
+box = [-160, 90, 155, 135]
+cover = 25
+
+[[fortified_bigRuin.zones]]
+name = "rubble west"
+box = [-160, -95, -125, 90]
+cover = 25
+
+[[fortified_bigRuin.zones]]
+name = "rubble east"
+box = [115, -95, 155, 90]
+cover = 25

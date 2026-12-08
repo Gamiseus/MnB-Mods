@@ -4,7 +4,6 @@
 local halloween = {}
 
 local queue = {}                                        -- corpses waiting to rise
-local killedByZombie = setmetatable({}, { __mode = "k" }) -- soldiers whose last blow came from a zombie
 
 local function play(sound, volume)
   if not sound then return end
@@ -157,20 +156,14 @@ end
 -- The dead rise
 -- ---------------------------------------------------------------------------
 
-function halloween.onCqcHit(attacker, defender, damage, core)
-  if attacker.tag == "zombie" and defender.health - damage <= 0 then
-    killedByZombie[defender] = true
-  end
-end
-
-function halloween.onDeath(dude, core)
+function halloween.onDeath(dude, core, killer)
   local h = core.settings.halloween
   if dude.tag == "zombie" then
     if h.soundDeath then play(zombieDeadSound, 0.8) end
     return -- zombies do not rise twice
   end
   if not h.corpseReanimation then return end
-  if h.reanimationTarget == "All Casualties" or killedByZombie[dude] then
+  if h.reanimationTarget == "All Casualties" or (killer and killer.tag == "zombie") then
     queue[#queue + 1] = { x = dude.x, y = dude.y, timer = h.reanimationDelay }
   end
 end

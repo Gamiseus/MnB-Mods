@@ -2,7 +2,7 @@ id = "true_sight"
 name = "TrueSight"
 
 [[keybinds]]
-id = "los_overlay"
+id = "true_sight_los_overlay"
 name = "Toggle Line Of Sight Overlay"
 category = "Diagnostics"
 default = "f10"

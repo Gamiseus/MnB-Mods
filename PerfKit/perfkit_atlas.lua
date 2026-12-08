@@ -31,6 +31,8 @@ local built = false
 local enabled = false
 local shaderOn = false
 local origDraw, origSetShader, wrapper, shaderWrapper
+-- QuarterMaster's QM.Sprites.scaleOf and transformOf, read when the pages are built.
+local scaleOf, placeOf
 
 local function isImage(v)
   return type(v) == "userdata" and type(v.typeOf) == "function" and v:typeOf("Image")
@@ -54,6 +56,11 @@ local function collect()
     if isImage(v) and not seen[v] then
       seen[v] = true
       local w, h, kx, ky = rawInfo(v)
+      -- An image QuarterMaster moves, turns or mirrors inside its box is drawn by
+      -- QuarterMaster with its own transform; it stays out.
+      if placeOf and placeOf(v) ~= nil then
+        w = 0
+      end
       if w <= Atlas.MAX_SPRITE and h <= Atlas.MAX_SPRITE and w > 0 and h > 0 then
         list[#list + 1] = { img = v, w = w, h = h, kx = kx, ky = ky, name = tostring(name) }
       end
@@ -117,14 +124,17 @@ local function render(list, placed, npages, size)
       local s = list[i]
       if s.page == p then
         g.setScissor(s.x - pad, s.y - pad, s.w + 2 * pad, s.h + 2 * pad)
+        -- The draw below this module is QuarterMaster's, which shows an image at its shown
+        -- size: undo that, so the page holds the image's own pixels at their own size.
+        local ux, uy = 1 / s.kx, 1 / s.ky
         -- Shifted copies fill the padding with the sprite's edge pixels; the last copy,
         -- unshifted, is the sprite itself.
         for dy = -pad, pad do
           for dx = -pad, pad do
-            if dx ~= 0 or dy ~= 0 then draw(s.img, s.x + dx, s.y + dy) end
+            if dx ~= 0 or dy ~= 0 then draw(s.img, s.x + dx, s.y + dy, 0, ux, uy) end
           end
         end
-        draw(s.img, s.x, s.y)
+        draw(s.img, s.x, s.y, 0, ux, uy)
         map[s.img] = { tex = canvas, quad = g.newQuad(s.x, s.y, s.w, s.h, size, size), kx = s.kx, ky = s.ky }
       end
     end
@@ -153,6 +163,9 @@ end
 --- Builds the pages from every small image the game holds in a global.
 function Atlas.build()
   Atlas.reset()
+  local sprites = QM and QM.Sprites
+  scaleOf = sprites and sprites.scaleOf or nil
+  placeOf = sprites and sprites.transformOf or nil
   local limit = love.graphics.getSystemLimits().texturesize or Atlas.PAGE_SIZE
   local size = math.min(Atlas.PAGE_SIZE, limit)
   local list = collect()
@@ -172,6 +185,14 @@ local function drawWrapped(a, x, y, r, sx, sy, ox, oy, kx, ky)
     -- Only the plain form; draws with a Quad or a Transform pass through.
     if e and type(x) ~= "userdata" then
       local ex, ey = e.kx, e.ky
+      if scaleOf then
+        -- QuarterMaster may size or place the image after the pages were built: draw it
+        -- at its size now, and leave a placed one to QuarterMaster.
+        if placeOf and placeOf(a) ~= nil then
+          return origDraw(a, x, y, r, sx, sy, ox, oy, kx, ky)
+        end
+        ex, ey = scaleOf(a)
+      end
       if ex ~= 1 or ey ~= 1 then
         -- QuarterMaster shows this image at another size than its pixels: scale the page
         -- rectangle the same way, and give the origin in the image's own pixels.

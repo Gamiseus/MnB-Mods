@@ -3,7 +3,7 @@
   "schema_version": 1,
   "id": "seasonal_events",
   "name": "Seasonal Events",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "game_version": ">=0.5.3",
   "authors": [
     "Gamiseus"
@@ -26,6 +26,8 @@
     }
   },
   "qm_features": [
-    "apply_as"
+    "apply_as",
+    "events",
+    "combat_events"
   ]
 }
