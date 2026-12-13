@@ -99,6 +99,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## Wayfinder
 
+### 1.3.1
+
+- fixed a failing path solver going unnoticed: soldiers quietly walked straight at their destination; the error is now in the game log and on the launcher's Health card, with its line in pathfinding.lua
+
 ### 1.3.0
 
 - fixed the enemy flowing round buildings instead of using their cover: paths treated every building but the one a soldier started in or was sent to as a wall (since 1.2.0, as four times the cost of open ground), where the game walks soldiers straight through buildings; a building's floor on the way now counts as cover, so soldiers pass through it and fight from it

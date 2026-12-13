@@ -1198,6 +1198,8 @@ end
 -- ----------------------------------------------------------------------------
 -- The worker thread
 -- ----------------------------------------------------------------------------
+-- The worker code's line n is this file's line WORKER_AT + n (the line of the [=[ below).
+local WORKER_AT = (debug and debug.getinfo and debug.getinfo(1, "l").currentline or 0) + 1
 pathfinding._THREAD_CODE = [=[
 -- Wayfinder's worker thread: solves paths with the same rules as computePath, on its own
 -- copy of the grid.
@@ -1716,6 +1718,21 @@ function pathfinding.requestPathAsync(unit, startX, startY, goalX, goalY)
   return reqId
 end
 
+--- A path the worker could not solve because its code failed: said once per distinct error,
+--- in the game log and to the launcher (QM.Log), with this file's line. The soldier is sent
+--- straight to his destination instead, so without this the failure would go unnoticed.
+local workerErrorsSeen = {}
+function pathfinding.reportWorkerError(err)
+  err = tostring(err)
+  local n, rest = string.match(err, "^.-:(%d+): (.*)$")
+  if n then err = "pathfinding.lua:" .. (WORKER_AT + tonumber(n)) .. ": " .. rest end
+  if workerErrorsSeen[err] then return end
+  workerErrorsSeen[err] = true
+  local text = "the path solver failed, so soldiers go straight to their destination: " .. err
+  local L = QM and QM.Log
+  if L and L.error then L.error("Wayfinder", text, "wayfinder") else print("[Wayfinder] " .. text) end
+end
+
 function pathfinding.pollAsyncResults()
   if not resChannel then return 0 end
   local count = 0
@@ -1723,6 +1740,7 @@ function pathfinding.pollAsyncResults()
     local msg = resChannel:pop()
     if not msg then break end
     count = count + 1
+    if msg.error then pathfinding.reportWorkerError(msg.error) end
     pathfinding.stats.asyncJobsCompleted = pathfinding.stats.asyncJobsCompleted + 1
     local unit = pendingUnitsByReqId[msg.reqId]
     pendingUnitsByReqId[msg.reqId] = nil
