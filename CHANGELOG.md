@@ -8,6 +8,15 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.4.2
+
+- fixed map objects and decals that QuarterMaster gives an image of their own (a mod's placed objects, map variants) drawn with the game's image while decal baking was on or off: PerfKit's decal loop now asks QuarterMaster for the picture, as the game's own loop does with QuarterMaster
+
+### 1.4.1
+
+- patches are listed under groups on the launcher's Patches tab
+- sprite atlas: images QuarterMaster shows at another size than their pixels are no longer drawn at half size; ones it moves, turns or mirrors in their box stay out of the atlas
+
 ### 1.4.0
 
 - `alliedFrontLine` reads the front from the per-frame sorting instead of walking every soldier; with no flagged Allied soldier the game's own function answers
@@ -94,6 +103,19 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## Wayfinder
 
+### 1.3.1
+
+- structure profiles: cover is now the ground beside what gives it, where a soldier stands: inside each window, along each side of pews, furniture and sandbags, and on both sides of broken walls and ruins. Before, it lay on the objects themselves, so a soldier had to stand on a pew or in a wall to get it. Pews, crates, beds, tables and sandbags are marked as obstacles, and hearths, stoves, dressers and tombs now block sight
+- Building Walls And Cover (Mod Settings, on by default): off, the walls, windows, doors and cover of structures.toml are taken away and sight and cover in and around buildings are the game's
+- fixed a failing path solver going unnoticed: soldiers quietly walked straight at their destination; the error is now in the game log and on the launcher's Health card, with its line in pathfinding.lua
+
+### 1.3.0
+
+- fixed the enemy flowing round buildings instead of using their cover: paths treated every building but the one a soldier started in or was sent to as a wall (since 1.2.0, as four times the cost of open ground), where the game walks soldiers straight through buildings; a building's floor on the way now counts as cover, so soldiers pass through it and fight from it
+- Path Through Buildings now means walking through buildings as the game does; off, paths go round them as before
+- patches are listed under groups on the launcher's Patches tab
+- the navigation grid overlay's keybind id is `wayfinder_navgrid_overlay`; a key you had rebound for it goes back to Shift+F9
+
 ### 1.2.0
 
 - fixed soldiers getting stuck on dragon's teeth and other objects: the push-back that keeps them out of solid objects could pin a soldier in place for good; now a soldier held back gets a new path from where he stands, and one still held back after 2 s steps across, as the game itself allows
@@ -138,6 +160,11 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## TrueSight
 
+### 1.0.2
+
+- patches are listed under groups on the launcher's Patches tab
+- the line of sight overlay's keybind id is `true_sight_los_overlay`; a key you had rebound for it goes back to F10
+
 ### 1.0.1
 
 - release zip holds a single `TrueSight/` folder again (v2.0's zips had the files loose)
@@ -152,10 +179,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ### 2.1.1
 
+- patches are listed under groups on the launcher's Patches tab
+- React To Contact gives its fire orders through QuarterMaster's AI hook (`QM.AI.target`) instead of setting the game's targeting fields itself; needs QuarterMaster 2.4.0
 - fixed a crash (`ai.lua`: attempt to compare number with nil) when a machine gunner who had stopped to fire was halted: his target list was empty, so the game's switch between targets at each shot left him aiming at nothing
 - a machine gunner who stops to fire keeps firing at the enemy he stopped for instead of switching to old targets
-- halting or ending a stop lets go of the target, so the game's own targeting starts afresh
-- soldiers no longer stop to fire at empty gun emplacements and vehicles: the same rule as the game's (crewed, or armour that fights empty); hidden vehicles are left to the game's spotting
 
 ### 2.1.0
 
@@ -186,6 +213,12 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 - needs Wayfinder; uses TrueSight when present
 
 ## SeasonalEvents
+
+### 2.0.2
+
+- patches are listed under groups on the launcher's Patches tab
+- deaths come from QuarterMaster's `soldier_killed` event instead of three patches on the game's death and hand-to-hand code; Halloween's "Zombie Kills Only" reads the killer from it; needs QuarterMaster 2.4.0
+- event modules: `onDeath(dude, core, killer, weapon)`; `onCqcHit` is gone
 
 ### 2.0.1
 

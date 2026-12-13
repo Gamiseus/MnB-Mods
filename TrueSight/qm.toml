@@ -1,5 +1,5 @@
 [manifest]
-version = "1.0.1"
+version = "1.0.2"
 priority = 20
 
 [publish]
@@ -9,6 +9,7 @@ asset = "TrueSight.zip"
 [[patches]]
 [patches.module]
 id = "true_sight:module"
+group = "Setup"
 source = "los_physics.lua"
 before = "main.lua"
 name = "includes/los_physics"
@@ -16,6 +17,7 @@ name = "includes/los_physics"
 [[patches]]
 [patches.module]
 id = "true_sight:module_actions"
+group = "Setup"
 source = "truesight.lua"
 before = "main.lua"
 name = "includes/truesight"
@@ -24,6 +26,7 @@ name = "includes/truesight"
 [[patches]]
 [patches.pattern]
 id = "true_sight:conf_physics"
+group = "Setup"
 target = "conf.lua"
 pattern = "t.modules.physics = false          -- Enable the physics module (boolean)"
 position = "at"
@@ -33,6 +36,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "true_sight:require"
+group = "Setup"
 target = "main.lua"
 pattern = 'require "includes/directives"'
 position = "after"
@@ -44,6 +48,7 @@ TrueSight = require "includes/truesight"
 [[patches]]
 [patches.pattern]
 id = "true_sight:init"
+group = "Setup"
 target = "main.lua"
 pattern = "function love.load()"
 position = "after"
@@ -57,6 +62,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "true_sight:update"
+group = "Setup"
 target = "main.lua"
 # Two lines, so it matches only the `if(pause == 0) then` in love.update that runs the game loop.
 pattern = '''
@@ -77,6 +83,7 @@ apply_as = "edits"
 [[patches]]
 [patches.pattern]
 id = "true_sight:los"
+group = "Line of sight"
 target = "includes/urb_engine.lua"
 pattern = "function los(x1, x2, y1, y2)"
 position = "at"
@@ -96,6 +103,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "true_sight:los2"
+group = "Line of sight"
 target = "includes/urb_engine.lua"
 pattern = "function los2(shooter, target)"
 position = "at"
@@ -114,6 +122,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "true_sight:overlay"
+group = "Overlay"
 target = "includes/drawFiles.lua"
 pattern = "--cues"
 position = "before"

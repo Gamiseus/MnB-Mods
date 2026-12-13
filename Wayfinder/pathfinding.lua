@@ -112,8 +112,8 @@ for _, kind in ipairs(pathfinding.COLLISION_KINDS) do
   for _, name in ipairs(kind.names) do KIND_OF[name] = kind end
 end
 pathfinding.VAULT_COST = 6.0          -- an object soldiers may cross: crossed when going round costs more
-pathfinding.BUILDING_COST = 4.0       -- a building cell on a path through it: at CORRIDOR_MAX_COST, so no
-                                      -- shortcut cuts through, and the way round wins unless far longer
+pathfinding.BUILDING_COST = 0.85      -- a building's floor on a path through it: as cover, a little less than
+                                      -- open ground, since the game walks soldiers through buildings
 
 local navGrid = {
   originX = -256,
@@ -791,8 +791,9 @@ local function getEffectiveCellCost(idx, unit, isVehicle, startBldId, goalBldId,
         return 0.85
       end
     elseif navGrid.throughBuildingCost then
-      -- Through another building: allowed, at a cost, so a short way round still wins.
-      if base < navGrid.throughBuildingCost then base = navGrid.throughBuildingCost end
+      -- Through another building: its floor is cover on the way; wire, fire and mines in it
+      -- keep their own cost.
+      if base <= 1.0 then base = navGrid.throughBuildingCost end
     else
       return -1
     end
@@ -1197,6 +1198,8 @@ end
 -- ----------------------------------------------------------------------------
 -- The worker thread
 -- ----------------------------------------------------------------------------
+-- The worker code's line n is this file's line WORKER_AT + n (the line of the [=[ below).
+local WORKER_AT = (debug and debug.getinfo and debug.getinfo(1, "l").currentline or 0) + 1
 pathfinding._THREAD_CODE = [=[
 -- Wayfinder's worker thread: solves paths with the same rules as computePath, on its own
 -- copy of the grid.
@@ -1298,7 +1301,7 @@ local function unitCellCost(g, job, idx)
     if bId == job.startBldId or bId == job.goalBldId then
       if base < 6.0 then return 0.85 end
     elseif g.throughBuildingCost then
-      if base < g.throughBuildingCost then base = g.throughBuildingCost end
+      if base <= 1.0 then base = g.throughBuildingCost end
     else
       return -1
     end
@@ -1715,6 +1718,21 @@ function pathfinding.requestPathAsync(unit, startX, startY, goalX, goalY)
   return reqId
 end
 
+--- A path the worker could not solve because its code failed: said once per distinct error,
+--- in the game log and to the launcher (QM.Log), with this file's line. The soldier is sent
+--- straight to his destination instead, so without this the failure would go unnoticed.
+local workerErrorsSeen = {}
+function pathfinding.reportWorkerError(err)
+  err = tostring(err)
+  local n, rest = string.match(err, "^.-:(%d+): (.*)$")
+  if n then err = "pathfinding.lua:" .. (WORKER_AT + tonumber(n)) .. ": " .. rest end
+  if workerErrorsSeen[err] then return end
+  workerErrorsSeen[err] = true
+  local text = "the path solver failed, so soldiers go straight to their destination: " .. err
+  local L = QM and QM.Log
+  if L and L.error then L.error("Wayfinder", text, "wayfinder") else print("[Wayfinder] " .. text) end
+end
+
 function pathfinding.pollAsyncResults()
   if not resChannel then return 0 end
   local count = 0
@@ -1722,6 +1740,7 @@ function pathfinding.pollAsyncResults()
     local msg = resChannel:pop()
     if not msg then break end
     count = count + 1
+    if msg.error then pathfinding.reportWorkerError(msg.error) end
     pathfinding.stats.asyncJobsCompleted = pathfinding.stats.asyncJobsCompleted + 1
     local unit = pendingUnitsByReqId[msg.reqId]
     pendingUnitsByReqId[msg.reqId] = nil

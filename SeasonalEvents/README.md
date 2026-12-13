@@ -20,7 +20,7 @@ SpecialEvents.register("Example", {
 })
 ```
 
-A module is a table with any of `onLoad`, `onUnload`, `isHostile`, `onDeath`, `onUpdate`, `onCqcHit`, `spawnZombies`, `getZombieSpeed`, `onZombieIdle` and `waveSpawnChance`. Anything it leaves out behaves as in the game. `seasonal_events.lua` lists what each receives.
+A module is a table with any of `onLoad`, `onUnload`, `isHostile`, `onDeath` (with the killer and the weapon), `onUpdate`, `spawnZombies`, `getZombieSpeed`, `onZombieIdle` and `waveSpawnChance`. Anything it leaves out behaves as in the game. `seasonal_events.lua` lists what each receives.
 
 | Function | Does |
 |---|---|

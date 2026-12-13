@@ -30,8 +30,16 @@ id = "path_through_buildings"
 label = "Path Through Buildings"
 type = "checkbox"
 default = true
-description = "Paths may lead through a building when walking round it is far longer. Off: soldiers only enter the building they start in or are sent to"
+description = "Soldiers walk through buildings on the way, as in the game, and so take their cover. Off: paths go round buildings, and soldiers only enter the one they start in or are sent to"
 aliases = ["pathThroughBuildingsEnabled"]
+
+[[options]]
+id = "structures"
+label = "Building Walls And Cover"
+type = "checkbox"
+default = true
+description = "The walls of buildings, bunkers and ruins block sight where their pictures show walls, windows and doors let it through, and cover is where a soldier stands beside them. Off: sight and cover in and around them are the game's"
+aliases = ["structuresEnabled"]
 
 [[options]]
 id = "fine_tuned_collisions"
@@ -181,7 +189,7 @@ tab = "Wayfinder"
 description = "Hold while giving a move order: the soldiers walk straight to the spot, through wire or anything else, with no detour. A later order without the key uses pathfinding again"
 
 [[keybinds]]
-id = "navgrid_overlay"
+id = "wayfinder_navgrid_overlay"
 name = "Toggle Navigation Grid Overlay"
 category = "Diagnostics"
 default = "f9"

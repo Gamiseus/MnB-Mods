@@ -1,16 +1,15 @@
 [manifest]
-version = "2.0.1"
+version = "2.0.2"
 priority = 30
 
 [publish]
 repository = "Gamiseus/MnB-Mods"
 asset = "SeasonalEvents.zip"
 
-# --- Modules ----------------------------------------------------------------
-
 [[patches]]
 [patches.module]
 id = "seasonal_events:module_core"
+group = "Modules"
 source = "seasonal_events.lua"
 before = "main.lua"
 name = "includes/seasonal_events"
@@ -18,6 +17,7 @@ name = "includes/seasonal_events"
 [[patches]]
 [patches.module]
 id = "seasonal_events:module_halloween"
+group = "Modules"
 source = "events/halloween.lua"
 before = "main.lua"
 name = "events/halloween"
@@ -25,17 +25,17 @@ name = "events/halloween"
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:require"
+group = "Modules"
 target = "main.lua"
 pattern = 'require "includes/directives"'
 position = "after"
 payload = 'SpecialEvents = require "includes/seasonal_events"'
 
-# --- Which event is on (main.lua) ---------------------------------------------
-
 # The game picks its event by the calendar. Right after, the player's choice is applied.
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:init"
+group = "Which event is on"
 target = "main.lua"
 pattern = '''
   SPECIAL_EVENTS = {"Brest","HoG","Aachen","Cologne"}
@@ -52,6 +52,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:calendar"
+group = "Which event is on"
 target = "main.lua"
 pattern = "function specialEventForDate(floats)"
 position = "after"
@@ -65,12 +66,12 @@ payload = '''
 '''
 match_indent = true
 
-# --- Who fights whom ---------------------------------------------------------
 # The game asks "is it the other faction?" in four places. Each asks the event instead.
 
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:hostile_enemy_somewhere"
+group = "Who fights whom"
 target = "includes/urb_engine.lua"
 pattern = "    if(player.deployedTroops[i].faction ~= dude.faction and player.deployedTroops[i].health > 10 and distanceCheck2(dude, player.deployedTroops[i]) < 1000 and player.deployedTroops[i].id ~= dude.id) then"
 position = "at"
@@ -80,6 +81,7 @@ payload = "    if(player.deployedTroops[i].health > 10 and isHostileTo(dude, pla
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:hostile_infantry_target"
+group = "Who fights whom"
 target = "includes/ai.lua"
 pattern = "if(player.deployedTroops[u].faction ~= soldier.faction and player.deployedTroops[u].health > 10) then"
 position = "at"
@@ -89,6 +91,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:hostile_target"
+group = "Who fights whom"
 target = "includes/ai.lua"
 pattern = "if target.faction ~= soldier.faction and target.health > 10 then"
 position = "at"
@@ -98,17 +101,17 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:hostile_vehicle_target"
+group = "Who fights whom"
 target = "includes/ai.lua"
 pattern = "if(player.deployedTroops[u].faction ~= player.deployedVehicles[i].faction and player.deployedTroops[u].health > 10) then"
 position = "at"
 payload = "if(player.deployedTroops[u].health > 10 and isHostileTo(player.deployedVehicles[i], player.deployedTroops[u])) then"
 match_indent = true
 
-# --- Event hooks -------------------------------------------------------------
-
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:update"
+group = "Event hooks"
 target = "includes/drawFiles.lua"
 pattern = '''
   infantryUpdate(dt)
@@ -124,54 +127,10 @@ payload = '''
 match_indent = true
 apply_as = "edits"
 
-# death() sets dude.dead = 1 twice in one block; the first is followed by dude.onFire = 0.
-[[patches]]
-[patches.pattern]
-id = "seasonal_events:death"
-target = "includes/urb_engine.lua"
-pattern = '''
-dude.dead = 1
-dude.onFire = 0
-'''
-position = "after"
-times = 1
-payload = '''
-      SpecialEvents.onDeath(dude)
-'''
-match_indent = true
-
-# gib() and gibSanta() mark the soldier dead themselves, and death() then skips them.
-[[patches]]
-[patches.pattern]
-id = "seasonal_events:death_gibbed"
-target = "includes/urb_engine.lua"
-pattern = '''
-dude.dead = 1
-dude.health = 0
-'''
-position = "after"
-times = 2
-payload = '''
-      SpecialEvents.onDeath(dude)
-'''
-match_indent = true
-
-[[patches]]
-[patches.pattern]
-id = "seasonal_events:cqc_hit"
-target = "includes/urb_engine.lua"
-pattern = "      local damage = randNbr(attacker.hthDamage)"
-position = "after"
-payload = '''
-      SpecialEvents.onCqcHit(attacker, defender, damage)
-'''
-match_indent = true
-
-# --- Zombies -----------------------------------------------------------------
-
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:spawn_zombies"
+group = "Zombies"
 target = "includes/urb_engine.lua"
 pattern = "function spawnZombies(amount)"
 position = "after"
@@ -184,6 +143,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:zombie_idle"
+group = "Zombies"
 target = "includes/ai.lua"
 pattern = '''
                   if(enemySomewhere(soldier) <= 0) then
@@ -202,6 +162,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:zombie_speed"
+group = "Zombies"
 target = "includes/ai.lua"
 pattern = '''
           local currentSpeed = player.deployedTroops[i].speed
@@ -223,6 +184,7 @@ match_indent = true
 [[patches]]
 [patches.pattern]
 id = "seasonal_events:zombie_wave_chance"
+group = "Zombies"
 target = "includes/mnb2.lua"
 pattern = '''
   if(specialEvent == "Halloween" and player.mnb2SubGame == 99) then

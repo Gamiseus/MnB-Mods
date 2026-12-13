@@ -14,7 +14,8 @@
 -- An event module is a table with any of:
 --   onLoad(core), onUnload(core)
 --   isHostile(dude, target, core)             who fights whom
---   onDeath(dude, core), onUpdate(dt, core), onCqcHit(attacker, defender, damage, core)
+--   onDeath(dude, core, killer, weapon)      any soldier's death (QuarterMaster's soldier_killed)
+--   onUpdate(dt, core)
 --   spawnZombies(amount, core)                return true when it did the spawning
 --   getZombieSpeed(soldier, core), onZombieIdle(soldier, core)
 --   waveSpawnChance(core)                     percent chance of a zombie rising per wave
@@ -192,14 +193,17 @@ function core.onUpdate(dt)
   if m and m.onUpdate then m.onUpdate(dt, core) end
 end
 
-function core.onDeath(dude)
+--- A soldier died. `killer` is the soldier or vehicle whose damage came last, `weapon` what
+--- killed him (QuarterMaster's soldier_killed event).
+function core.onDeath(dude, killer, weapon)
   local m = core.activeModule
-  if m and m.onDeath then m.onDeath(dude, core) end
+  if m and m.onDeath then m.onDeath(dude, core, killer, weapon) end
 end
 
-function core.onCqcHit(attacker, defender, damage)
-  local m = core.activeModule
-  if m and m.onCqcHit then m.onCqcHit(attacker, defender, damage, core) end
+if QM and QM.Events then
+  QM.Events.on("soldier_killed", function(victim, killer, weapon)
+    core.onDeath(victim, killer, weapon)
+  end, MOD_ID)
 end
 
 --- True when the event's module spawned the zombies itself.
