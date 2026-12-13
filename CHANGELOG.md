@@ -8,6 +8,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.4.2
+
+- fixed map objects and decals that QuarterMaster gives an image of their own (a mod's placed objects, map variants) drawn with the game's image while decal baking was on or off: PerfKit's decal loop now asks QuarterMaster for the picture, as the game's own loop does with QuarterMaster
+
 ### 1.4.1
 
 - patches are listed under groups on the launcher's Patches tab
@@ -101,6 +105,7 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ### 1.3.1
 
+- structure profiles: cover is now the ground beside what gives it, where a soldier stands: inside each window, along each side of pews, furniture and sandbags, and on both sides of broken walls and ruins. Before, it lay on the objects themselves, so a soldier had to stand on a pew or in a wall to get it. Pews, crates, beds, tables and sandbags are marked as obstacles, and hearths, stoves, dressers and tombs now block sight
 - fixed a failing path solver going unnoticed: soldiers quietly walked straight at their destination; the error is now in the game log and on the launcher's Health card, with its line in pathfinding.lua
 
 ### 1.3.0

@@ -29,8 +29,21 @@ local lastCount = 0
 local pendingFirst = nil                         -- scratch list of unseen decal indexes
 local pending = {}
 
+-- A decal's picture: QuarterMaster's own image for a map object it placed or a mod gave a
+-- variant (__qm_map_img, which the game's loop asks once QuarterMaster hooks it), else the
+-- game's image of that name.
+local function imageOf(d)
+  local qm = rawget(_G, "__qm_map_img")
+  if type(qm) == "function" then
+    local ok, img = pcall(qm, d)
+    if ok and img ~= nil then return img end
+  end
+  return _G[d.name]
+end
+Decals.imageOf = imageOf
+
 local function describe(d)
-  local img = d and d.name and _G[d.name]
+  local img = d and d.name and imageOf(d)
   if type(img) ~= "userdata" then return nil end
   local w, h = img:getDimensions()
   local s = (d.size or 10) / 10
@@ -137,7 +150,7 @@ function Decals.draw(enabled)
     -- The game's own loop.
     for n = 1, #deco do
       local d = deco[n]
-      local img = _G[d.name]
+      local img = imageOf(d)
       love.graphics.draw(img, d.x, d.y, d.rotation, d.size / 10, d.size / 10,
         img:getWidth() / 2, img:getHeight() / 2)
     end
