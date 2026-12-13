@@ -12,7 +12,9 @@ The grid is built from the game's own objects:
 
 The game lets soldiers walk over anything, and Wayfinder uses that so nobody is left stuck: a soldier held back by an object for a moment gets a new path from where he stands, and one still held back after 2 seconds steps across. When objects close off a destination completely, a soldier walks the best path there is and then crosses the rest.
 
-Options (Mod Settings): Pathfinding, Pathfinding For Your Soldiers, Infantry Collision, Path Through Buildings, Fine Tuned Collisions, Safer Destinations, Solve Paths In The Background. Shift+F9 shows the grid.
+Options (Mod Settings): Pathfinding, Pathfinding For Your Soldiers, Infantry Collision, Path Through Buildings, Building Walls And Cover, Fine Tuned Collisions, Safer Destinations, Solve Paths In The Background. Shift+F9 shows the grid.
+
+Walls and cover: `structures.toml` draws the walls, windows and doors of the game's buildings, bunkers and ruins, so sight follows the picture (a wall blocks it, a window or door lets it through), and lays cover where a soldier stands beside a window, a pew, sandbags or a broken wall. **Building Walls And Cover** (on) turns this off: sight and cover in and around buildings are then the game's. It takes effect at once, or when the game is unpaused.
 
 Collision options:
 

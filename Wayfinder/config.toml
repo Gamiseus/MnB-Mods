@@ -34,6 +34,14 @@ description = "Soldiers walk through buildings on the way, as in the game, and s
 aliases = ["pathThroughBuildingsEnabled"]
 
 [[options]]
+id = "structures"
+label = "Building Walls And Cover"
+type = "checkbox"
+default = true
+description = "The walls of buildings, bunkers and ruins block sight where their pictures show walls, windows and doors let it through, and cover is where a soldier stands beside them. Off: sight and cover in and around them are the game's"
+aliases = ["structuresEnabled"]
+
+[[options]]
 id = "fine_tuned_collisions"
 label = "Fine Tuned Collisions"
 type = "submenu"

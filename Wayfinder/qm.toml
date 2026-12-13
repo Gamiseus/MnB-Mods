@@ -61,6 +61,7 @@ times = 1
 payload = '''
 if(pause == 0) then
   pathfinding.update(dt)
+  Wayfinder.structures()
   runTime0(dt)
 '''
 match_indent = true

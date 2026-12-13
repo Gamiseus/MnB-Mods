@@ -106,6 +106,7 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 ### 1.3.1
 
 - structure profiles: cover is now the ground beside what gives it, where a soldier stands: inside each window, along each side of pews, furniture and sandbags, and on both sides of broken walls and ruins. Before, it lay on the objects themselves, so a soldier had to stand on a pew or in a wall to get it. Pews, crates, beds, tables and sandbags are marked as obstacles, and hearths, stoves, dressers and tombs now block sight
+- Building Walls And Cover (Mod Settings, on by default): off, the walls, windows, doors and cover of structures.toml are taken away and sight and cover in and around buildings are the game's
 - fixed a failing path solver going unnoticed: soldiers quietly walked straight at their destination; the error is now in the game log and on the launcher's Health card, with its line in pathfinding.lua
 
 ### 1.3.0
