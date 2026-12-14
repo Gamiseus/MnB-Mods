@@ -34,7 +34,8 @@ end
 function M.structures()
   local S = QM and QM.Structures
   if not (S and (S.keys or type(S.owners) == "table")) then return end
-  local on = not (player and player.option_structuresEnabled == 0)
+  local v = player and player.option_structuresEnabled
+  local on = v == 1 or v == true -- unset is off, the default
   if on == (stored == nil) then return end
   if not on then
     stored = {}
