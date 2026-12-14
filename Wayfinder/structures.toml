@@ -3,6 +3,9 @@
 # middle, y down. Cover is the ground a soldier stands on: a strip 30 deep inside each window and
 # along each side of a piece of furniture, sandbags or a broken wall, facing it. Furniture and
 # sandbags are obstacles (seen over, walked round); hearths, stoves, dressers and tombs are solid.
+# A strip faces only a side a shooter can fire from across its object: none faces a blind wall
+# the object stands against, and none lies beside a solid object, which hides a soldier already
+# (tools/structure_check.py finds both).
 
 # The church: stone nave with three windows a side, a round apse with two windows, and its door
 # in the east end behind the porch steps. Fortified, sandbags line the inside of its walls;
@@ -422,14 +425,6 @@ thickness = 12
 when = "fortified"
 
 [[church.zones]]
-name = "sandbags apse, cover south"
-line = [[-296, -83.5], [-341, -74.5]]
-thickness = 30
-cover = 75
-facing = "right"
-when = "fortified"
-
-[[church.zones]]
 name = "sandbags apse"
 kind = "obstacle"
 line = [[-345, -95], [-400, -55]]
@@ -467,14 +462,6 @@ thickness = 12
 when = "fortified"
 
 [[church.zones]]
-name = "sandbags apse, cover east"
-line = [[-401, 0], [-401, 60]]
-thickness = 30
-cover = 75
-facing = "right"
-when = "fortified"
-
-[[church.zones]]
 name = "sandbags apse"
 kind = "obstacle"
 line = [[-422, 60], [-400, 115]]
@@ -509,14 +496,6 @@ name = "sandbags apse"
 kind = "obstacle"
 line = [[-360, 150], [-300, 162]]
 thickness = 12
-when = "fortified"
-
-[[church.zones]]
-name = "sandbags apse, cover north"
-line = [[-356, 129.5], [-296, 141.5]]
-thickness = 30
-cover = 75
-facing = "right"
 when = "fortified"
 
 [[church.zones]]
@@ -882,26 +861,10 @@ thickness = 15
 when = "fortified"
 
 [[smallHouse.zones]]
-name = "stones west, cover east"
-line = [[-100, -90], [-100, 86]]
-thickness = 30
-cover = 75
-facing = "right"
-when = "fortified"
-
-[[smallHouse.zones]]
 name = "stones east"
 kind = "obstacle"
 line = [[121, -90], [121, 86]]
 thickness = 16
-when = "fortified"
-
-[[smallHouse.zones]]
-name = "stones east, cover west"
-line = [[98, -90], [98, 86]]
-thickness = 30
-cover = 75
-facing = "left"
 when = "fortified"
 
 [[smallHouse.zones]]
@@ -1128,7 +1091,7 @@ when = "fortified"
 
 [[tinyHouse.zones]]
 name = "fallen log, cover east"
-line = [[-75.5, -85.5], [-105.5, 84.5]]
+line = [[-70.5, -85.5], [-100.5, 84.5]]
 thickness = 30
 cover = 45
 facing = "right"
@@ -1136,7 +1099,7 @@ when = "destroyed"
 
 [[tinyHouse.zones]]
 name = "fallen log, cover west"
-line = [[-124.5, -94.5], [-154.5, 75.5]]
+line = [[-119.5, -94.5], [-149.5, 75.5]]
 thickness = 30
 cover = 45
 facing = "left"
@@ -1665,24 +1628,9 @@ box = [-65, -88, 66, -50]
 when = ["standing", "fortified", "destroyed"]
 
 [[farmHouse.zones]]
-name = "hearth, cover south"
-line = [[-65, -35], [66, -35]]
-thickness = 30
-cover = 65
-facing = "left"
-when = ["standing", "fortified", "destroyed"]
-
-[[farmHouse.zones]]
 name = "dresser"
 kind = "wall"
 box = [180, -63, 212, 30]
-
-[[farmHouse.zones]]
-name = "dresser, cover west"
-line = [[165, -63], [165, 30]]
-thickness = 30
-cover = 60
-facing = "left"
 
 [[farmHouse.zones]]
 name = "broken north wall, cover north"
@@ -1694,7 +1642,15 @@ when = "destroyed"
 
 [[farmHouse.zones]]
 name = "broken north wall, cover south"
-line = [[-225.5, -75], [224.5, -75]]
+line = [[-225.5, -75], [-65, -75]]
+thickness = 30
+cover = 40
+facing = "left"
+when = "destroyed"
+
+[[farmHouse.zones]]
+name = "broken north wall, cover south"
+line = [[66, -75], [224.5, -75]]
 thickness = 30
 cover = 40
 facing = "left"
@@ -1792,26 +1748,12 @@ thickness = 14
 [[barn.zones]]
 name = "trough"
 kind = "obstacle"
-box = [-106.5, -104, -44.5, -78]
-
-[[barn.zones]]
-name = "trough, cover south"
-line = [[-106.5, -63], [-44.5, -63]]
-thickness = 30
-cover = 55
-facing = "left"
+box = [-120, -107, -38, -77]
 
 [[barn.zones]]
 name = "hay bales"
 kind = "obstacle"
 box = [-83, -1, 17, 41]
-
-[[barn.zones]]
-name = "hay bales, cover north"
-line = [[-83, -16], [17, -16]]
-thickness = 30
-cover = 60
-facing = "right"
 
 [[barn.zones]]
 name = "loose hay"
@@ -1869,12 +1811,12 @@ when = "destroyed"
 [[barn.zones]]
 name = "crate"
 kind = "obstacle"
-poly = [[-210.5, -21.5], [-247.9, -81.5], [-218, -100.2], [-180.5, -40.2]]
+poly = [[-214.5, -27.8], [-252, -91.5], [-208, -119.5], [-170.5, -55.8]]
 when = ["destroyed"]
 
 [[barn.zones]]
 name = "crate, cover east"
-line = [[-205.5, -108], [-168, -48]]
+line = [[-195.3, -127.6], [-157.8, -63.8]]
 thickness = 30
 cover = 60
 facing = "right"
@@ -1882,7 +1824,7 @@ when = "destroyed"
 
 [[barn.zones]]
 name = "crate, cover west"
-line = [[-260.5, -73.5], [-223, -13.5]]
+line = [[-264.7, -83.4], [-227.2, -19.7]]
 thickness = 30
 cover = 60
 facing = "left"
@@ -1923,7 +1865,7 @@ when = ["destroyed"]
 [[workshop.zones]]
 name = "north wall"
 kind = "wall"
-line = [[-142, -118], [143, -118]]
+line = [[-142, -120], [143, -120]]
 thickness = 17
 
 [[workshop.zones]]
@@ -1959,7 +1901,7 @@ thickness = 19
 [[workshop.zones]]
 name = "workbench"
 kind = "obstacle"
-box = [-88, -51, 92, -21]
+box = [-88, -50, 92, -20]
 
 [[workshop.zones]]
 name = "workbench, cover north"
@@ -1997,14 +1939,7 @@ facing = "left"
 [[workshop.zones]]
 name = "tyres"
 kind = "obstacle"
-box = [-115, 72, -60, 108]
-
-[[workshop.zones]]
-name = "tyres, cover north"
-line = [[-115, 57], [-60, 57]]
-thickness = 30
-cover = 50
-facing = "right"
+box = [-120, 70, -73, 106]
 
 [[workshop.zones]]
 name = "broken north wall, cover north"
@@ -2074,7 +2009,7 @@ when = "destroyed"
 name = "workbench"
 kind = "obstacle"
 poly = [[-84.9, -75.4], [94, -26.4], [85.6, 4.4], [-93.3, -44.6]]
-when = ["destroyed"]
+when = "destroyed"
 
 [[workshop.zones]]
 name = "workbench, cover north"
@@ -2096,7 +2031,7 @@ when = "destroyed"
 name = "workbench"
 kind = "obstacle"
 poly = [[-54.5, -41.4], [78.3, 85.7], [56.2, 108.7], [-76.6, -18.4]]
-when = ["destroyed"]
+when = "destroyed"
 
 [[workshop.zones]]
 name = "workbench, cover north"
@@ -2118,7 +2053,12 @@ when = "destroyed"
 name = "ruin floor"
 box = [-118, -92, 125, 114]
 cover = 25
-when = ["destroyed"]
+when = "destroyed"
+
+[[workshop.zones]]
+kind = "cover"
+box = [-125, -110, 125, 108.7]
+facing = "out"
 
 
 
@@ -2254,12 +2194,12 @@ facing = "right"
 [[manor.zones]]
 name = "hall window"
 kind = "window"
-line = [[-143, -105], [-143, -65]]
+line = [[-143, -129], [-143, -65]]
 thickness = 12
 
 [[manor.zones]]
 name = "hall window, cover east"
-line = [[-122, -105], [-122, -65]]
+line = [[-122, -129], [-122, -65]]
 thickness = 30
 cover = 60
 facing = "right"
@@ -2267,7 +2207,7 @@ facing = "right"
 [[manor.zones]]
 name = "front door"
 kind = "door"
-line = [[140, -25], [140, 55]]
+line = [[140, -38], [140, 52]]
 thickness = 13
 
 [[manor.zones]]
@@ -2277,42 +2217,26 @@ box = [-62, -310, 65, -268]
 when = ["standing", "fortified", "destroyed"]
 
 [[manor.zones]]
-name = "north hearth, cover south"
-line = [[-62, -253], [65, -253]]
-thickness = 30
-cover = 65
-facing = "left"
-when = ["standing", "fortified", "destroyed"]
-
-[[manor.zones]]
 name = "hall hearth"
 kind = "wall"
-box = [-132, -26.5, -100, 66.5]
-when = ["standing", "fortified", "destroyed"]
-
-[[manor.zones]]
-name = "hall hearth, cover east"
-line = [[-85, -26.5], [-85, 66.5]]
-thickness = 30
-cover = 65
-facing = "right"
+box = [-136, -45, -99, 83]
 when = ["standing", "fortified", "destroyed"]
 
 [[manor.zones]]
 name = "map table"
 kind = "obstacle"
-box = [-60, -242, 32, -195]
+box = [-66, -238, 30, -185]
 
 [[manor.zones]]
 name = "map table, cover north"
-line = [[-60, -257], [32, -257]]
+line = [[-66, -254], [30, -252]]
 thickness = 30
 cover = 50
 facing = "right"
 
 [[manor.zones]]
 name = "map table, cover south"
-line = [[-60, -180], [32, -180]]
+line = [[-66, -169], [30, -169]]
 thickness = 30
 cover = 50
 facing = "left"
@@ -2320,14 +2244,7 @@ facing = "left"
 [[manor.zones]]
 name = "map table"
 kind = "obstacle"
-box = [-215, 218, -168, 300]
-
-[[manor.zones]]
-name = "map table, cover east"
-line = [[-153, 218], [-153, 300]]
-thickness = 30
-cover = 50
-facing = "right"
+box = [-220, 222, -170, 313]
 
 [[manor.zones]]
 name = "bed"
@@ -2351,18 +2268,18 @@ facing = "left"
 [[manor.zones]]
 name = "bed"
 kind = "obstacle"
-box = [-25, 245, 15, 332]
+box = [-31, 245, 9, 332]
 
 [[manor.zones]]
 name = "bed, cover east"
-line = [[30, 245], [30, 332]]
+line = [[24, 245], [24, 332]]
 thickness = 30
 cover = 45
 facing = "right"
 
 [[manor.zones]]
 name = "bed, cover west"
-line = [[-40, 245], [-40, 332]]
+line = [[-46, 245], [-46, 332]]
 thickness = 30
 cover = 45
 facing = "left"
@@ -2370,18 +2287,18 @@ facing = "left"
 [[manor.zones]]
 name = "bed"
 kind = "obstacle"
-box = [40, 240, 95, 322]
+box = [37, 240, 88, 327]
 
 [[manor.zones]]
 name = "bed, cover east"
-line = [[110, 240], [110, 322]]
+line = [[103, 240], [103, 327]]
 thickness = 30
 cover = 45
 facing = "right"
 
 [[manor.zones]]
 name = "bed, cover west"
-line = [[25, 240], [25, 322]]
+line = [[22, 240], [22, 327]]
 thickness = 30
 cover = 45
 facing = "left"
@@ -2396,7 +2313,15 @@ when = "destroyed"
 
 [[manor.zones]]
 name = "broken north wall, cover south"
-line = [[-226, -294.5], [224, -294.5]]
+line = [[-226, -294.5], [-62, -294.5]]
+thickness = 30
+cover = 45
+facing = "left"
+when = "destroyed"
+
+[[manor.zones]]
+name = "broken north wall, cover south"
+line = [[65, -294.5], [224, -294.5]]
 thickness = 30
 cover = 45
 facing = "left"
@@ -2436,7 +2361,15 @@ when = "destroyed"
 
 [[manor.zones]]
 name = "broken hall walls, cover east"
-line = [[-123.5, -152], [-123.5, 180]]
+line = [[-123.5, -152], [-123.5, -45]]
+thickness = 30
+cover = 45
+facing = "right"
+when = "destroyed"
+
+[[manor.zones]]
+name = "broken hall walls, cover east"
+line = [[-123.5, 83], [-123.5, 180]]
 thickness = 30
 cover = 45
 facing = "right"
@@ -2518,19 +2451,30 @@ when = "destroyed"
 name = "ruin floor"
 box = [-215, -309, 215, -144]
 cover = 25
-when = ["destroyed"]
+when = "destroyed"
 
 [[manor.zones]]
 name = "ruin floor"
 box = [-138, -144, 135, 172]
 cover = 25
-when = ["destroyed"]
+when = "destroyed"
 
 [[manor.zones]]
 name = "ruin floor"
 box = [-213, 180, 209, 339]
 cover = 25
-when = ["destroyed"]
+when = "destroyed"
+
+[[manor.zones]]
+kind = "window"
+line = [[-143, 96], [-143, 156]]
+thickness = 12
+
+[[manor.zones]]
+line = [[-122, 96], [-122, 156]]
+thickness = 30
+cover = 60
+facing = "right"
 
 
 
@@ -2573,42 +2517,14 @@ kind = "obstacle"
 circle = [-83, -46, 14]
 
 [[mausoleum.zones]]
-name = "urn, cover south"
-line = [[-97, -17], [-69, -17]]
-thickness = 30
-cover = 60
-facing = "left"
-
-[[mausoleum.zones]]
 name = "urn"
 kind = "obstacle"
 circle = [-83, 50, 14]
 
 [[mausoleum.zones]]
-name = "urn, cover north"
-line = [[-97, 21], [-69, 21]]
-thickness = 30
-cover = 60
-facing = "right"
-
-[[mausoleum.zones]]
 name = "tomb"
 kind = "wall"
 box = [-28, -28, 90, 25]
-
-[[mausoleum.zones]]
-name = "tomb, cover north"
-line = [[-28, -43], [90, -43]]
-thickness = 30
-cover = 70
-facing = "right"
-
-[[mausoleum.zones]]
-name = "tomb, cover south"
-line = [[-28, 40], [90, 40]]
-thickness = 30
-cover = 70
-facing = "left"
 
 [[mausoleum.zones]]
 name = "fallen stones"
@@ -2621,22 +2537,6 @@ name = "tomb"
 kind = "wall"
 poly = [[-40, -25], [65, -25], [68, 28], [-38, 30]]
 when = ["destroyed"]
-
-[[mausoleum.zones]]
-name = "tomb, cover south"
-line = [[68.5, 43], [-38.5, 45]]
-thickness = 30
-cover = 70
-facing = "right"
-when = "destroyed"
-
-[[mausoleum.zones]]
-name = "tomb, cover north"
-line = [[66.5, -42], [-40.5, -40]]
-thickness = 30
-cover = 70
-facing = "left"
-when = "destroyed"
 
 
 
@@ -2770,26 +2670,6 @@ box = [-45, -232, 50, -160]
 when = ["standing", "fortified", "destroyed"]
 
 [[germanBuilding.zones]]
-name = "stove, cover south"
-line = [[-45, -145], [50, -145]]
-thickness = 30
-cover = 65
-facing = "left"
-when = ["standing", "fortified", "destroyed"]
-
-[[germanBuilding.zones]]
-name = "barrels and sacks"
-kind = "obstacle"
-box = [-150, 160, -40, 235]
-
-[[germanBuilding.zones]]
-name = "barrels and sacks, cover north"
-line = [[-150, 145], [-40, 145]]
-thickness = 30
-cover = 55
-facing = "right"
-
-[[germanBuilding.zones]]
 name = "broken north wall, cover north"
 line = [[-157, -259], [158, -259]]
 thickness = 30
@@ -2799,7 +2679,15 @@ when = "destroyed"
 
 [[germanBuilding.zones]]
 name = "broken north wall, cover south"
-line = [[-157, -217], [158, -217]]
+line = [[-157, -217], [-45, -217]]
+thickness = 30
+cover = 40
+facing = "left"
+when = "destroyed"
+
+[[germanBuilding.zones]]
+name = "broken north wall, cover south"
+line = [[50, -217], [158, -217]]
 thickness = 30
 cover = 40
 facing = "left"
@@ -2857,7 +2745,7 @@ when = "destroyed"
 name = "ruin floor"
 box = [-144, -232, 146, 232]
 cover = 25
-when = ["destroyed"]
+when = "destroyed"
 
 
 # The medium German house: stone walls with a breach blown through the south wall, the way in;
@@ -2994,37 +2882,16 @@ facing = "left"
 [[mediumGermanBuilding.zones]]
 name = "crate"
 kind = "obstacle"
-poly = [[178, -160], [208, -140], [193, -112], [162, -130]]
-
-[[mediumGermanBuilding.zones]]
-name = "crate, cover north"
-line = [[186.5, -172.5], [219, -151]]
-thickness = 30
-cover = 60
-facing = "right"
-
-[[mediumGermanBuilding.zones]]
-name = "crate, cover south"
-line = [[151, -119.5], [183.5, -97.5]]
-thickness = 30
-cover = 60
-facing = "left"
+poly = [[172, -160], [208, -140], [184, -113], [157, -137]]
 
 [[mediumGermanBuilding.zones]]
 name = "crate"
 kind = "obstacle"
-box = [172, -103, 210, -70]
-
-[[mediumGermanBuilding.zones]]
-name = "crate, cover north"
-line = [[172, -118], [210, -118]]
-thickness = 30
-cover = 60
-facing = "right"
+box = [170, -103, 210, -65]
 
 [[mediumGermanBuilding.zones]]
 name = "crate, cover south"
-line = [[172, -55], [210, -55]]
+line = [[170, -50], [210, -50]]
 thickness = 30
 cover = 60
 facing = "left"
@@ -3728,13 +3595,6 @@ kind = "obstacle"
 box = [-42, 72, 45, 103]
 
 [[pillBox.zones]]
-name = "crate, cover north"
-line = [[-42, 57], [45, 57]]
-thickness = 30
-cover = 60
-facing = "right"
-
-[[pillBox.zones]]
 name = "crate"
 kind = "obstacle"
 poly = [[85, 0], [110, 12], [80, 85], [55, 72]]
@@ -4264,20 +4124,6 @@ kind = "obstacle"
 box = [-52, -76, 56, -57]
 
 [[tent.zones]]
-name = "sandbags, cover north"
-line = [[-52, -91], [56, -91]]
-thickness = 30
-cover = 60
-facing = "right"
-
-[[tent.zones]]
-name = "sandbags, cover south"
-line = [[-52, -42], [56, -42]]
-thickness = 30
-cover = 60
-facing = "left"
-
-[[tent.zones]]
 name = "crates"
 kind = "obstacle"
 box = [-92, -32, -58, 54]
@@ -4293,13 +4139,6 @@ facing = "left"
 name = "generator"
 kind = "obstacle"
 box = [72, 2, 93, 36]
-
-[[tent.zones]]
-name = "generator, cover east"
-line = [[108, 2], [108, 36]]
-thickness = 30
-cover = 50
-facing = "right"
 
 
 # The box car: plank walls on a steel frame, its sliding doors in the middle of each side (the art
@@ -4409,26 +4248,10 @@ thickness = 20
 when = "fortified"
 
 [[boxCar.zones]]
-name = "sandbags north, cover south"
-line = [[-52, -115], [56, -115]]
-thickness = 30
-cover = 75
-facing = "left"
-when = "fortified"
-
-[[boxCar.zones]]
 name = "sandbags south"
 kind = "obstacle"
 line = [[-52, 139], [56, 139]]
 thickness = 22
-when = "fortified"
-
-[[boxCar.zones]]
-name = "sandbags south, cover north"
-line = [[-52, 113], [56, 113]]
-thickness = 30
-cover = 75
-facing = "right"
 when = "fortified"
 
 [[boxCar.zones]]
@@ -4539,23 +4362,9 @@ kind = "obstacle"
 box = [-78, -74, -28, -38]
 
 [[brestGun.zones]]
-name = "map table, cover south"
-line = [[-78, -23], [-28, -23]]
-thickness = 30
-cover = 50
-facing = "left"
-
-[[brestGun.zones]]
 name = "crate"
 kind = "obstacle"
 poly = [[60, -75], [87, -62], [80, -43], [52, -55]]
-
-[[brestGun.zones]]
-name = "crate, cover south"
-line = [[74, -29], [45.5, -41.5]]
-thickness = 30
-cover = 60
-facing = "right"
 
 [[brestGun.zones]]
 name = "broken north wall, cover north"
@@ -4804,7 +4613,7 @@ facing = "left"
 
 [[ruins2.zones]]
 name = "west wall, cover east"
-line = [[-65, -48], [-65, -28]]
+line = [[-73, -48], [-73, -28]]
 thickness = 30
 cover = 50
 facing = "right"
@@ -4818,7 +4627,7 @@ facing = "left"
 
 [[ruins2.zones]]
 name = "west wall, cover east"
-line = [[-65, 0], [-65, 62]]
+line = [[-73, 0], [-73, 62]]
 thickness = 30
 cover = 50
 facing = "right"
@@ -4907,32 +4716,11 @@ cover = 50
 facing = "right"
 
 [[fortified_ruins2.zones]]
-name = "north wall, cover south"
-line = [[-78, -42], [97, -42]]
-thickness = 30
-cover = 50
-facing = "left"
-
-[[fortified_ruins2.zones]]
-name = "south wall, cover north"
-line = [[-98, 41], [80, 41]]
-thickness = 30
-cover = 50
-facing = "right"
-
-[[fortified_ruins2.zones]]
 name = "south wall, cover south"
 line = [[-98, 89], [80, 89]]
 thickness = 30
 cover = 50
 facing = "left"
-
-[[fortified_ruins2.zones]]
-name = "west wall, cover east"
-line = [[-65, -48], [-65, -28]]
-thickness = 30
-cover = 50
-facing = "right"
 
 [[fortified_ruins2.zones]]
 name = "west wall, cover west"

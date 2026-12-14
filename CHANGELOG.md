@@ -103,6 +103,12 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## Wayfinder
 
+### 1.3.2
+
+- Building Walls And Cover is now off by default: sight and cover in and around buildings are the game's unless you turn it on in Mod Settings
+- structure profiles: took out the cover strips no shooter could ever fire at across their object: beside hearths, stoves, dressers and tombs (they block sight, so they already hide a soldier), beside furniture against a blind wall (the barn's trough and hay bales, the workshop's tyres, the mausoleum's urns, crates in corners of the pillbox, the casemate and the German house, the map tables of the manor and the casemate, the tent's sandbags and generator), and along blind walls when fortified (the box car's ends, the small house's gables, three blind stretches of the church apse). The barrels and sacks in the German house no longer block the way
+- structure profiles: moved shapes onto the art for the barn's trough and the crate thrown out of its wreck, the workshop's tyres, the manor's hall hearth, windows and front door, the cover beside the beds, the crates in the medium German house, the logs of the tiny house's wreck and the inner cover of the partly standing ruin. In a wreck, cover that ran through a hearth or stove still standing there now stops at it
+
 ### 1.3.1
 
 - structure profiles: cover is now the ground beside what gives it, where a soldier stands: inside each window, along each side of pews, furniture and sandbags, and on both sides of broken walls and ruins. Before, it lay on the objects themselves, so a soldier had to stand on a pew or in a wall to get it. Pews, crates, beds, tables and sandbags are marked as obstacles, and hearths, stoves, dressers and tombs now block sight

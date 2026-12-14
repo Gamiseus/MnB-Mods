@@ -14,7 +14,7 @@ The game lets soldiers walk over anything, and Wayfinder uses that so nobody is 
 
 Options (Mod Settings): Pathfinding, Pathfinding For Your Soldiers, Infantry Collision, Path Through Buildings, Building Walls And Cover, Fine Tuned Collisions, Safer Destinations, Solve Paths In The Background. Shift+F9 shows the grid.
 
-Walls and cover: `structures.toml` draws the walls, windows and doors of the game's buildings, bunkers and ruins, so sight follows the picture (a wall blocks it, a window or door lets it through), and lays cover where a soldier stands beside a window, a pew, sandbags or a broken wall. **Building Walls And Cover** (on) turns this off: sight and cover in and around buildings are then the game's. It takes effect at once, or when the game is unpaused.
+Walls and cover: `structures.toml` draws the walls, windows and doors of the game's buildings, bunkers and ruins, so sight follows the picture (a wall blocks it, a window or door lets it through), and lays cover where a soldier stands beside a window, a pew, sandbags or a broken wall. **Building Walls And Cover** turns this on; it is off by default, leaving sight and cover in and around buildings to the game. It takes effect at once, or when the game is unpaused.
 
 Collision options:
 
