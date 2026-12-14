@@ -5,6 +5,7 @@ priority = 10
 [publish]
 repository = "Gamiseus/MnB-Mods"
 asset = "PerfKit.zip"
+summary = "Makes long battles cheaper to draw: bakes decals and settled debris onto canvases and skips off-screen particles. Replaces no game files. Adds a particle registry for other mods."
 
 [[patches]]
 [patches.module]

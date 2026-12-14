@@ -5,6 +5,7 @@ priority = 20
 [publish]
 repository = "Gamiseus/MnB-Mods"
 asset = "Wayfinder.zip"
+summary = "A* pathfinding for infantry and vehicles: units route around solid objects, trees, wire, fire and known mines and walk through buildings, with paths solved on a background thread."
 
 [[patches]]
 [patches.module]
