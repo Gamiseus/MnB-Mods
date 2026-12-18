@@ -1,0 +1,37 @@
+{
+  "$schema": "../../Quartermaster/schemas/mod.schema.json",
+  "schema_version": 1,
+  "id": "furb",
+  "name": "FURB",
+  "version": "1.0.0",
+  "game_version": ">=0.5.3",
+  "min_qm": "2.5.0",
+  "authors": [
+    "Gamiseus"
+  ],
+  "description": "Fairly Unfair Random Brutality: difficulty presets that stack on the game's own, from Furlough to Urb, with Custom, saved presets and share codes. More or fewer enemies, tougher or weaker ones, faster waves and random troubles, locked into each run, with an Urb medal for winning the Campaign on Urb.",
+  "category": "Gameplay",
+  "tags": [
+    "Difficulty",
+    "Campaign",
+    "Classic",
+    "Gameplay"
+  ],
+  "load_priority": 40,
+  "update_keys": [
+    "GitHub:Gamiseus/MnB-Mods#FURB.zip"
+  ],
+  "qm_features": [
+    "events",
+    "soldier_events",
+    "vehicles",
+    "buffs",
+    "buff_auras",
+    "mod_save",
+    "debrief_lines",
+    "ribbons",
+    "config_submenus",
+    "config_text",
+    "sprite_sizes"
+  ]
+}

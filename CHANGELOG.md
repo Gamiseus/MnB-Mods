@@ -6,6 +6,18 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 - **Minor**: large update; things behave noticeably differently.
 - **Patch**: fixes and small changes that keep behaviour.
 
+## FURB
+
+### 1.0.0
+
+- difficulty presets that stack on the game's own: Furlough, Recruit, Green, Vanilla, Hardened, Grim and Urb, and Custom
+- enemy count (copies beside each soldier, or fewer), health, CBT (multiplied more when it is low, never above 100), XP and pin resistance; enemy vehicle count and health
+- time between Classic's waves; damage your squad takes, the XP it earns and Classic's TP
+- extras with a chance each: enemies from the flanks, heavier weapons, an extra vehicle, enemy artillery; on Urb the chances are random and rolled again each time
+- saved presets by name, and share codes to copy and paste
+- the difficulty is locked into a run, a Campaign or a Classic game, and shown in battle and after Campaign battles
+- the Urb Medal for winning the Campaign on Urb, in iron, bronze, silver, gold or platinum by the game's difficulty
+
 ## PerfKit
 
 ### 1.4.2

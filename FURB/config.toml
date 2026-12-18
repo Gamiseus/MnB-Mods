@@ -1,0 +1,263 @@
+# FURB options. furb.lua fills the numbers in from the Difficulty picked, and switches it to
+# Custom, or to the saved preset they match, when a number is changed in the game. On the
+# launcher's Options tab, which can't fill a preset's numbers in, the numbers show only under
+# Custom (show_if on their submenus; furb.lua drops it in the game).
+# Keep the value lists in step with FURB.ROWS in furb.lua (tests/furb_test.lua checks).
+
+name = "FURB"
+
+[[options]]
+id = "difficulty"
+label = "Difficulty"
+type = "cycle"
+options = ["Furlough", "Recruit", "Green", "Vanilla", "Hardened", "Grim", "Urb", "Custom"]
+default = "Vanilla"
+description = "FURB's difficulty, on top of the game's own. It holds for a whole run: a Campaign until it is won, lost or reset, a Classic game until it ends. In the launcher, pick Custom to see and set the numbers."
+
+[[options]]
+id = "this_run"
+label = "This Run"
+type = "text"
+default = "None"
+locked = true
+description = "The difficulty the run you're in was started on. A change above starts with your next run."
+
+[[options]]
+id = "enemy_soldiers"
+label = "Enemy Soldiers"
+type = "submenu"
+description = "Count, health, CBT, XP and pin resistance of enemy soldiers."
+show_if = { id = "difficulty", value = "Custom" }
+
+[[options]]
+id = "enemy_vehicles"
+label = "Enemy Vehicles"
+type = "submenu"
+description = "Count and health of enemy vehicles."
+show_if = { id = "difficulty", value = "Custom" }
+
+[[options]]
+id = "waves_squad"
+label = "Waves and Your Squad"
+type = "submenu"
+description = "Time between Classic's waves, and your squad's damage, XP and TP."
+show_if = { id = "difficulty", value = "Custom" }
+
+[[options]]
+id = "extras"
+label = "Extras"
+type = "submenu"
+description = "Random troubles: flanking enemies, heavier weapons, extra vehicles and artillery."
+show_if = { id = "difficulty", value = "Custom" }
+
+[[options]]
+id = "presets"
+label = "Saved Presets and Codes"
+type = "submenu"
+description = "Save the numbers under a name, delete a saved preset, and share them as a code."
+
+[[options]]
+id = "count"
+label = "Enemy Count"
+type = "cycle"
+options = [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300]
+labels = ["25%", "30%", "35%", "40%", "45%", "50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%", "155%", "160%", "165%", "170%", "175%", "180%", "185%", "190%", "195%", "200%", "205%", "210%", "215%", "220%", "225%", "230%", "235%", "240%", "245%", "250%", "255%", "260%", "265%", "270%", "275%", "280%", "285%", "290%", "295%", "300%"]
+default = 100
+submenu = "enemy_soldiers"
+description = "How many enemy soldiers come, against the game's own count. Over 100%: copies stand beside them. Under 100%: some never make it."
+
+[[options]]
+id = "health"
+label = "Enemy Health"
+type = "cycle"
+options = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300]
+labels = ["50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%", "155%", "160%", "165%", "170%", "175%", "180%", "185%", "190%", "195%", "200%", "205%", "210%", "215%", "220%", "225%", "230%", "235%", "240%", "245%", "250%", "255%", "260%", "265%", "270%", "275%", "280%", "285%", "290%", "295%", "300%"]
+default = 100
+submenu = "enemy_soldiers"
+description = "Enemy soldiers' health, after the game's own difficulty has added to it."
+
+[[options]]
+id = "cbt_low"
+label = "CBT at 10 and Under"
+type = "cycle"
+options = [30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400]
+labels = ["30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%", "110%", "120%", "130%", "140%", "150%", "160%", "170%", "180%", "190%", "200%", "210%", "220%", "230%", "240%", "250%", "260%", "270%", "280%", "290%", "300%", "310%", "320%", "330%", "340%", "350%", "360%", "370%", "380%", "390%", "400%"]
+default = 100
+submenu = "enemy_soldiers"
+description = "How much an enemy soldier's CBT is multiplied when it is 10 or less."
+
+[[options]]
+id = "cbt_high"
+label = "CBT at 60 and Over"
+type = "cycle"
+options = [30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300, 310, 320, 330, 340, 350, 360, 370, 380, 390, 400]
+labels = ["30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%", "110%", "120%", "130%", "140%", "150%", "160%", "170%", "180%", "190%", "200%", "210%", "220%", "230%", "240%", "250%", "260%", "270%", "280%", "290%", "300%", "310%", "320%", "330%", "340%", "350%", "360%", "370%", "380%", "390%", "400%"]
+default = 100
+submenu = "enemy_soldiers"
+description = "How much it is multiplied when it is 60 or more; in between, the two blend. Never above 100. Vehicle crews too."
+
+[[options]]
+id = "xp"
+label = "Enemy XP"
+type = "cycle"
+options = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250, 255, 260, 265, 270, 275, 280, 285, 290, 295, 300]
+labels = ["0%", "5%", "10%", "15%", "20%", "25%", "30%", "35%", "40%", "45%", "50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%", "155%", "160%", "165%", "170%", "175%", "180%", "185%", "190%", "195%", "200%", "205%", "210%", "215%", "220%", "225%", "230%", "235%", "240%", "245%", "250%", "255%", "260%", "265%", "270%", "275%", "280%", "285%", "290%", "295%", "300%"]
+default = 100
+submenu = "enemy_soldiers"
+description = "Enemy soldiers' experience: quicker to react, harder to break."
+
+[[options]]
+id = "pin"
+label = "Enemy Pin Resistance"
+type = "cycle"
+options = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]
+labels = ["+0", "+5", "+10", "+15", "+20", "+25", "+30", "+35", "+40", "+45", "+50"]
+default = 0
+submenu = "enemy_soldiers"
+description = "Added chance in 100 that an enemy shrugs off being pinned."
+
+[[options]]
+id = "vcount"
+label = "Enemy Vehicle Count"
+type = "cycle"
+options = [50, 75, 100, 125, 150, 175, 200]
+labels = ["50%", "75%", "100%", "125%", "150%", "175%", "200%"]
+default = 100
+submenu = "enemy_vehicles"
+description = "How many enemy vehicles come, against the game's own count."
+
+[[options]]
+id = "vhealth"
+label = "Enemy Vehicle Health"
+type = "cycle"
+options = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200, 205, 210, 215, 220, 225, 230, 235, 240, 245, 250]
+labels = ["50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%", "155%", "160%", "165%", "170%", "175%", "180%", "185%", "190%", "195%", "200%", "205%", "210%", "215%", "220%", "225%", "230%", "235%", "240%", "245%", "250%"]
+default = 100
+submenu = "enemy_vehicles"
+description = "Enemy vehicles' health."
+
+[[options]]
+id = "wave_time"
+label = "Time Between Waves"
+type = "cycle"
+options = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200]
+labels = ["50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%", "155%", "160%", "165%", "170%", "175%", "180%", "185%", "190%", "195%", "200%"]
+default = 100
+submenu = "waves_squad"
+description = "Classic: the time between waves. Under 100%, they come sooner."
+
+[[options]]
+id = "damage_taken"
+label = "Damage Your Squad Takes"
+type = "cycle"
+options = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150]
+labels = ["50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%"]
+default = 100
+submenu = "waves_squad"
+description = "Damage your soldiers take from bullets, explosions and fire."
+
+[[options]]
+id = "xp_earned"
+label = "XP Your Squad Earns"
+type = "cycle"
+options = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160, 165, 170, 175, 180, 185, 190, 195, 200]
+labels = ["50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%", "155%", "160%", "165%", "170%", "175%", "180%", "185%", "190%", "195%", "200%"]
+default = 100
+submenu = "waves_squad"
+description = "Experience your soldiers earn in the Campaign, and your score's experience after a Classic game."
+
+[[options]]
+id = "tp_earned"
+label = "TP You Earn"
+type = "cycle"
+options = [50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100, 105, 110, 115, 120, 125, 130, 135, 140, 145, 150]
+labels = ["50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%", "105%", "110%", "115%", "120%", "125%", "130%", "135%", "140%", "145%", "150%"]
+default = 100
+submenu = "waves_squad"
+description = "Classic: tactical points."
+
+[[options]]
+id = "flanks"
+label = "Enemies From the Flanks"
+type = "cycle"
+options = [0, 5, 10, 15, 20, 25, 35, 50, -1]
+labels = ["Off", "5%", "10%", "15%", "20%", "25%", "35%", "50%", "Random"]
+default = 0
+submenu = "extras"
+description = "The chance that an enemy sent in during a battle comes from the top or bottom edge beside your line. Random: the chance itself is rolled again each time it happens."
+
+[[options]]
+id = "heavy"
+label = "Heavier Enemy Weapons"
+type = "cycle"
+options = [0, 5, 10, 15, 20, 25, 35, 50, -1]
+labels = ["Off", "5%", "10%", "15%", "20%", "25%", "35%", "50%", "Random"]
+default = 0
+submenu = "extras"
+description = "The chance that an enemy rifleman carries an SMG, an assault rifle or an MG instead. Random: the chance itself is rolled again each time."
+
+[[options]]
+id = "armour"
+label = "Extra Enemy Vehicle"
+type = "cycle"
+options = [0, 5, 10, 15, 20, 25, 35, 50, -1]
+labels = ["Off", "5%", "10%", "15%", "20%", "25%", "35%", "50%", "Random"]
+default = 0
+submenu = "extras"
+description = "The chance of one more enemy vehicle with each Classic wave, and every minute and a half of a Campaign battle. Random: rolled again each time."
+
+[[options]]
+id = "artillery"
+label = "Extra Enemy Artillery"
+type = "cycle"
+options = [0, 5, 10, 15, 20, 25, 35, 50, -1]
+labels = ["Off", "5%", "10%", "15%", "20%", "25%", "35%", "50%", "Random"]
+default = 0
+submenu = "extras"
+description = "The chance of an enemy barrage on your line with each Classic wave, and every minute and a half of a Campaign battle. Random: rolled again each time."
+
+[[options]]
+id = "preset_name"
+label = "Name to Save As"
+type = "text"
+default = ""
+max_length = 24
+placeholder = "Custom 1"
+submenu = "presets"
+description = "Click and type a name, then Save. Empty: Custom 1, Custom 2 and so on."
+
+[[options]]
+id = "save_preset"
+label = "Save These Numbers"
+type = "button"
+button_text = "SAVE"
+on_click = "FURB.savePreset"
+submenu = "presets"
+description = "Saves the numbers as a preset under the name above; it joins the Difficulty list."
+
+[[options]]
+id = "delete_preset"
+label = "Delete Saved Preset"
+type = "button"
+button_text = "DELETE"
+on_click = "FURB.deletePreset"
+submenu = "presets"
+description = "Deletes the saved preset that Difficulty shows."
+
+[[options]]
+id = "copy_code"
+label = "Copy Share Code"
+type = "button"
+button_text = "COPY"
+on_click = "FURB.copyCode"
+submenu = "presets"
+description = "Puts the numbers on the clipboard as a code anyone with FURB can paste."
+
+[[options]]
+id = "paste_code"
+label = "Paste Share Code"
+type = "button"
+button_text = "PASTE"
+on_click = "FURB.pasteCode"
+submenu = "presets"
+description = "Loads a code from the clipboard; a broken code changes nothing."

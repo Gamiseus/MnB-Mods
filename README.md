@@ -10,10 +10,11 @@ Mods I make for Mud and Blood. All of them need the [QuarterMaster](https://gith
 | [TrueSight](TrueSight/) | Yes | Line of sight by ray casting against real obstacle shapes (Box2D) in place of the game's sampled check. |
 | [SquadTactics](SquadTactics/) | Yes | Group move orders that place soldiers by role, soldiers that react to contact, and a configurable squad size limit. Needs Wayfinder; uses TrueSight when present. |
 | [SeasonalEvents](SeasonalEvents/) | Yes | Pick the active special event. Events are modules; Halloween becomes a three-way fight. |
+| [FURB](FURB/) | Yes | Difficulty presets that stack on the game's own, from Furlough to Urb, with Custom, saved presets and share codes. Each is locked into a run; winning the Campaign on Urb earns the Urb Medal. |
 
 ## Download
 
-Each mod is a zip on the [latest release](https://github.com/Gamiseus/MnB-Mods/releases/latest): `PerfKit.zip`, `SaveGuard.zip`, `Wayfinder.zip`, `TrueSight.zip`, `SquadTactics.zip`, `SeasonalEvents.zip`. Import it in the QuarterMaster launcher.
+Each mod is a zip on the [latest release](https://github.com/Gamiseus/MnB-Mods/releases/latest): `PerfKit.zip`, `SaveGuard.zip`, `Wayfinder.zip`, `TrueSight.zip`, `SquadTactics.zip`, `SeasonalEvents.zip`, `FURB.zip`. Import it in the QuarterMaster launcher.
 
 Without the launcher, install QuarterMaster, then extract the zip into the `Mods` folder in the game folder. Each zip holds one folder named after the mod, so you get `Mods/PerfKit/` and so on.
 

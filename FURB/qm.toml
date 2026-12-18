@@ -1,0 +1,75 @@
+[manifest]
+version = "1.0.0"
+priority = 40
+
+[publish]
+repository = "Gamiseus/MnB-Mods"
+asset = "FURB.zip"
+
+[[patches]]
+[patches.module]
+id = "furb:module"
+group = "Setup"
+source = "furb.lua"
+before = "main.lua"
+name = "includes/furb"
+
+[[patches]]
+[patches.module]
+id = "furb:module_battle"
+group = "Setup"
+source = "furb_battle.lua"
+before = "main.lua"
+name = "includes/furb_battle"
+
+[[patches]]
+[patches.pattern]
+id = "furb:require"
+group = "Setup"
+target = "main.lua"
+pattern = 'require "includes/directives"'
+position = "after"
+payload = '''
+FURB = require "includes/furb"
+require "includes/furb_battle"
+FURB.install()
+FURB.Battle.install()
+'''
+
+# The run's difficulty, top right in battle under the game's own lines.
+[[patches]]
+[patches.pattern]
+id = "furb:tag"
+group = "Tag in battle"
+target = "includes/drawFiles.lua"
+pattern = '''
+  if(player.gameType == 0) then
+    --display diff
+'''
+position = "before"
+times = 1
+payload = '''
+  if FURB then FURB.drawTag() end
+'''
+match_indent = true
+
+# The Urb medal's ribbons, drawn at twice the game's size.
+[sprites.furb_medal_iron]
+new = true
+scale = 0.5
+
+[sprites.furb_medal_bronze]
+new = true
+scale = 0.5
+
+[sprites.furb_medal_silver]
+new = true
+scale = 0.5
+
+[sprites.furb_medal_gold]
+new = true
+scale = 0.5
+
+[sprites.furb_medal_platinum]
+new = true
+scale = 0.5
