@@ -149,10 +149,28 @@ local function watchLog(dt)
   watch.size = size
 end
 
+--- Takes finished explosions off the list wherever they are. The game removes one once
+--- math.floor(currentFrame) is past 6, but only within 1,000 px of the camera
+--- (drawFiles.lua), so on a long map the far ones stay on the list for the whole battle.
+function PerfKit.purgeExplosions()
+  local list = player and player.explosions
+  if type(list) ~= "table" then return end
+  local n, j = #list, 0
+  for i = 1, n do
+    local e = list[i]
+    if not (type(e) == "table" and type(e.currentFrame) == "number" and e.currentFrame >= 7) then
+      j = j + 1
+      if j ~= i then list[j] = e end
+    end
+  end
+  for i = j + 1, n do list[i] = nil end
+end
+
 --- Once per frame, from the game's draw (map coordinates).
 function PerfKit.frame()
   local dt = love.timer.getDelta()
   watchLog(dt)
+  PerfKit.purgeExplosions()
   PerfKit.Atlas.setEnabled(setting("atlas", false))
   setJitCache(setting("jit_cache", true))
   PerfKit.Near.on = setting("fast_proximity", true)

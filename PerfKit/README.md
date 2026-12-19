@@ -41,6 +41,7 @@ PerfKit patches some of the game's own loops to do the same thing with less work
 - `slowedDown` asks whether a soldier has the tactical buff once per call instead of once per ground area.
 - Ground areas: the game keeps trees, cover, water and buildings in one list and walks all of it to ask "is this soldier in a building?" or "is he on slow ground?". Those checks now look at the kind of area first and work out a distance only for an area that could matter. Explosion damage asks once whether soldier and explosion share a building, where the game asks up to three times per soldier.
 - Explosions: every explosion checks every soldier on the map. The explosion's own building is worked out once per explosion (and when it is in the open, no soldier's building is looked up), and the cover-save sound is copied only for a soldier it is played for. The random numbers are drawn as in the game.
+- Finished explosions: the game takes an explosion off its list only within 1,000 px of the camera, so on a long map every far one stays there for the rest of the battle. PerfKit takes the finished ones off wherever they are, once a frame. This one has no switch: it changes nothing you can see.
 - Gunner's target search: a machine gunner looking for targets writes a debug line for every enemy out of range, working out the distance again. The game prints that line for one soldier only, by name; PerfKit puts the text together only for him.
 - Particle removal: the game takes each expired particle out with `table.remove`, moving every particle behind it, and the lower the frame rate, the more expire per frame. PerfKit marks them and takes them out together when the update returns. One difference you could in theory see: in the game, the particle behind an expired one skips that frame's update; with PerfKit it does not.
 
@@ -104,6 +105,7 @@ The game still moves, fades and removes the particle; `setup` uses the same fiel
 | `PerfKit.Particles.isRegistered(typez)` | Whether a mod registered the type. |
 | `PerfKit.Particles.keepLive(typez)` | Never bake this type. Use it for a game particle your mod looks for, moves or changes after it came to rest. |
 | `PerfKit.Particles.flush()` | Puts all baked debris back on `player.particles`. |
+| `PerfKit.Particles.kill(list, i, p)` | Takes particle `p` at index `i` off `list` (`player.particles` or `player.topParticles`). PerfKit already puts it in place of the game's `table.remove(player.particles, i)` in the particle update, where it removes the dead in one pass at the end. A mod that needs to change those lines should call this instead of patching them again. |
 | `PerfKit.Profiler.start(seconds, label, how)`, `stop()` | Profile from code. `how` is `"timing"` (default) or `"sampling"`. `stop()` returns the report text and the file path. |
 | `PerfKit.Atlas.reset()` | Rebuild the atlas. Call it after replacing image globals while the game runs. |
 | `PerfKit.Decals.invalidate()` | Redraws the decal layer. Call it after changing a decal in place (moving it, swapping its image). Adding and removing decals needs nothing. |

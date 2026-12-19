@@ -20,6 +20,11 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.4.3
+
+- finished explosions are taken off the game's list wherever they are; the game removes them only within 1,000 px of the camera, so on a long map the far ones stayed on the list all battle
+- README: `PerfKit.Particles.kill` documented for mods that would otherwise patch the same particle lines
+
 ### 1.4.2
 
 - fixed map objects and decals that QuarterMaster gives an image of their own (a mod's placed objects, map variants) drawn with the game's image while decal baking was on or off: PerfKit's decal loop now asks QuarterMaster for the picture, as the game's own loop does with QuarterMaster
