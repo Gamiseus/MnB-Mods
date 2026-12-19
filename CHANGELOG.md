@@ -195,6 +195,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## SquadTactics
 
+### 2.2.1
+
+- React To Contact no longer traps a soldier in a loop of stopping, getting pinned and stopping again: the few seconds he walks on between two stops count only while he really walks, not while he is pinned, crouched under fire or held by the game, and after being pinned or panicking he walks on for those seconds before stopping again
+
 ### 2.2.0
 
 - Move Without Stopping: hold Ctrl while giving a move order and the soldiers keep moving when they see the enemy instead of stopping to fire; a later order without it lets them react again. Rebind it under the Squad Tactics tab in the controls

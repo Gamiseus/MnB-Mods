@@ -31,7 +31,7 @@ The tuning values are fields on `SquadTactics.Reaction`:
 | `SIGHT_CHECKS` | 4 | How many enemies it checks its line of sight to. |
 | `BURST` | 2 | Rounds fired per stop. |
 | `MAX_STOP` | 5 s | The longest stop. |
-| `COOLDOWN` | 3 s | Time moving before the next stop. |
+| `COOLDOWN` | 3 s | Time walking before the next stop; time pinned or held in place does not count, and being pinned starts it again. |
 
 ## Very large squads
 

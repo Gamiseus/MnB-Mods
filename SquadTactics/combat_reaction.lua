@@ -20,7 +20,8 @@ Reaction.SIGHT_RANGE = 600     -- infantry farther than this does not stop the s
 Reaction.VEHICLE_RANGE = 650
 Reaction.BURST = 2             -- rounds fired before moving on
 Reaction.MAX_STOP = 5          -- seconds: the longest a stop lasts, fired or not
-Reaction.COOLDOWN = 3          -- seconds of moving before the soldier stops again
+Reaction.COOLDOWN = 3          -- seconds of walking before the soldier stops again; pinned,
+                               -- stopped or standing time does not count
 Reaction.CALLOUT_QUIET = 10    -- seconds without contact before the next contact is called out
 
 local CALLOUTS = { "Contact!", "Enemy sighted!", "Contact front!", "Engaging!", "Hostiles spotted!" }
@@ -209,16 +210,23 @@ end
 --- Once per frame for each of the player's soldiers.
 function Reaction.update(dude, dt)
   if dude.faction ~= "allied" or noReact[dude] then return end
-  local s = states[dude]
-  if s then
-    if s.cooldown > 0 then s.cooldown = s.cooldown - dt end
-    if not s.active then s.quiet = s.quiet + dt end
-  end
-
   -- The game's own reactions come first: a soldier who is down, pinned, panicking or on
   -- fire is the game's to move.
   local busy = (dude.dead or 0) == 1 or (dude.health or 0) <= 10 or (dude.confused or 0) > 0
     or (dude.retreating or 0) > 0 or (dude.pinned or 0) > 0 or (dude.onFire or 0) > 0
+
+  local s = states[dude]
+  if s then
+    -- The cooldown runs only while he really walks: time spent pinned, stopped by the
+    -- game or crouched under fire would otherwise use it up, and he would stop again the
+    -- moment he got up, get pinned again, and never get anywhere.
+    local walked = s.lastX ~= nil and (dude.x ~= s.lastX or dude.y ~= s.lastY)
+    s.lastX, s.lastY = dude.x, dude.y
+    if s.cooldown > 0 and walked and not s.active then s.cooldown = s.cooldown - dt end
+    -- After the game's own reaction (pinned, panicking), he walks on before stopping again.
+    if busy and not s.active and s.cooldown < Reaction.COOLDOWN then s.cooldown = Reaction.COOLDOWN end
+    if not s.active then s.quiet = s.quiet + dt end
+  end
 
   if s and s.active then
     if busy then return carryOn(dude, s) end
