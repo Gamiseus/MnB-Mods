@@ -27,6 +27,19 @@ local CALLOUTS = { "Contact!", "Enemy sighted!", "Contact front!", "Engaging!", 
 
 local states = setmetatable({}, { __mode = "k" })
 
+-- Soldiers whose last move order was given with the Move Without Stopping key held: they walk
+-- on past the enemy until an order without it. Kept beside the soldier too.
+local noReact = setmetatable({}, { __mode = "k" })
+
+--- Whether the soldier's current order keeps him moving (true) or lets him react (nil/false).
+function Reaction.setNoReact(dude, on)
+  noReact[dude] = on and true or nil
+end
+
+function Reaction.noReact(dude)
+  return noReact[dude] == true
+end
+
 local function stateOf(dude)
   local s = states[dude]
   if not s then
@@ -195,7 +208,7 @@ end
 
 --- Once per frame for each of the player's soldiers.
 function Reaction.update(dude, dt)
-  if dude.faction ~= "allied" then return end
+  if dude.faction ~= "allied" or noReact[dude] then return end
   local s = states[dude]
   if s then
     if s.cooldown > 0 then s.cooldown = s.cooldown - dt end

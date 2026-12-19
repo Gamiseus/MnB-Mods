@@ -5,8 +5,13 @@ Changes how the player's soldiers move and react. Needs Wayfinder; uses TrueSigh
 | Option | What it does |
 |---|---|
 | Smart Squad Move | A move order for two or more soldiers gives each a position near the click that suits their role: point men forward, gunners and snipers with a view, medics behind, all spaced out and in cover where there is some. Hold Shift for the game's plain order. |
-| React To Contact | A soldier on a move order who sees the enemy stops, aims, fires a couple of rounds and carries on with the order. While the enemy stays in sight he stops again every few seconds. A soldier with an empty or jammed gun keeps moving. |
+| React To Contact | A soldier on a move order who sees the enemy stops, aims, fires a couple of rounds and carries on with the order. While the enemy stays in sight he stops again every few seconds. A soldier with an empty or jammed gun keeps moving. Hold Ctrl while giving the order to keep them moving. |
 | Squad Size Limit | How many exposed soldiers the Germans tolerate before counter-assaults start: 6 in the game, here 6 to 32 or off. |
+
+| Key | What it does |
+|---|---|
+| Shift while ordering | The game's plain order: everyone to the click, no spreading out. |
+| Ctrl while ordering | Move Without Stopping: the soldiers walk on past the enemy instead of stopping to fire, until an order without Ctrl. Rebind it under the Squad Tactics tab in the controls. |
 
 For other mods, the global `SquadTactics`:
 
@@ -15,6 +20,7 @@ For other mods, the global `SquadTactics`:
 | `SquadTactics.Move.assignSquadMoveOrder(soldiers, x, y)` | Plans a group move. Also `classifyRole(dude)`, `computeVeterancyWeight(dude)`. |
 | `SquadTactics.Reaction.isActive(dude)` | Whether the soldier is stopped to fire. |
 | `SquadTactics.Reaction.clear(dude)` | Ends the stop; the soldier goes on with the order. |
+| `SquadTactics.Reaction.noReact(dude)` | Whether his current order was given with Move Without Stopping. |
 | `SquadTactics.squadLimit()` | The limit in use; `math.huge` when off. |
 
 The tuning values are fields on `SquadTactics.Reaction`:

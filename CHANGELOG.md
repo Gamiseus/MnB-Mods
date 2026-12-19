@@ -195,6 +195,11 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## SquadTactics
 
+### 2.2.0
+
+- Move Without Stopping: hold Ctrl while giving a move order and the soldiers keep moving when they see the enemy instead of stopping to fire; a later order without it lets them react again. Rebind it under the Squad Tactics tab in the controls
+- Shift and Ctrl together give the game's plain order with no stops
+
 ### 2.1.1
 
 - patches are listed under groups on the launcher's Patches tab

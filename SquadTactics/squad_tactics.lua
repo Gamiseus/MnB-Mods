@@ -4,7 +4,7 @@
 --
 -- For other mods (global SquadTactics):
 --   SquadTactics.Move       the squad move planner (see smart_move.lua)
---   SquadTactics.Reaction   react to contact: clear(dude), isActive(dude)
+--   SquadTactics.Reaction   react to contact: clear(dude), isActive(dude), noReact(dude)
 --   SquadTactics.squadLimit()
 
 local SquadTactics = {}
@@ -14,6 +14,14 @@ SquadTactics.Move = require "includes/smart_move"
 SquadTactics.Reaction = require "includes/combat_reaction"
 
 local MOD_ID = "squad_tactics"
+
+-- The keybind held while giving an order that walks on past the enemy (config.toml).
+SquadTactics.NO_REACT_ACTION = "squad_tactics_move_no_react"
+
+local function noReactHeld()
+  local input = QM and QM.Input
+  return input ~= nil and input.isDown ~= nil and input.isDown(SquadTactics.NO_REACT_ACTION) == true
+end
 
 local function raw(id)
   local s = QM and QM.settings and QM.settings[MOD_ID]
@@ -45,7 +53,13 @@ end
 --- spread the group over positions that suit each soldier, and show where each is going.
 function SquadTactics.afterMoveOrder(batch, x, y)
   if not batch then return end
-  for i = 1, #batch do SquadTactics.Reaction.clear(batch[i]) end
+  local keepMoving = noReactHeld()
+  for i = 1, #batch do
+    local t = batch[i]
+    SquadTactics.Reaction.clear(t)
+    -- The game unselects each soldier it gave the order to; the others keep their old order.
+    if not t.selected then SquadTactics.Reaction.setNoReact(t, keepMoving) end
+  end
   if #batch < 2 or not on("smart_move") then return end
   if player.landed ~= 1 or altMove ~= 0 then return end
   if love.keyboard.isDown("lshift") or love.keyboard.isDown("rshift") then return end

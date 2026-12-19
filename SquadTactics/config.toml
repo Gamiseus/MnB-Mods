@@ -22,4 +22,12 @@ id = "combat_reactions"
 label = "React To Contact"
 type = "checkbox"
 default = true
-description = "Soldiers on a move order who see the enemy stop, fire a couple of rounds, then carry on"
+description = "Soldiers on a move order who see the enemy stop, fire a couple of rounds, then carry on. Hold Ctrl while ordering to keep them moving"
+
+[[keybinds]]
+id = "squad_tactics_move_no_react"
+name = "Move Without Stopping (hold while ordering)"
+category = "Orders"
+default = "ctrl"
+tab = "Squad Tactics"
+description = "Hold while giving a move order: the soldiers keep moving when they see the enemy instead of stopping to fire. A later order without the key lets them react again"
