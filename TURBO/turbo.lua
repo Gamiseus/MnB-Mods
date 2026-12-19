@@ -1,12 +1,12 @@
--- FURB (Fairly Unfair Random Brutality): difficulty presets on top of the game's own.
+-- TURBO (Tunable Unfair Random Brutality Options): difficulty presets on top of the game's own.
 -- This file: the numbers, the presets and Custom, saved presets and share codes, the run each
--- difficulty is locked into, the rewards and the tag in battle. furb_battle.lua puts the numbers
+-- difficulty is locked into, the rewards and the tag in battle. turbo_battle.lua puts the numbers
 -- to work on the battlefield.
-local FURB = _G.FURB or {}
-_G.FURB = FURB
+local TURBO = _G.TURBO or {}
+_G.TURBO = TURBO
 
-FURB.ID = "furb"
-FURB.NAME = "FURB"
+TURBO.ID = "turbo"
+TURBO.NAME = "TURBO"
 
 -- Each number: its option id, its key in a share code, its values. Percent rows multiply what the
 -- game made; pin adds points; extras are a chance in 100 (0 off, -1 random, rolled again each
@@ -16,8 +16,8 @@ local function range(lo, hi, step)
   for v = lo, hi, step do t[#t + 1] = v end
   return t
 end
-FURB.EXTRA_VALUES = { 0, 5, 10, 15, 20, 25, 35, 50, -1 }
-FURB.ROWS = {
+TURBO.EXTRA_VALUES = { 0, 5, 10, 15, 20, 25, 35, 50, -1 }
+TURBO.ROWS = {
   { id = "count", key = "n", values = range(25, 300, 5) },
   { id = "health", key = "h", values = range(50, 300, 5) },
   { id = "cbt_low", key = "cl", values = range(30, 400, 10) },
@@ -30,14 +30,14 @@ FURB.ROWS = {
   { id = "damage_taken", key = "d", values = range(50, 150, 5) },
   { id = "xp_earned", key = "e", values = range(50, 200, 5) },
   { id = "tp_earned", key = "t", values = range(50, 150, 5) },
-  { id = "flanks", key = "fl", values = FURB.EXTRA_VALUES, extra = true },
-  { id = "heavy", key = "hv", values = FURB.EXTRA_VALUES, extra = true },
-  { id = "armour", key = "ar", values = FURB.EXTRA_VALUES, extra = true },
-  { id = "artillery", key = "at", values = FURB.EXTRA_VALUES, extra = true },
+  { id = "flanks", key = "fl", values = TURBO.EXTRA_VALUES, extra = true },
+  { id = "heavy", key = "hv", values = TURBO.EXTRA_VALUES, extra = true },
+  { id = "armour", key = "ar", values = TURBO.EXTRA_VALUES, extra = true },
+  { id = "artillery", key = "at", values = TURBO.EXTRA_VALUES, extra = true },
 }
 
 -- The built-in presets, easiest first. Vanilla changes nothing.
-FURB.ORDER = { "Furlough", "Recruit", "Green", "Vanilla", "Hardened", "Grim", "Urb" }
+TURBO.ORDER = { "Furlough", "Recruit", "Green", "Vanilla", "Hardened", "Grim", "Urb" }
 local function preset(t)
   local keys = { "count", "health", "cbt_low", "cbt_high", "xp", "pin", "vcount", "vhealth", "wave_time",
     "damage_taken", "xp_earned", "tp_earned", "flanks", "heavy", "armour", "artillery" }
@@ -45,7 +45,7 @@ local function preset(t)
   for i, k in ipairs(keys) do out[k] = t[i] end
   return out
 end
-FURB.PRESETS = {
+TURBO.PRESETS = {
   --                   count hp  cbtL cbtH xp  pin vcnt vhp wave dmg xpE tpE  fl  hv  ar  at
   Furlough = preset({ 50, 60, 50, 70, 50, 0, 50, 70, 150, 60, 100, 100, 0, 0, 0, 0 }),
   Recruit = preset({ 75, 75, 70, 80, 75, 0, 75, 80, 125, 75, 100, 100, 0, 0, 0, 0 }),
@@ -55,17 +55,17 @@ FURB.PRESETS = {
   Grim = preset({ 150, 150, 300, 150, 150, 10, 125, 130, 80, 110, 125, 110, 10, 20, 10, 10 }),
   Urb = preset({ 200, 200, 300, 300, 200, 25, 150, 160, 65, 125, 150, 120, -1, -1, -1, -1 }),
 }
-FURB.CUSTOM = "Custom"
+TURBO.CUSTOM = "Custom"
 
 -- The game's Campaign difficulty names (modeTell), and the Urb medal's metal for each.
-FURB.GAME_DIFF = { [0] = "Normal", "Hard", "Unfair", "Brutal", "Masters" }
-FURB.METALS = { [0] = "iron", "bronze", "silver", "gold", "platinum" }
+TURBO.GAME_DIFF = { [0] = "Normal", "Hard", "Unfair", "Brutal", "Masters" }
+TURBO.METALS = { [0] = "iron", "bronze", "silver", "gold", "platinum" }
 
-local function S() return _G.QM and _G.QM.settings and _G.QM.settings[FURB.ID] or {} end
+local function S() return _G.QM and _G.QM.settings and _G.QM.settings[TURBO.ID] or {} end
 local function menu() return _G.QM and _G.QM.Menu end
 
-function FURB.rowById(id)
-  for _, r in ipairs(FURB.ROWS) do if r.id == id then return r end end
+function TURBO.rowById(id)
+  for _, r in ipairs(TURBO.ROWS) do if r.id == id then return r end end
   return nil
 end
 
@@ -75,61 +75,61 @@ local function holds(list, v)
 end
 
 -- The numbers the options hold now, each kept to its row's values (Vanilla's where it isn't).
-function FURB.current()
+function TURBO.current()
   local s, out = S(), {}
-  for _, r in ipairs(FURB.ROWS) do
+  for _, r in ipairs(TURBO.ROWS) do
     local v = tonumber(s[r.id])
-    out[r.id] = (v and holds(r.values, v)) and v or FURB.PRESETS.Vanilla[r.id]
+    out[r.id] = (v and holds(r.values, v)) and v or TURBO.PRESETS.Vanilla[r.id]
   end
   return out
 end
 
 local function same(a, b)
-  for _, r in ipairs(FURB.ROWS) do
+  for _, r in ipairs(TURBO.ROWS) do
     if a[r.id] ~= b[r.id] then return false end
   end
   return true
 end
 
--- Saved presets: one file each in furb_presets/ in the save folder, holding its share code; the
+-- Saved presets: one file each in turbo_presets/ in the save folder, holding its share code; the
 -- file's name is the preset's name. Players can pass the files around too.
-FURB.saved = {}      -- { { name, values } }, by name
-FURB.DIR = "furb_presets"
+TURBO.saved = {}      -- { { name, values } }, by name
+TURBO.DIR = "turbo_presets"
 
 -- The preset a set of numbers matches: a built-in, then a saved one; else Custom.
-function FURB.match(values)
-  for _, name in ipairs(FURB.ORDER) do
-    if same(values, FURB.PRESETS[name]) then return name end
+function TURBO.match(values)
+  for _, name in ipairs(TURBO.ORDER) do
+    if same(values, TURBO.PRESETS[name]) then return name end
   end
-  for _, p in ipairs(FURB.saved) do
+  for _, p in ipairs(TURBO.saved) do
     if same(values, p.values) then return p.name end
   end
-  return FURB.CUSTOM
+  return TURBO.CUSTOM
 end
 
-function FURB.presetValues(name)
-  if FURB.PRESETS[name] then return FURB.PRESETS[name] end
-  for _, p in ipairs(FURB.saved) do
+function TURBO.presetValues(name)
+  if TURBO.PRESETS[name] then return TURBO.PRESETS[name] end
+  for _, p in ipairs(TURBO.saved) do
     if p.name == name then return p.values end
   end
   return nil
 end
 
--- Share codes: "FURB1 n150 h150 cl300 ...", every row once, each value one of its row's.
-function FURB.encode(values)
-  local parts = { "FURB1" }
-  for _, r in ipairs(FURB.ROWS) do parts[#parts + 1] = r.key .. tostring(values[r.id]) end
+-- Share codes: "TURBO1 n150 h150 cl300 ...", every row once, each value one of its row's.
+function TURBO.encode(values)
+  local parts = { "TURBO1" }
+  for _, r in ipairs(TURBO.ROWS) do parts[#parts + 1] = r.key .. tostring(values[r.id]) end
   return table.concat(parts, " ")
 end
 
 -- The numbers in a code, or nil and why not.
-function FURB.decode(code)
+function TURBO.decode(code)
   if type(code) ~= "string" then return nil, "no code" end
   local words = {}
   for w in code:gmatch("[^%s;,]+") do words[#words + 1] = w end
-  if words[1] ~= "FURB1" then return nil, "not a FURB code" end
+  if words[1] ~= "TURBO1" then return nil, "not a TURBO code" end
   local byKey = {}
-  for _, r in ipairs(FURB.ROWS) do byKey[r.key] = r end
+  for _, r in ipairs(TURBO.ROWS) do byKey[r.key] = r end
   local out = {}
   for i = 2, #words do
     local key, num = words[i]:match("^(%a+)(%-?%d+)$")
@@ -140,49 +140,49 @@ function FURB.decode(code)
     if out[r.id] ~= nil then return nil, words[i] .. " is there twice" end
     out[r.id] = v
   end
-  for _, r in ipairs(FURB.ROWS) do
+  for _, r in ipairs(TURBO.ROWS) do
     if out[r.id] == nil then return nil, "the code has no " .. r.key end
   end
   return out
 end
 
 -- A preset name as a file name: letters, digits, spaces, _ and -, at most 24.
-function FURB.cleanName(name)
+function TURBO.cleanName(name)
   name = tostring(name or ""):gsub("[^%w _%-]", ""):gsub("^%s+", ""):gsub("%s+$", "")
   return name:sub(1, 24)
 end
 
-function FURB.loadSaved()
-  FURB.saved = {}
+function TURBO.loadSaved()
+  TURBO.saved = {}
   local fs = love and love.filesystem
   if not fs or not fs.getDirectoryItems then return end
-  local ok, items = pcall(fs.getDirectoryItems, FURB.DIR)
+  local ok, items = pcall(fs.getDirectoryItems, TURBO.DIR)
   if not ok or type(items) ~= "table" then return end
   table.sort(items)
   for _, file in ipairs(items) do
     local name = file:match("^(.+)%.txt$")
-    if name and not FURB.PRESETS[name] and name ~= FURB.CUSTOM then
-      local okRead, text = pcall(fs.read, FURB.DIR .. "/" .. file)
-      local values = okRead and FURB.decode(text)
-      if values then FURB.saved[#FURB.saved + 1] = { name = name, values = values } end
+    if name and not TURBO.PRESETS[name] and name ~= TURBO.CUSTOM then
+      local okRead, text = pcall(fs.read, TURBO.DIR .. "/" .. file)
+      local values = okRead and TURBO.decode(text)
+      if values then TURBO.saved[#TURBO.saved + 1] = { name = name, values = values } end
     end
   end
 end
 
 local function say(text)
   if type(rawget(_G, "anounceStuff")) == "function" then pcall(anounceStuff, text) end
-  print("[FURB] " .. text)
+  print("[TURBO] " .. text)
 end
-FURB.say = say
+TURBO.say = say
 
 -- Options --------------------------------------------------------------------------------------
 
-FURB.ready = false     -- set callbacks wait until the saved settings are in
-local writing = false  -- while FURB itself writes rows
+TURBO.ready = false     -- set callbacks wait until the saved settings are in
+local writing = false  -- while TURBO itself writes rows
 
 local function option(id)
   local M = menu()
-  local mod = M and M.optionsByMod and M.optionsByMod[FURB.ID]
+  local mod = M and M.optionsByMod and M.optionsByMod[TURBO.ID]
   for _, o in ipairs(mod and mod.options or {}) do
     if o.id == id then return o end
   end
@@ -191,25 +191,25 @@ end
 
 local function setOption(id, value)
   local M, o = menu(), option(id)
-  if M and o then M.setOptionValue(FURB.ID, o, value) end
+  if M and o then M.setOptionValue(TURBO.ID, o, value) end
 end
 
 -- The Difficulty list: the built-ins, the saved presets, Custom.
-function FURB.refreshList()
+function TURBO.refreshList()
   local o = option("difficulty")
   if not o then return end
   local list = {}
-  for _, n in ipairs(FURB.ORDER) do list[#list + 1] = n end
-  for _, p in ipairs(FURB.saved) do list[#list + 1] = p.name end
-  list[#list + 1] = FURB.CUSTOM
+  for _, n in ipairs(TURBO.ORDER) do list[#list + 1] = n end
+  for _, p in ipairs(TURBO.saved) do list[#list + 1] = p.name end
+  list[#list + 1] = TURBO.CUSTOM
   o.options, o.labels = list, nil
 end
 
-function FURB.applyPreset(name)
-  local values = FURB.presetValues(name)
+function TURBO.applyPreset(name)
+  local values = TURBO.presetValues(name)
   if not values then return false end
   writing = true
-  for _, r in ipairs(FURB.ROWS) do
+  for _, r in ipairs(TURBO.ROWS) do
     if S()[r.id] ~= values[r.id] then setOption(r.id, values[r.id]) end
   end
   writing = false
@@ -217,8 +217,8 @@ function FURB.applyPreset(name)
 end
 
 -- After a row changes: the preset its numbers match, or Custom.
-function FURB.rematch()
-  local name = FURB.match(FURB.current())
+function TURBO.rematch()
+  local name = TURBO.match(TURBO.current())
   if S().difficulty ~= name then
     writing = true
     setOption("difficulty", name)
@@ -226,19 +226,19 @@ function FURB.rematch()
   end
 end
 
-function FURB.onDifficulty(value)
-  if not FURB.ready or writing then return end
-  if value ~= FURB.CUSTOM then FURB.applyPreset(value) end
+function TURBO.onDifficulty(value)
+  if not TURBO.ready or writing then return end
+  if value ~= TURBO.CUSTOM then TURBO.applyPreset(value) end
 end
 
-function FURB.onRow()
-  if not FURB.ready or writing then return end
-  FURB.rematch()
+function TURBO.onRow()
+  if not TURBO.ready or writing then return end
+  TURBO.rematch()
 end
 
--- The options from config.toml get FURB's set functions (QuarterMaster keeps them when the
+-- The options from config.toml get TURBO's set functions (QuarterMaster keeps them when the
 -- file's copy arrives).
-function FURB.registerOptions()
+function TURBO.registerOptions()
   local M = menu()
   if not M or not M.registerOption then return end
   local function hook(id, fn)
@@ -246,107 +246,107 @@ function FURB.registerOptions()
     if o then
       o.set = fn   -- config.toml's copy is in already
     else
-      M.registerOption(FURB.ID, FURB.NAME, { id = id, label = id, option_type = "cycle", set = fn })
+      M.registerOption(TURBO.ID, TURBO.NAME, { id = id, label = id, option_type = "cycle", set = fn })
     end
   end
-  hook("difficulty", function(v) FURB.onDifficulty(v) end)
-  for _, r in ipairs(FURB.ROWS) do hook(r.id, function() FURB.onRow() end) end
+  hook("difficulty", function(v) TURBO.onDifficulty(v) end)
+  for _, r in ipairs(TURBO.ROWS) do hook(r.id, function() TURBO.onRow() end) end
 end
 
 -- The submenus of numbers: config.toml shows them only under Custom, for the launcher, which
 -- can't fill a preset's numbers in. In the game they show for every preset.
-FURB.SUBMENUS = { "enemy_soldiers", "enemy_vehicles", "waves_squad", "extras" }
+TURBO.SUBMENUS = { "enemy_soldiers", "enemy_vehicles", "waves_squad", "extras" }
 
 -- Once the saved settings are in: the saved presets listed, the numbers shown, and a preset
 -- picked in the launcher filled in.
-function FURB.start()
-  if FURB.ready then return end
-  FURB.loadSaved()
-  FURB.refreshList()
-  for _, id in ipairs(FURB.SUBMENUS) do
+function TURBO.start()
+  if TURBO.ready then return end
+  TURBO.loadSaved()
+  TURBO.refreshList()
+  for _, id in ipairs(TURBO.SUBMENUS) do
     local o = option(id)
     if o then o.show_if = nil end
   end
-  FURB.ready = true
+  TURBO.ready = true
   local d = S().difficulty
-  if d and d ~= FURB.CUSTOM and FURB.presetValues(d) then FURB.applyPreset(d) else FURB.rematch() end
-  FURB.showRun()
+  if d and d ~= TURBO.CUSTOM and TURBO.presetValues(d) then TURBO.applyPreset(d) else TURBO.rematch() end
+  TURBO.showRun()
 end
 
 -- Buttons (config.toml on_click).
-function FURB.savePreset()
-  local name = FURB.cleanName(S().preset_name)
+function TURBO.savePreset()
+  local name = TURBO.cleanName(S().preset_name)
   if name == "" then
     local i = 1
-    while FURB.presetValues("Custom " .. i) do i = i + 1 end
+    while TURBO.presetValues("Custom " .. i) do i = i + 1 end
     name = "Custom " .. i
   end
-  if FURB.PRESETS[name] or name == FURB.CUSTOM then
-    say("FURB: " .. name .. " is a built-in name; pick another")
+  if TURBO.PRESETS[name] or name == TURBO.CUSTOM then
+    say("TURBO: " .. name .. " is a built-in name; pick another")
     return false
   end
   local fs = love and love.filesystem
   if not fs then return false end
-  pcall(fs.createDirectory, FURB.DIR)
-  local ok, wrote = pcall(fs.write, FURB.DIR .. "/" .. name .. ".txt", FURB.encode(FURB.current()))
+  pcall(fs.createDirectory, TURBO.DIR)
+  local ok, wrote = pcall(fs.write, TURBO.DIR .. "/" .. name .. ".txt", TURBO.encode(TURBO.current()))
   if not (ok and wrote) then
-    say("FURB: could not save " .. name)
+    say("TURBO: could not save " .. name)
     return false
   end
-  FURB.loadSaved()
-  FURB.refreshList()
+  TURBO.loadSaved()
+  TURBO.refreshList()
   writing = true
-  setOption("difficulty", FURB.match(FURB.current()))
+  setOption("difficulty", TURBO.match(TURBO.current()))
   writing = false
-  say("FURB: saved " .. name)
+  say("TURBO: saved " .. name)
   return true
 end
 
-function FURB.deletePreset()
+function TURBO.deletePreset()
   local name = S().difficulty
-  if not name or FURB.PRESETS[name] or name == FURB.CUSTOM then
-    say("FURB: pick a saved preset under Difficulty to delete it")
+  if not name or TURBO.PRESETS[name] or name == TURBO.CUSTOM then
+    say("TURBO: pick a saved preset under Difficulty to delete it")
     return false
   end
   local fs = love and love.filesystem
   local ok, removed = false, false
-  if fs and fs.remove then ok, removed = pcall(fs.remove, FURB.DIR .. "/" .. name .. ".txt") end
+  if fs and fs.remove then ok, removed = pcall(fs.remove, TURBO.DIR .. "/" .. name .. ".txt") end
   if not (ok and removed) then
-    say("FURB: could not delete " .. name)
+    say("TURBO: could not delete " .. name)
     return false
   end
-  FURB.loadSaved()
-  FURB.refreshList()
+  TURBO.loadSaved()
+  TURBO.refreshList()
   writing = true
-  setOption("difficulty", FURB.match(FURB.current()))
+  setOption("difficulty", TURBO.match(TURBO.current()))
   writing = false
-  say("FURB: deleted " .. name)
+  say("TURBO: deleted " .. name)
   return true
 end
 
-function FURB.copyCode()
-  local code = FURB.encode(FURB.current())
+function TURBO.copyCode()
+  local code = TURBO.encode(TURBO.current())
   if love and love.system and love.system.setClipboardText then pcall(love.system.setClipboardText, code) end
-  say("FURB: code copied")
+  say("TURBO: code copied")
   return code
 end
 
 -- Paste: the clipboard's code into the rows, as the preset it matches or Custom.
-function FURB.pasteCode(text)
+function TURBO.pasteCode(text)
   if text == nil and love and love.system and love.system.getClipboardText then
     local ok, clip = pcall(love.system.getClipboardText)
     text = ok and clip or nil
   end
-  local values, why = FURB.decode(text)
+  local values, why = TURBO.decode(text)
   if not values then
-    say("FURB: can't use that code (" .. tostring(why) .. ")")
+    say("TURBO: can't use that code (" .. tostring(why) .. ")")
     return false
   end
   writing = true
-  for _, r in ipairs(FURB.ROWS) do setOption(r.id, values[r.id]) end
-  setOption("difficulty", FURB.match(values))
+  for _, r in ipairs(TURBO.ROWS) do setOption(r.id, values[r.id]) end
+  setOption("difficulty", TURBO.match(values))
   writing = false
-  say("FURB: code loaded as " .. FURB.match(values))
+  say("TURBO: code loaded as " .. TURBO.match(values))
   return true
 end
 
@@ -358,66 +358,66 @@ local function save() return _G.QM and _G.QM.Save end
 
 -- The run of the save in play (kept here too, so the tag drawn each frame doesn't copy it).
 local cache = { player = nil, run = nil }
-function FURB.run()
+function TURBO.run()
   local p = rawget(_G, "player")
   if cache.player ~= p then
     local Sv = save()
-    cache.player, cache.run = p, Sv and Sv.get(FURB.ID, "run") or nil
+    cache.player, cache.run = p, Sv and Sv.get(TURBO.ID, "run") or nil
   end
   return cache.run
 end
 
 local function setRun(run)
   local Sv = save()
-  if Sv then Sv.set(FURB.ID, "run", run) end
+  if Sv then Sv.set(TURBO.ID, "run", run) end
   cache.player, cache.run = rawget(_G, "player"), run
-  FURB.showRun()
+  TURBO.showRun()
 end
 
-function FURB.forgetRun() cache.player = nil end
+function TURBO.forgetRun() cache.player = nil end
 
-function FURB.startRun(mode)
-  local values = FURB.current()
+function TURBO.startRun(mode)
+  local values = TURBO.current()
   local p = rawget(_G, "player") or {}
-  local run = { mode = mode, preset = FURB.match(values), values = values, diff = tonumber(p.diff) or 0,
+  local run = { mode = mode, preset = TURBO.match(values), values = values, diff = tonumber(p.diff) or 0,
     step = tonumber(p.gainz) or 1, started = true }
   setRun(run)
   return run
 end
 
--- A Campaign already under way when FURB first sees it plays on as Vanilla, with no medal.
-function FURB.startLateRun()
+-- A Campaign already under way when TURBO first sees it plays on as Vanilla, with no medal.
+function TURBO.startLateRun()
   local p = rawget(_G, "player") or {}
-  setRun({ mode = "campaign", preset = "Vanilla", values = FURB.PRESETS.Vanilla, late = true,
+  setRun({ mode = "campaign", preset = "Vanilla", values = TURBO.PRESETS.Vanilla, late = true,
     diff = tonumber(p.diff) or 0, step = tonumber(p.gainz) or 1, started = true })
 end
 
 -- A new profile, or the game's Campaign reset (newProfile keeps data it doesn't know): no run.
-function FURB.endRun()
-  if FURB.run() then setRun(nil) end
+function TURBO.endRun()
+  if TURBO.run() then setRun(nil) end
 end
 
 -- A run starts with a battle: a Campaign's first, or a Classic game. The game builds a Campaign
 -- map and its enemies before the battle (at the profile's load, or after the last battle), so
--- those enemies wait and get the run's numbers when it starts (furb_battle.lua, catchUp).
-function FURB.battleStart()
+-- those enemies wait and get the run's numbers when it starts (turbo_battle.lua, catchUp).
+function TURBO.battleStart()
   local p = rawget(_G, "player")
   if type(p) ~= "table" then return nil end
-  local run = FURB.run()
+  local run = TURBO.run()
   if p.gameType == 0 then
     -- Step 1 is a Campaign's start, whatever the day: a retried landing moves the day on.
     local fresh = (tonumber(p.gainz) or 1) == 1
     if run and run.mode == "campaign" and not run.ended then
       if not run.started then
-        run = nil      -- made before any battle (FURB 1.0.0 did): the options decide again
+        run = nil      -- made before any battle (TURBO 1.0.0 did): the options decide again
       elseif fresh and (run.step or 1) > 1 then
         run.ended = true   -- back at the first battle: the last Campaign was lost
       end
     end
     if not run or run.mode ~= "campaign" or run.ended then
-      if fresh then return FURB.startRun("campaign") end
-      FURB.startLateRun()
-      return FURB.run()
+      if fresh then return TURBO.startRun("campaign") end
+      TURBO.startLateRun()
+      return TURBO.run()
     end
     if run.step ~= p.gainz then
       run.step = tonumber(p.gainz) or run.step
@@ -427,69 +427,69 @@ function FURB.battleStart()
   end
   -- Classic: one battle is one game, so each starts a run (one left by a game closed mid-battle
   -- goes).
-  return FURB.startRun("classic")
+  return TURBO.startRun("classic")
 end
 
 -- The numbers in play now, or nil when no run is on (nothing changes then).
-function FURB.active()
-  local run = FURB.run()
+function TURBO.active()
+  local run = TURBO.run()
   return run and run.started and not run.ended and run.values or nil
 end
 
-function FURB.battleEnd()
-  local run = FURB.run()
+function TURBO.battleEnd()
+  local run = TURBO.run()
   if run and run.mode == "classic" then setRun(nil) end
 end
 
 -- The Campaign is won (the game's victory day): the Urb medal for a whole run on Urb, of the
 -- metal of the game's difficulty it was won on.
-function FURB.campaignWon()
-  local run = FURB.run()
+function TURBO.campaignWon()
+  local run = TURBO.run()
   if not run or run.mode ~= "campaign" or run.ended then return end
   local p = rawget(_G, "player") or {}
   local diff = math.max(0, math.min(4, tonumber(p.diff) or run.diff or 0))
-  if not run.late and same(run.values, FURB.PRESETS.Urb) and _G.QM and _G.QM.Ribbons then
-    _G.QM.Ribbons.give("furb:urb_" .. FURB.METALS[diff])
+  if not run.late and same(run.values, TURBO.PRESETS.Urb) and _G.QM and _G.QM.Ribbons then
+    _G.QM.Ribbons.give("turbo:urb_" .. TURBO.METALS[diff])
   end
   run.ended = true
   setRun(run)
 end
 
 -- "Grim, Campaign on Unfair", for the locked This Run row, the tag and the debrief.
-function FURB.describe(run)
-  run = run or FURB.run()
+function TURBO.describe(run)
+  run = run or TURBO.run()
   if not run or run.ended or not run.started then return nil end
   if run.mode == "campaign" then
-    local diff = FURB.GAME_DIFF[math.max(0, math.min(4, run.diff or 0))]
-    return run.preset .. ", Campaign on " .. diff .. (run.late and " (started before FURB)" or "")
+    local diff = TURBO.GAME_DIFF[math.max(0, math.min(4, run.diff or 0))]
+    return run.preset .. ", Campaign on " .. diff .. (run.late and " (started before TURBO)" or "")
   end
   return run.preset .. ", Classic"
 end
 
-function FURB.showRun()
-  if not FURB.ready then return end
-  local text = FURB.describe() or "None"
+function TURBO.showRun()
+  if not TURBO.ready then return end
+  local text = TURBO.describe() or "None"
   if S().this_run ~= text then setOption("this_run", text) end
 end
 
 -- Rewards and the tag -------------------------------------------------------------------------
 
-function FURB.defineRibbons()
+function TURBO.defineRibbons()
   local R = _G.QM and _G.QM.Ribbons
   if not R then return end
   for d = 0, 4 do
-    local metal = FURB.METALS[d]
-    R.define("furb:urb_" .. metal, {
+    local metal = TURBO.METALS[d]
+    R.define("turbo:urb_" .. metal, {
       name = "Urb Medal, " .. metal:sub(1, 1):upper() .. metal:sub(2),
-      text = "Won the Campaign on Urb with the game on " .. FURB.GAME_DIFF[d] .. ".",
-      image = "furb_medal_" .. metal,
+      text = "Won the Campaign on Urb with the game on " .. TURBO.GAME_DIFF[d] .. ".",
+      image = "turbo_medal_" .. metal,
     })
   end
 end
 
 -- Top right in battle, under the game's step and attempt lines.
-function FURB.drawTag()
-  local run = FURB.run()
+function TURBO.drawTag()
+  local run = TURBO.run()
   local p = rawget(_G, "player")
   if not run or run.ended or type(p) ~= "table" or (run.preset == "Vanilla" and not run.late) then return end
   local g = love and love.graphics
@@ -498,14 +498,14 @@ function FURB.drawTag()
   if rawget(_G, "daFont") then g.setFont(daFont) end
   -- The Campaign's lines are small (y 5 and 15); Classic's wave and kills lines are larger (y 5 and 25).
   local y = p.gameType == 0 and 25 or 45
-  g.printf({ { 1, 0.85, 0.6 }, "FURB: " .. run.preset }, 1070 + (p.screenx or 0), y + (p.screeny or 0), 200, "right")
+  g.printf({ { 1, 0.85, 0.6 }, "TURBO: " .. run.preset }, 1070 + (p.screenx or 0), y + (p.screeny or 0), 200, "right")
   if font then g.setFont(font) end
 end
 
-function FURB.debrief()
-  local run = FURB.run()
+function TURBO.debrief()
+  local run = TURBO.run()
   if not run or (run.preset == "Vanilla" and not run.late) then return nil end
-  local text = FURB.describe(run)
+  local text = TURBO.describe(run)
   return text and ("DIFFICULTY: " .. text:upper()) or nil
 end
 
@@ -516,29 +516,29 @@ local function wrap(name, make)
   if type(orig) == "function" then _G[name] = make(orig) end
 end
 
-function FURB.install()
-  FURB.registerOptions()
-  FURB.defineRibbons()
+function TURBO.install()
+  TURBO.registerOptions()
+  TURBO.defineRibbons()
   local E = _G.QM and _G.QM.Events
   if E then
-    E.on("game_loaded", function() FURB.forgetRun() FURB.start() FURB.showRun() end, FURB.ID)
-    E.on("battle_start", function() FURB.start() FURB.battleStart() end, FURB.ID)
-    E.on("battle_end", function() FURB.battleEnd() end, FURB.ID)
+    E.on("game_loaded", function() TURBO.forgetRun() TURBO.start() TURBO.showRun() end, TURBO.ID)
+    E.on("battle_start", function() TURBO.start() TURBO.battleStart() end, TURBO.ID)
+    E.on("battle_end", function() TURBO.battleEnd() end, TURBO.ID)
   end
-  if _G.QM and _G.QM.Debrief then _G.QM.Debrief.add(FURB.ID, function() return FURB.debrief() end) end
+  if _G.QM and _G.QM.Debrief then _G.QM.Debrief.add(TURBO.ID, function() return TURBO.debrief() end) end
   wrap("newProfile", function(orig)
     return function(...)
       local out = { orig(...) }
-      pcall(FURB.endRun)
+      pcall(TURBO.endRun)
       return (table.unpack or unpack)(out)
     end
   end)
   wrap("steam_victoryDay", function(orig)
     return function(...)
-      pcall(FURB.campaignWon)
+      pcall(TURBO.campaignWon)
       return orig(...)
     end
   end)
 end
 
-return FURB
+return TURBO

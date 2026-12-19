@@ -1,15 +1,15 @@
 {
   "$schema": "../../Quartermaster/schemas/mod.schema.json",
   "schema_version": 1,
-  "id": "furb",
-  "name": "FURB",
+  "id": "turbo",
+  "name": "TURBO",
   "version": "1.0.0",
   "game_version": ">=0.5.3",
   "min_qm": "2.5.0",
   "authors": [
     "Gamiseus"
   ],
-  "description": "Fairly Unfair Random Brutality: difficulty presets that stack on the game's own, from Furlough to Urb, with Custom, saved presets and share codes. More or fewer enemies, tougher or weaker ones, faster waves and random troubles, locked into each run, with an Urb medal for winning the Campaign on Urb.",
+  "description": "Tunable Unfair Random Brutality Options: difficulty presets that stack on the game's own, from Furlough to Urb, with Custom, saved presets and share codes. More or fewer enemies, tougher or weaker ones, faster waves and random troubles, locked into each run, with an Urb medal for winning the Campaign on Urb.",
   "category": "Gameplay",
   "tags": [
     "Difficulty",
@@ -19,7 +19,7 @@
   ],
   "load_priority": 40,
   "update_keys": [
-    "GitHub:Gamiseus/MnB-Mods#FURB.zip"
+    "GitHub:Gamiseus/MnB-Mods#TURBO.zip"
   ],
   "qm_features": [
     "events",

@@ -4,42 +4,42 @@ priority = 40
 
 [publish]
 repository = "Gamiseus/MnB-Mods"
-asset = "FURB.zip"
+asset = "TURBO.zip"
 
 [[patches]]
 [patches.module]
-id = "furb:module"
+id = "turbo:module"
 group = "Setup"
-source = "furb.lua"
+source = "turbo.lua"
 before = "main.lua"
-name = "includes/furb"
+name = "includes/turbo"
 
 [[patches]]
 [patches.module]
-id = "furb:module_battle"
+id = "turbo:module_battle"
 group = "Setup"
-source = "furb_battle.lua"
+source = "turbo_battle.lua"
 before = "main.lua"
-name = "includes/furb_battle"
+name = "includes/turbo_battle"
 
 [[patches]]
 [patches.pattern]
-id = "furb:require"
+id = "turbo:require"
 group = "Setup"
 target = "main.lua"
 pattern = 'require "includes/directives"'
 position = "after"
 payload = '''
-FURB = require "includes/furb"
-require "includes/furb_battle"
-FURB.install()
-FURB.Battle.install()
+TURBO = require "includes/turbo"
+require "includes/turbo_battle"
+TURBO.install()
+TURBO.Battle.install()
 '''
 
 # The run's difficulty, top right in battle under the game's own lines.
 [[patches]]
 [patches.pattern]
-id = "furb:tag"
+id = "turbo:tag"
 group = "Tag in battle"
 target = "includes/drawFiles.lua"
 pattern = '''
@@ -49,27 +49,27 @@ pattern = '''
 position = "before"
 times = 1
 payload = '''
-  if FURB then FURB.drawTag() end
+  if TURBO then TURBO.drawTag() end
 '''
 match_indent = true
 
 # The Urb medal's ribbons, drawn at twice the game's size.
-[sprites.furb_medal_iron]
+[sprites.turbo_medal_iron]
 new = true
 scale = 0.5
 
-[sprites.furb_medal_bronze]
+[sprites.turbo_medal_bronze]
 new = true
 scale = 0.5
 
-[sprites.furb_medal_silver]
+[sprites.turbo_medal_silver]
 new = true
 scale = 0.5
 
-[sprites.furb_medal_gold]
+[sprites.turbo_medal_gold]
 new = true
 scale = 0.5
 
-[sprites.furb_medal_platinum]
+[sprites.turbo_medal_platinum]
 new = true
 scale = 0.5

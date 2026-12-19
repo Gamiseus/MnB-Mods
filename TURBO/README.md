@@ -1,12 +1,12 @@
-# FURB
+# TURBO
 
-Fairly Unfair Random Brutality: difficulty presets for Mud and Blood that stack on the game's own difficulty. The game makes each enemy first, with the Campaign's Normal, Hard, Unfair, Brutal or Masters, and FURB changes him after that. On Unfair with FURB on Urb, an enemy gets Unfair's extra health and CBT, then Urb doubles his health and triples his CBT, and a second soldier stands beside him.
+Tunable Unfair Random Brutality Options: difficulty presets for Mud and Blood that stack on the game's own difficulty. The game makes each enemy first, with the Campaign's Normal, Hard, Unfair, Brutal or Masters, and TURBO changes him after that. On Unfair with TURBO on Urb, an enemy gets Unfair's extra health and CBT, then Urb doubles his health and triples his CBT, and a second soldier stands beside him.
 
 Needs QuarterMaster 2.5.0 or newer.
 
 ## Presets
 
-Pick one under Mod Operations > Mod Settings > FURB > Difficulty. Vanilla changes nothing.
+Pick one under Mod Operations > Mod Settings > TURBO > Difficulty. Vanilla changes nothing.
 
 | | Furlough | Recruit | Green | Vanilla | Hardened | Grim | Urb |
 |---|---|---|---|---|---|---|---|
@@ -38,19 +38,19 @@ Change any number and Difficulty switches to Custom, or to the preset the number
 
 Under Saved Presets and Codes:
 
-- Type a name and Save. The preset joins the Difficulty list, and Delete removes the one Difficulty shows. Each is a file in `furb_presets/` in the game's save folder, holding its code, so you can pass the files around too.
-- Copy Share Code puts the numbers on the clipboard, for example `FURB1 n150 h150 cl300 ch150 x150 p10 vn125 vh130 w80 d110 e125 t110 fl10 hv20 ar10 at10`. Paste Share Code loads one. A code with a wrong or missing number changes nothing.
+- Type a name and Save. The preset joins the Difficulty list, and Delete removes the one Difficulty shows. Each is a file in `turbo_presets/` in the game's save folder, holding its code, so you can pass the files around too.
+- Copy Share Code puts the numbers on the clipboard, for example `TURBO1 n150 h150 cl300 ch150 x150 p10 vn125 vh130 w80 d110 e125 t110 fl10 hv20 ar10 at10`. Paste Share Code loads one. A code with a wrong or missing number changes nothing.
 
 ## One difficulty per run
 
 The difficulty is locked into a run, ironman style. A Campaign run starts with its first battle and lasts until it is won, lost or reset; a Classic run is one game. The enemies of a map built before that battle get the run's numbers when it starts. A change in the options starts with your next run, and This Run shows the one you're in. The run's difficulty shows top right in battle, and after each Campaign battle.
 
-A Campaign that was already past its first step when you added FURB plays on as Vanilla until it ends.
+A Campaign that was already past its first step when you added TURBO plays on as Vanilla until it ends.
 
 ## The Urb medal
 
-Win a whole Campaign on Urb and you get the Urb Medal, a ribbon whose metal follows the game's difficulty you won it on: iron on Normal, bronze on Hard, silver on Unfair, gold on Brutal and platinum on Masters. It stays on your profile. A save keeps it in a way the game without FURB can still load.
+Win a whole Campaign on Urb and you get the Urb Medal, a ribbon whose metal follows the game's difficulty you won it on: iron on Normal, bronze on Hard, silver on Unfair, gold on Brutal and platinum on Masters. It stays on your profile. A save keeps it in a way the game without TURBO can still load.
 
 ## Works with other mods
 
-FURB changes enemies as they arrive, whoever sent them, so enemies from other mods' waves and factions get the same numbers.
+TURBO changes enemies as they arrive, whoever sent them, so enemies from other mods' waves and factions get the same numbers.

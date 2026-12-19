@@ -6,7 +6,7 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 - **Minor**: large update; things behave noticeably differently.
 - **Patch**: fixes and small changes that keep behaviour.
 
-## FURB
+## TURBO
 
 ### 1.0.0
 

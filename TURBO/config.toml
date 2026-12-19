@@ -1,10 +1,10 @@
-# FURB options. furb.lua fills the numbers in from the Difficulty picked, and switches it to
+# TURBO options. turbo.lua fills the numbers in from the Difficulty picked, and switches it to
 # Custom, or to the saved preset they match, when a number is changed in the game. On the
 # launcher's Options tab, which can't fill a preset's numbers in, the numbers show only under
-# Custom (show_if on their submenus; furb.lua drops it in the game).
-# Keep the value lists in step with FURB.ROWS in furb.lua (tests/furb_test.lua checks).
+# Custom (show_if on their submenus; turbo.lua drops it in the game).
+# Keep the value lists in step with TURBO.ROWS in turbo.lua (tests/turbo_test.lua checks).
 
-name = "FURB"
+name = "TURBO"
 
 [[options]]
 id = "difficulty"
@@ -12,7 +12,7 @@ label = "Difficulty"
 type = "cycle"
 options = ["Furlough", "Recruit", "Green", "Vanilla", "Hardened", "Grim", "Urb", "Custom"]
 default = "Vanilla"
-description = "FURB's difficulty, on top of the game's own. It holds for a whole run: a Campaign until it is won, lost or reset, a Classic game until it ends. In the launcher, pick Custom to see and set the numbers."
+description = "TURBO's difficulty, on top of the game's own. It holds for a whole run: a Campaign until it is won, lost or reset, a Classic game until it ends. In the launcher, pick Custom to see and set the numbers."
 
 [[options]]
 id = "this_run"
@@ -231,7 +231,7 @@ id = "save_preset"
 label = "Save These Numbers"
 type = "button"
 button_text = "SAVE"
-on_click = "FURB.savePreset"
+on_click = "TURBO.savePreset"
 submenu = "presets"
 description = "Saves the numbers as a preset under the name above; it joins the Difficulty list."
 
@@ -240,7 +240,7 @@ id = "delete_preset"
 label = "Delete Saved Preset"
 type = "button"
 button_text = "DELETE"
-on_click = "FURB.deletePreset"
+on_click = "TURBO.deletePreset"
 submenu = "presets"
 description = "Deletes the saved preset that Difficulty shows."
 
@@ -249,15 +249,15 @@ id = "copy_code"
 label = "Copy Share Code"
 type = "button"
 button_text = "COPY"
-on_click = "FURB.copyCode"
+on_click = "TURBO.copyCode"
 submenu = "presets"
-description = "Puts the numbers on the clipboard as a code anyone with FURB can paste."
+description = "Puts the numbers on the clipboard as a code anyone with TURBO can paste."
 
 [[options]]
 id = "paste_code"
 label = "Paste Share Code"
 type = "button"
 button_text = "PASTE"
-on_click = "FURB.pasteCode"
+on_click = "TURBO.pasteCode"
 submenu = "presets"
 description = "Loads a code from the clipboard; a broken code changes nothing."

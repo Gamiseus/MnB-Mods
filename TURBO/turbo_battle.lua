@@ -1,9 +1,9 @@
--- FURB on the battlefield: the run's numbers on each enemy the game (or a mod) makes, after the
+-- TURBO on the battlefield: the run's numbers on each enemy the game (or a mod) makes, after the
 -- game has made him with its own difficulty; copies and removals; vehicles; the time between
 -- Classic's waves; the squad's XP, TP and damage taken; and the random extras.
-local FURB = _G.FURB
+local TURBO = _G.TURBO
 local B = {}
-FURB.Battle = B
+TURBO.Battle = B
 
 local function roll(n)
   if type(rawget(_G, "randNbr")) == "function" then return randNbr(n) end
@@ -70,7 +70,7 @@ function B.copy(s)
   c.x, c.y = (s.x or 0) + dx, math.max(15, math.min(705, (s.y or 0) + dy))
   c.targetx, c.targety = (s.targetx or s.x or 0) + dx, (s.targety or s.y or 0) + dy
   c.id = roll(999999999)
-  c.qmSpawned, c.furbCopy = nil, true
+  c.qmSpawned, c.turboCopy = nil, true
   local p = rawget(_G, "player")
   p.deployedTroops[#p.deployedTroops + 1] = c
   return c
@@ -101,10 +101,10 @@ B.HEAVY = { "mp40", "stg44", "mg42" }
 -- he waits for one (catchUp). waiting: made before the battle, so never sent to a flank.
 function B.soldier(s, kind, waiting)
   if type(s) ~= "table" or s.faction ~= "axis" or kind == "corpse" or s.state == "dead" then return end
-  if s.furbCopy or s.furbDone then return end   -- a copy has his original's numbers already
-  local v = FURB.active()
+  if s.turboCopy or s.turboDone then return end   -- a copy has his original's numbers already
+  local v = TURBO.active()
   if not v then return end
-  s.furbDone = 1
+  s.turboDone = 1
   B.stats(s, v)
   if kind ~= "soldier" then return end
   if B.extra("heavy", v) and type(s.weapon) == "table" and s.weapon.tag == "k98"
@@ -142,10 +142,10 @@ end
 -- sent the vehicle has finished with it.
 local copying = false
 function B.vehicleSpawned(veh)
-  if type(veh) ~= "table" or veh.faction ~= "axis" or veh.furbDone then return end
-  local v = FURB.active()
+  if type(veh) ~= "table" or veh.faction ~= "axis" or veh.turboDone then return end
+  local v = TURBO.active()
   if not v then return end
-  veh.furbDone = 1
+  veh.turboDone = 1
   if v.vhealth ~= 100 then
     veh.maxHealth = math.max(1, times(veh.maxHealth, v.vhealth))
     veh.health = math.max(1, times(veh.health, v.vhealth))
@@ -167,22 +167,22 @@ function B.vehicleSpawned(veh)
     copying = true
     for i = 1, n do pcall(V.spawn, veh.tag, (veh.x or 0) + 60 * i, veh.y) end
     copying = false
-  end, FURB.ID)
+  end, TURBO.ID)
 end
 
 -- The enemies made before the run started (a Campaign map is built before its battle): the
 -- run's numbers now.
 function B.catchUp()
   local p = rawget(_G, "player")
-  if type(p) ~= "table" or not FURB.active() then return end
+  if type(p) ~= "table" or not TURBO.active() then return end
   local waiting = {}
   for _, s in ipairs(p.deployedTroops or {}) do
-    if type(s) == "table" and s.faction == "axis" and not s.furbDone and not s.furbCopy then waiting[#waiting + 1] = s end
+    if type(s) == "table" and s.faction == "axis" and not s.turboDone and not s.turboCopy then waiting[#waiting + 1] = s end
   end
   for _, s in ipairs(waiting) do B.soldier(s, kindOf(s), true) end
   local vehicles = {}
   for _, veh in ipairs(p.deployedVehicles or {}) do
-    if type(veh) == "table" and veh.faction == "axis" and not veh.furbDone then vehicles[#vehicles + 1] = veh end
+    if type(veh) == "table" and veh.faction == "axis" and not veh.turboDone then vehicles[#vehicles + 1] = veh end
   end
   for _, veh in ipairs(vehicles) do B.vehicleSpawned(veh) end
 end
@@ -190,7 +190,7 @@ end
 -- Classic's waves come when its deploy timer passes a mark; the timer runs faster or slower.
 B.lastTimer = nil
 function B.pace()
-  local v = FURB.active()
+  local v = TURBO.active()
   local p = rawget(_G, "player")
   if not v or type(p) ~= "table" or p.gameType ~= 1 or p.mnb2SubGame == 8 then return end
   local t = tonumber(p.deployTimer)
@@ -206,14 +206,14 @@ end
 local function frame()
   if not inBattle() then return end
   pcall(B.pace)
-  _G.QM.Events.after(0, frame, FURB.ID)
+  _G.QM.Events.after(0, frame, TURBO.ID)
 end
 
 -- Armour and artillery extras: with each Classic wave, and once a minute and a half in the
 -- Campaign.
 B.ARMOUR = { "panzer4", "stug", "puma", "sdkfz222", "sdkfz" }
 function B.reinforce()
-  local v = FURB.active()
+  local v = TURBO.active()
   if not v or not inBattle() then return end
   local V = _G.QM and _G.QM.Vehicles
   if V and B.extra("armour", v) then pcall(V.spawn, B.ARMOUR[roll(#B.ARMOUR)]) end
@@ -227,15 +227,15 @@ local function campaignClock()
   local p = rawget(_G, "player")
   if not inBattle() or p.gameType ~= 0 then return end
   B.reinforce()
-  _G.QM.Events.after(90, campaignClock, FURB.ID)
+  _G.QM.Events.after(90, campaignClock, TURBO.ID)
 end
 
 -- The squad: damage taken, as a lasting buff every Allied soldier holds.
 function B.squadBuff()
-  local v = FURB.active()
+  local v = TURBO.active()
   local Bf = _G.QM and _G.QM.Buffs
   if not Bf then return end
-  Bf.define("furb:hardship", { name = "FURB", time = "lasting", damage_resist = 100 - (v and v.damage_taken or 100),
+  Bf.define("turbo:hardship", { name = "TURBO", time = "lasting", damage_resist = 100 - (v and v.damage_taken or 100),
     held_by = { side = "allied" } })
 end
 
@@ -248,20 +248,20 @@ end
 function B.install()
   local E = _G.QM and _G.QM.Events
   if not E then return end
-  E.on("soldier_spawned", B.soldierSpawned, FURB.ID)
-  E.on("vehicle_spawned", B.vehicleSpawned, FURB.ID)
+  E.on("soldier_spawned", B.soldierSpawned, TURBO.ID)
+  E.on("vehicle_spawned", B.vehicleSpawned, TURBO.ID)
   E.on("battle_start", function()
     pcall(B.catchUp)
     B.lastTimer = nil
     B.squadBuff()
-    E.after(0, frame, FURB.ID)
-    E.after(90, campaignClock, FURB.ID)
-  end, FURB.ID)
-  E.on("wave_start", function() B.reinforce() end, FURB.ID)
+    E.after(0, frame, TURBO.ID)
+    E.after(90, campaignClock, TURBO.ID)
+  end, TURBO.ID)
+  E.on("wave_start", function() B.reinforce() end, TURBO.ID)
 
   wrap("giveXp", function(orig)
     return function(dude, xp, ...)
-      local v = type(dude) == "table" and dude.faction == "allied" and FURB.active()
+      local v = type(dude) == "table" and dude.faction == "allied" and TURBO.active()
       if v and v.xp_earned ~= 100 and tonumber(xp) then xp = xp * v.xp_earned / 100 end
       return orig(dude, xp, ...)
     end
@@ -270,7 +270,7 @@ function B.install()
   wrap("postMNB2Mission", function(orig)
     return function(...)
       local p = rawget(_G, "player")
-      local v = FURB.active()
+      local v = TURBO.active()
       local before = type(p) == "table" and tonumber(p.mnb2Experience)
       local out = { orig(...) }
       local after = type(p) == "table" and tonumber(p.mnb2Experience)
@@ -283,7 +283,7 @@ function B.install()
   local carry = 0
   wrap("giveTp", function(orig)
     return function(n, ...)
-      local v = FURB.active()
+      local v = TURBO.active()
       if v and v.tp_earned ~= 100 and tonumber(n) and n > 0 then
         local want = n * v.tp_earned / 100 + carry
         n = math.floor(want + 1e-9)   -- 0.2 five times is a whole point, not 0.9999
