@@ -3,8 +3,8 @@
   "schema_version": 1,
   "id": "wayfinder",
   "name": "Wayfinder",
-  "version": "1.3.2",
-  "game_version": ">=0.5.3",
+  "version": "1.4.0",
+  "game_version": ">=1.0",
   "authors": [
     "Gamiseus"
   ],

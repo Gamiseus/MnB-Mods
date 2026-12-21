@@ -1,6 +1,8 @@
 -- Decal baking. The game draws every entry of player.deco every frame: blood, craters,
 -- casings, rubble, thousands of draw calls late in a battle. Here each decal is drawn once
--- into a baked layer, and the layer is drawn instead.
+-- into a baked layer, and the layer is drawn instead. The baking runs the game's own decal
+-- loop (QuarterMaster hands it over through QM.Draw) over the decals of each chunk, so what
+-- another mod changed in that loop is in the baked picture too.
 --
 -- The game stays in charge of player.deco: it adds, removes and caps decals exactly as in
 -- vanilla. This module only watches the list.
@@ -28,11 +30,26 @@ local lastList = nil
 local lastCount = 0
 local pendingFirst = nil                         -- scratch list of unseen decal indexes
 local pending = {}
+local drawList = nil                             -- the game's loop, while a frame is drawn
+local liveList = {}                              -- decals drawn every frame, never baked
+local lastVersion = nil
 
--- A decal's picture: QuarterMaster's own image for a map object it placed or a mod gave a
--- variant (__qm_map_img, which the game's loop asks once QuarterMaster hooks it), else the
--- game's image of that name.
+local function isLive(d)
+  local QD = QM and QM.Decals
+  return QD and QD.isLive and QD.isLive(d) or false
+end
+local function pad()
+  return QM and QM.Draw and QM.Draw.pad and QM.Draw.pad.decals or 0
+end
+
+-- A decal's picture: the game's Pionier body for a Pionier's corpse, QuarterMaster's own
+-- image for a map object it placed or a mod gave a variant (__qm_map_img, which the game's
+-- loop asks once QuarterMaster hooks it), else the game's image of that name.
+local pionier = package.loaded["includes/pionierVisual"]
 local function imageOf(d)
+  if d.pionier == 1 and d.name == "axis_dead" and pionier and pionier.frames and pionier.frames.dead then
+    return pionier.frames.dead
+  end
   local qm = rawget(_G, "__qm_map_img")
   if type(qm) == "function" then
     local ok, img = pcall(qm, d)
@@ -89,7 +106,7 @@ local function rebake(deco, n, dt)
   end
   if not any then return end
   for col in pairs(due) do layer:clear(col) end
-  layer:bake(deco, 1, n, describe, due)
+  layer:bake(deco, 1, n, describe, due, drawList, pad())
 end
 
 -- One pass over the list: stamp the new decals, find the chunks that lost one.
@@ -105,16 +122,21 @@ local function sync(dt)
 
   for k in pairs(present) do present[k] = nil end
   local np = 0
+  local nl = 0
   for i = 1, n do
     local d = deco[i]
     local col = seen[d]
     if col then
       present[col] = (present[col] or 0) + 1
+    elseif isLive(d) then
+      nl = nl + 1
+      liveList[nl] = d
     else
       np = np + 1
       pending[np] = d
     end
   end
+  for i = #liveList, nl + 1, -1 do liveList[i] = nil end
 
   for col, want in pairs(expected) do
     local have = present[col] or 0
@@ -125,7 +147,7 @@ local function sync(dt)
   end
 
   if np > 0 then
-    layer:bake(pending, 1, np, describe)
+    layer:bake(pending, 1, np, describe, nil, drawList, pad())
     for i = 1, np do
       local d = pending[i]
       pending[i] = nil
@@ -141,23 +163,25 @@ local function sync(dt)
   lastCount = n
 end
 
---- Draws the decals in place of the game's decal loop.
-function Decals.draw(enabled)
-  local deco = player and player.deco
-  if not deco then return end
+--- Draws the decal layer (QM.Draw's "decals"): `list` is the game's, `draw` runs the game's
+--- loop over a list. Off, the game's loop draws them all as it does.
+function Decals.draw(list, draw, enabled)
+  if not list then return end
   if not enabled then
     if lastList then Decals.invalidate() end
-    -- The game's own loop.
-    for n = 1, #deco do
-      local d = deco[n]
-      local img = imageOf(d)
-      love.graphics.draw(img, d.x, d.y, d.rotation, d.size / 10, d.size / 10,
-        img:getWidth() / 2, img:getHeight() / 2)
-    end
-    return
+    return draw(list)
   end
+  local v = QM and QM.Draw and QM.Draw.version and QM.Draw.version.decals
+  if v ~= lastVersion then
+    -- A mod said a decal looks different now.
+    if lastVersion ~= nil then Decals.invalidate() end
+    lastVersion = v
+  end
+  drawList = draw
   sync(love.timer.getDelta())
+  drawList = nil
   layer:draw(player.screenx or 0)
+  if #liveList > 0 then draw(liveList) end
 end
 
 --- The broom removed decals: redraw without the delay.

@@ -1,5 +1,5 @@
 [manifest]
-version = "2.0.2"
+version = "2.0.3"
 priority = 30
 
 [publish]
@@ -99,14 +99,15 @@ payload = "if target.health > 10 and isHostileTo(soldier, target) then"
 match_indent = true
 
 [[patches]]
-[patches.pattern]
+[patches.regex]
 id = "seasonal_events:hostile_vehicle_target"
 group = "Who fights whom"
 target = "includes/ai.lua"
-pattern = "if(player.deployedTroops[u].faction ~= player.deployedVehicles[i].faction and player.deployedTroops[u].health > 10) then"
+# Only the condition's start: from Mud and Blood 1.0 it goes on with a second line.
+pattern = 'player\.deployedTroops\[u\]\.faction ~= player\.deployedVehicles\[i\]\.faction and player\.deployedTroops\[u\]\.health > 10'
 position = "at"
-payload = "if(player.deployedTroops[u].health > 10 and isHostileTo(player.deployedVehicles[i], player.deployedTroops[u])) then"
-match_indent = true
+times = 1
+payload = "player.deployedTroops[u].health > 10 and isHostileTo(player.deployedVehicles[i], player.deployedTroops[u])"
 
 [[patches]]
 [patches.pattern]

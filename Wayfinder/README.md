@@ -29,6 +29,8 @@ Two ways to have your soldiers walk straight where you send them:
 
 Units keep well clear of fires: as far out as the game burns a soldier (a fire's size times 75 px, up to 150 px), plus a margin.
 
+The game has its own steering round fire and wire, along the straight line to a soldier's order. A soldier on a Wayfinder path or a Direct Move order keeps to it, but one standing in a fire still takes the game's step out. Vehicles follow their path unless the game's traffic is taking them round a building or another vehicle.
+
 For other mods, the global `pathfinding`:
 
 | Function | Does |

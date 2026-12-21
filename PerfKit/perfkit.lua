@@ -2,8 +2,8 @@
 -- the game's files. Everything it changes can be switched off in Mod Settings.
 --
 -- For other mods (global PerfKit):
---   PerfKit.Particles.register(typez, def)   add a particle type
---   PerfKit.Particles.spawn(typez, x, y, rotation, top)
+--   PerfKit.Particles.register(typez, def)   QM.Particles.register, under its old name
+--   PerfKit.Particles.spawn(typez, x, y, rotation, top)   QM.Particles.spawn
 --   PerfKit.Particles.keepLive(typez)        never bake this type as settled debris
 --   PerfKit.Decals.invalidate()              redraw the decal layer after changing decals in place
 --   PerfKit.Profiler.start(seconds, label)   profile the game; the report goes to Mods/qm/
@@ -30,15 +30,17 @@ local function setting(id, default)
 end
 PerfKit.setting = setting
 
---- Replaces the game's decal loop (drawFiles.lua).
-function PerfKit.drawDecals()
-  PerfKit.Decals.draw(setting("bake_decals", true))
+-- The game's decal and particle loops, which QuarterMaster hands over (QM.Draw): PerfKit runs
+-- them over what is on screen, and onto its baked layers, instead of over every item.
+function PerfKit.drawDecals(list, draw)
+  PerfKit.Decals.draw(list, draw, setting("bake_decals", true))
 end
-
---- Replaces the game's two particle loops (drawFiles.lua).
-function PerfKit.drawParticles(list, isTop)
+function PerfKit.drawParticles(list, draw)
   PerfKit.Particles.setBaking(setting("bake_debris", true))
-  PerfKit.Particles.draw(list, isTop, setting("cull_particles", true))
+  PerfKit.Particles.draw(list, false, setting("cull_particles", true), draw)
+end
+function PerfKit.drawTopParticles(list, draw)
+  PerfKit.Particles.draw(list, true, setting("cull_particles", true), draw)
 end
 
 -- ---------------------------------------------------------------------------
@@ -254,15 +256,40 @@ end
 -- ---------------------------------------------------------------------------
 
 PerfKit.Particles.install()
+if QM and QM.Draw and QM.Draw.take then
+  QM.Draw.take("decals", PerfKit.drawDecals, MOD_ID)
+  QM.Draw.take("particles", PerfKit.drawParticles, MOD_ID)
+  QM.Draw.take("top_particles", PerfKit.drawTopParticles, MOD_ID)
+else
+  print("[PerfKit] QuarterMaster 3.0.0 or newer is needed for the drawing options")
+end
 
 if type(broomerButton) == "function" and not PerfKit._broom then
   local orig = broomerButton
   PerfKit._broom = orig
   function broomerButton(...)
     local a, b, c = orig(...)
-    PerfKit.Particles.onBroom()
-    PerfKit.Decals.onBroom()
+    -- From Mud and Blood 1.0 the broom sweeps only in Classic.
+    if player and player.gameType == 1 then
+      PerfKit.Particles.onBroom()
+      PerfKit.Decals.onBroom()
+    end
     return a, b, c
+  end
+end
+
+-- Mazocore's long map moves every coordinate back as the squad advances
+-- (includes/worldOrigin.lua). Baked debris goes back on the game's list first, so it moves
+-- with the rest; the decals are drawn again where they now are.
+local origin = package.loaded["includes/worldOrigin"]
+if type(origin) == "table" and type(origin.shift) == "function" and not PerfKit._shift then
+  local shift = origin.shift
+  PerfKit._shift = shift
+  origin.shift = function(p, delta, ...)
+    if type(p) == "table" and p.mazocore and (tonumber(delta) or 0) > 0 then PerfKit.Particles.flush() end
+    local moved, why = shift(p, delta, ...)
+    if moved then PerfKit.Decals.invalidate() end
+    return moved, why
   end
 end
 

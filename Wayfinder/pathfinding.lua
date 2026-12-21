@@ -193,6 +193,32 @@ function pathfinding.movesDirect(unit)
   return directOrder[unit] == true or not settingOn("playerPathfindingEnabled")
 end
 
+--- Whether Wayfinder steers this soldier along a path this frame.
+function pathfinding.steers(unit)
+  return unit.onFire == 0 and (player.landed == nil or player.landed == 1)
+    and settingOn("pathfindingEnabled") and not pathfinding.movesDirect(unit)
+end
+
+-- Inside a fire, by the game's own reach (size times 75 px, plus its 10 px margin).
+local function standsInFire(p, unit)
+  for _, f in ipairs(p.fire or {}) do
+    if (f.size or 0) > 0 and (not f.burnTime or f.burnTime > 0) then
+      local r = f.size * 75 + 10
+      if (unit.x - f.x) ^ 2 + (unit.y - f.y) ^ 2 < r * r then return true end
+    end
+  end
+  return false
+end
+
+--- In place of the game's InfantryHazards.steer: the game steers a soldier round fire and
+--- wire on the straight line to his order, which would pull him off a Wayfinder path and
+--- turn a Direct Move order aside. Either keeps its way; a soldier standing in a fire still
+--- takes the game's step out of it.
+function pathfinding.hazardSteer(steer, p, unit)
+  if (directOrder[unit] or pathfinding.steers(unit)) and not standsInFire(p, unit) then return nil end
+  return steer(p, unit)
+end
+
 local function directKeyHeld()
   local input = QM and QM.Input
   return input ~= nil and input.isDown ~= nil and input.isDown(pathfinding.DIRECT_MOVE_ACTION) == true

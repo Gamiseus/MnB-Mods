@@ -3,10 +3,10 @@
   "schema_version": 1,
   "id": "perfkit",
   "name": "PerfKit",
-  "version": "1.4.3",
-  "game_version": ">=0.5.3",
+  "version": "1.5.0",
+  "game_version": ">=1.0",
   "authors": ["Gamiseus"],
-  "description": "Makes long battles cheaper to draw: bakes decals and settled debris onto canvases and skips off-screen particles. Replaces no game files. Adds a small registry for mods that want their own particle types.",
+  "description": "Makes long battles cheaper to draw: bakes decals and settled debris onto canvases and skips off-screen particles, through the game's own drawing code, so other mods' changes to it still show. Replaces no game files.",
   "category": "Core",
   "tags": ["Performance", "Particles", "Decals", "Framework"],
   "load_priority": 10,
@@ -14,5 +14,6 @@
   "relationships": {
     "conflicts": { "gcore": "*" }
   },
-  "qm_features": ["stack_hint"]
+  "min_qm": "3.0.0",
+  "qm_features": ["stack_hint", "particles", "decals"]
 }

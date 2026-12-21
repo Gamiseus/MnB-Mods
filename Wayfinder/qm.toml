@@ -1,5 +1,5 @@
 [manifest]
-version = "1.3.2"
+version = "1.4.0"
 priority = 20
 
 [publish]
@@ -140,9 +140,11 @@ id = "wayfinder:infantry_steering"
 group = "Movement"
 target = "includes/ai.lua"
 pattern = '''
-          if(randNbr(100)<30) then
-           -- -- print("creajusting angle for "..player.deployedTroops[i].name)
-            if(player.deployedTroops[i].targety) then 
+          if steerX then
+            man.rotation = math.atan2(man.x-steerX,steerY-man.y)
+            currentSpeed = math.min(currentSpeed, distanceCheck(man.x,man.y,steerX,steerY)/dt)
+          elseif(randNbr(100)<30) then
+            if(player.deployedTroops[i].targety) then
               player.deployedTroops[i].rotation = math.atan2(player.deployedTroops[i].y -(player.deployedTroops[i].targety), player.deployedTroops[i].x-(player.deployedTroops[i].targetx)) + 1.5707
             else
               floatyText(player.deployedTroops[i], "debug:Invalid targety detected on this soldier. \n (reassigning)")
@@ -155,54 +157,69 @@ pattern = '''
 '''
 position = "at"
 payload = '''
-          local steerX = player.deployedTroops[i].targetx
-          local steerY = player.deployedTroops[i].targety
-          local snapTurn = false
-          if(pathfinding ~= nil and player.deployedTroops[i].onFire == 0 and (player.landed == nil or player.landed == 1)) then
-            steerX, steerY, snapTurn = pathfinding.getSteeringTarget(player.deployedTroops[i], dt)
+          local wfX, wfY, snapTurn = man.targetx, man.targety, false
+          if(not steerX and pathfinding ~= nil and man.onFire == 0 and (player.landed == nil or player.landed == 1)) then
+            wfX, wfY, snapTurn = pathfinding.getSteeringTarget(man, dt)
           end
-          if(snapTurn or randNbr(100)<30) then
-           -- -- print("creajusting angle for "..player.deployedTroops[i].name)
-            if(player.deployedTroops[i].targety and steerY and steerX) then 
-              player.deployedTroops[i].rotation = math.atan2(player.deployedTroops[i].y -(steerY), player.deployedTroops[i].x-(steerX)) + 1.5707
+          if steerX then
+            man.rotation = math.atan2(man.x-steerX,steerY-man.y)
+            currentSpeed = math.min(currentSpeed, distanceCheck(man.x,man.y,steerX,steerY)/dt)
+          elseif(snapTurn or randNbr(100)<30) then
+            if(man.targety and wfY and wfX) then
+              man.rotation = math.atan2(man.y -(wfY), man.x-(wfX)) + 1.5707
             else
-              floatyText(player.deployedTroops[i], "debug:Invalid targety detected on this soldier. \n (reassigning)")
-              player.deployedTroops[i].targetx = player.deployedTroops[i].x
-              player.deployedTroops[i].targety = player.deployedTroops[i].y
+              floatyText(man, "debug:Invalid targety detected on this soldier. \n (reassigning)")
+              man.targetx = man.x
+              man.targety = man.y
             end
           end
-          local prevX = player.deployedTroops[i].x
-          local prevY = player.deployedTroops[i].y
-          local distToGoal = math.sqrt((player.deployedTroops[i].x - player.deployedTroops[i].targetx)^2 + (player.deployedTroops[i].y - player.deployedTroops[i].targety)^2)
+          local prevX = man.x
+          local prevY = man.y
+          local distToGoal = math.sqrt((man.x - man.targetx)^2 + (man.y - man.targety)^2)
           local step = currentSpeed * dt
-          if (steerX == player.deployedTroops[i].targetx and steerY == player.deployedTroops[i].targety and distToGoal <= (step + 2.5)) then
-            player.deployedTroops[i].x = player.deployedTroops[i].targetx
-            player.deployedTroops[i].y = player.deployedTroops[i].targety
+          if (not steerX and wfX == man.targetx and wfY == man.targety and distToGoal <= (step + 2.5)) then
+            man.x = man.targetx
+            man.y = man.targety
           else
-            player.deployedTroops[i].x = player.deployedTroops[i].x - math.sin(player.deployedTroops[i].rotation) * step
-            player.deployedTroops[i].y = player.deployedTroops[i].y + math.cos(player.deployedTroops[i].rotation) * step
+            man.x = man.x - math.sin(man.rotation) * step
+            man.y = man.y + math.cos(man.rotation) * step
           end
-          if(pathfinding ~= nil and player.deployedTroops[i].onFire == 0 and (player.landed == nil or player.landed == 1)) then
-            pathfinding.resolveObstacleCollision(player.deployedTroops[i], prevX, prevY)
+          if(pathfinding ~= nil and man.onFire == 0 and (player.landed == nil or player.landed == 1)) then
+            pathfinding.resolveObstacleCollision(man, prevX, prevY)
           end
 '''
 match_indent = true
 
-# Vehicles steer at the next waypoint.
+# The game steers a soldier round fire and wire on the straight line to his order. One on a
+# Wayfinder path or a Direct Move order keeps to it, unless he stands in a fire.
+[[patches]]
+[patches.pattern]
+id = "wayfinder:hazard_steering"
+group = "Movement"
+target = "includes/ai.lua"
+pattern = "local steerX, steerY = InfantryHazards.steer(player,man)"
+position = "at"
+times = 1
+payload = "local steerX, steerY = pathfinding.hazardSteer(InfantryHazards.steer, player, man)"
+match_indent = true
+
+# Vehicles steer at the next waypoint, unless the game's traffic is taking them round a
+# corner (a building or another vehicle in the way).
 [[patches]]
 [patches.pattern]
 id = "wayfinder:vehicle_steering"
 group = "Movement"
-target = "includes/ai.lua"
-pattern = "player.deployedVehicles[i].intendedRotation = math.atan2(player.deployedVehicles[i].y -(player.deployedVehicles[i].targety), player.deployedVehicles[i].x-(player.deployedVehicles[i].targetx)) + 1.5707"
+target = "includes/urb_engine.lua"
+pattern = "vehicle.intendedRotation = math.atan2(vehicle.y -(vehicle.targety), vehicle.x-(vehicle.targetx)) + 1.5707"
 position = "at"
+times = 1
 payload = '''
-          local vSteerX = player.deployedVehicles[i].targetx
-          local vSteerY = player.deployedVehicles[i].targety
-          if(pathfinding ~= nil and player.deployedVehicles[i].sideRoller <= 0) then
-            vSteerX, vSteerY = pathfinding.getSteeringTarget(player.deployedVehicles[i], dt)
+          local wfX, wfY = vehicle.targetx, vehicle.targety
+          if(pathfinding ~= nil and vehicle.sideRoller <= 0) then
+            wfX, wfY = pathfinding.getSteeringTarget(vehicle, dt)
+            if(turnX == vehicle.targetx and turnY == vehicle.targety) then turnX, turnY = wfX, wfY end
           end
-          player.deployedVehicles[i].intendedRotation = math.atan2(player.deployedVehicles[i].y -(vSteerY), player.deployedVehicles[i].x-(vSteerX)) + 1.5707
+          vehicle.intendedRotation = math.atan2(vehicle.y -(wfY), vehicle.x-(wfX)) + 1.5707
 '''
 match_indent = true
 
@@ -212,9 +229,10 @@ match_indent = true
 id = "wayfinder:arrival"
 group = "Movement"
 target = "includes/ai.lua"
-pattern = "if(distanceCheck(player.deployedTroops[i].x, player.deployedTroops[i].y, player.deployedTroops[i].targetx, player.deployedTroops[i].targety) >= 10 and player.deployedTroops[i].temporaryStop <= 0) then"
+pattern = "elseif (steerX or distanceCheck(man.x,man.y,man.targetx,man.targety) >= 10) and man.temporaryStop <= 0 then"
 position = "at"
-payload = "if(distanceCheck(player.deployedTroops[i].x, player.deployedTroops[i].y, player.deployedTroops[i].targetx, player.deployedTroops[i].targety) >= 2 and player.deployedTroops[i].temporaryStop <= 0) then"
+times = 1
+payload = "elseif (steerX or distanceCheck(man.x,man.y,man.targetx,man.targety) >= 2) and man.temporaryStop <= 0 then"
 match_indent = true
 
 [[patches]]

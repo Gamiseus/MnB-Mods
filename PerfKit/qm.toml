@@ -1,11 +1,11 @@
 [manifest]
-version = "1.4.3"
+version = "1.5.0"
 priority = 10
 
 [publish]
 repository = "Gamiseus/MnB-Mods"
 asset = "PerfKit.zip"
-summary = "Makes long battles cheaper to draw: bakes decals and settled debris onto canvases and skips off-screen particles. Replaces no game files. Adds a particle registry for other mods."
+summary = "Makes long battles cheaper to draw: bakes decals and settled debris onto canvases and skips off-screen particles, through the game's own drawing code. Replaces no game files."
 
 [[patches]]
 [patches.module]
@@ -81,102 +81,6 @@ pattern = 'require "includes/directives"'
 position = "after"
 payload = 'PerfKit = require "includes/perfkit"'
 stack = "first"
-
-# Each of the game's three loops is replaced by one call. With the option off, the call
-# runs the game's own loop.
-
-[[patches]]
-[patches.pattern]
-id = "perfkit:draw_decals"
-group = "Drawing"
-name = "Decal loop"
-target = "includes/drawFiles.lua"
-pattern = '''
-  for n=1, #player.deco, 1 do
-    love.graphics.draw( _G[player.deco[n].name], player.deco[n].x, player.deco[n].y, player.deco[n].rotation, player.deco[n].size/10, player.deco[n].size/10, _G[player.deco[n].name]:getWidth( )/2, _G[player.deco[n].name]:getHeight( )/2)
-  end
-'''
-position = "at"
-times = 1
-payload = '''
-  PerfKit.drawDecals()
-'''
-match_indent = true
-
-[[patches]]
-[patches.pattern]
-id = "perfkit:draw_particles"
-group = "Drawing"
-name = "Particle loop"
-target = "includes/drawFiles.lua"
-pattern = '''
-  for i=1, #player.particles, 1 do
-    love.graphics.setColor( love.math.colorFromBytes(255, 255, 255, player.particles[i].alpha))
-    if player.particles[i].typez == "muzzleFlash" then
-        -- pass 1: bright core
-        love.graphics.setShader(muzzleFlashShader)
-        love.graphics.setBlendMode("add")
-        love.graphics.draw(
-            _G[player.particles[i].sprite],
-            player.particles[i].x, player.particles[i].y,
-            player.particles[i].innerRotation,
-            player.particles[i].scale, player.particles[i].scale,
-            player.particles[i].xoffset, player.particles[i].yoffset - 20
-        )
-        love.graphics.setShader()
-
-        -- pass 2 (optional): soft halo spill
-        -- tie halo alpha to particle alpha so it dies quickly
-        local a = player.particles[i].alpha
-        love.graphics.setColor(255, 230, 160, math.min(180, a)) -- warm, softer alpha
-        love.graphics.draw(
-            _G[player.particles[i].sprite],
-            player.particles[i].x, player.particles[i].y,
-            player.particles[i].innerRotation,
-            player.particles[i].scale * 1.1, player.particles[i].scale * 1.1,
-            player.particles[i].xoffset, player.particles[i].yoffset - 20
-        )
-
-        love.graphics.setBlendMode("alpha") -- reset
-    elseif(player.particles[i].typez == "bazookaFlash") then
-      love.graphics.draw(_G[player.particles[i].sprite], player.particles[i].x, player.particles[i].y, (player.particles[i].innerRotation),player.particles[i].scale,player.particles[i].scale, player.particles[i].xoffset, player.particles[i].yoffset-20)
-    elseif(player.particles[i].typez == "flarePart" or player.particles[i].typez == "redFlarePart") then
-      if(randNbr(100)< 50) then
-        local flareScale = randNbr(15)/10
-        love.graphics. draw(_G[player.particles[i].sprite], player.particles[i].x, player.particles[i].y, math.rad(randNbr(360)), flareScale, flareScale, player.particles[i].xoffset, player.particles[i].yoffset)
-      end
-    else
-      love.graphics.draw(_G[player.particles[i].sprite], player.particles[i].x, player.particles[i].y, (player.particles[i].innerRotation),player.particles[i].scale,player.particles[i].scale, player.particles[i].xoffset, player.particles[i].yoffset)
-    end
-  end
-'''
-position = "at"
-times = 1
-payload = '''
-  PerfKit.drawParticles(player.particles, false)
-'''
-match_indent = true
-
-[[patches]]
-[patches.pattern]
-id = "perfkit:draw_top_particles"
-group = "Drawing"
-name = "Top particle loop"
-target = "includes/drawFiles.lua"
-pattern = '''
-  if(#player.topParticles > 0) then
-    for i=1, #player.topParticles, 1 do
-      love.graphics.setColor( love.math.colorFromBytes(255, 255, 255, player.topParticles[i].alpha))
-      love.graphics.draw(_G[player.topParticles[i].sprite], player.topParticles[i].x, player.topParticles[i].y, (player.topParticles[i].innerRotation),player.topParticles[i].scale,player.topParticles[i].scale, player.topParticles[i].xoffset, player.topParticles[i].yoffset)
-    end
-  end
-'''
-position = "at"
-times = 1
-payload = '''
-  PerfKit.drawParticles(player.topParticles, true)
-'''
-match_indent = true
 
 # Once per frame: the overlay and the log watch.
 [[patches]]
@@ -258,34 +162,6 @@ pattern = 'if(hasBuffByTag("tactical", dude)) then'
 position = "at"
 times = 1
 payload = 'if(__pk_tactical) then'
-match_indent = true
-
-# The game removes an expired particle with table.remove, moving every particle behind it.
-# PerfKit.Particles.kill marks it instead; the marked ones leave together when the update
-# returns. Called from anywhere else, kill() is the game's own removal.
-
-[[patches]]
-[patches.pattern]
-id = "perfkit:particle_kill"
-group = "Particle removal"
-name = "Particle update: remove expired particles in one pass"
-target = "includes/particlesSystem.lua"
-pattern = "table.remove(player.particles, i)"
-position = "at"
-times = 16
-payload = "PerfKit.Particles.kill(player.particles, i, ticle)"
-match_indent = true
-
-[[patches]]
-[patches.pattern]
-id = "perfkit:top_particle_kill"
-group = "Particle removal"
-name = "Top particle update: remove expired particles in one pass"
-target = "includes/particlesSystem.lua"
-pattern = "table.remove(player.topParticles, i)"
-position = "at"
-times = 1
-payload = "PerfKit.Particles.kill(player.topParticles, i, ticle)"
 match_indent = true
 
 # The game keeps trees, cover, water and buildings in one list (player.groundType) and
