@@ -3,7 +3,7 @@
   "schema_version": 1,
   "id": "wayfinder",
   "name": "Wayfinder",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "game_version": ">=1.0",
   "authors": [
     "Gamiseus"
@@ -24,9 +24,12 @@
       "gcore": "*"
     }
   },
+  "min_qm": "3.1.0",
   "qm_features": [
     "apply_as",
     "config_submenus",
+    "events",
+    "obstacles",
     "structures"
   ]
 }

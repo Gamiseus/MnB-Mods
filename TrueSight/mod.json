@@ -3,7 +3,7 @@
   "schema_version": 1,
   "id": "true_sight",
   "name": "TrueSight",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "game_version": ">=0.5.3",
   "authors": [
     "Gamiseus"
@@ -25,6 +25,7 @@
     }
   },
   "qm_features": [
-    "apply_as"
+    "apply_as",
+    "structures"
   ]
 }

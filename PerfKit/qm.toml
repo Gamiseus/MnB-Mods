@@ -1,5 +1,5 @@
 [manifest]
-version = "1.5.0"
+version = "1.6.0"
 priority = 10
 
 [publish]
@@ -54,6 +54,14 @@ group = "Modules"
 source = "perfkit_near.lua"
 before = "main.lua"
 name = "includes/perfkit_near"
+
+[[patches]]
+[patches.module]
+id = "perfkit:module_sight"
+group = "Modules"
+source = "perfkit_sight.lua"
+before = "main.lua"
+name = "includes/perfkit_sight"
 
 [[patches]]
 [patches.module]

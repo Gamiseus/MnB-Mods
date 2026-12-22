@@ -37,6 +37,13 @@ default = true
 description = "Counts the enemies near a soldier, finds the front line and the nearest flagged enemy from a per-frame sorting of the soldiers instead of looking at every soldier on the map each time. A soldier who changes sides is counted on his new side one frame later"
 
 [[options]]
+id = "fast_sight"
+label = "Faster Sight Checks"
+type = "checkbox"
+default = true
+description = "A soldier's line of sight is checked against what lies along it instead of everything on the map. Same answers. Matters most on long, tall or crowded maps"
+
+[[options]]
 id = "jit_cache"
 label = "Larger JIT Code Cache"
 type = "checkbox"

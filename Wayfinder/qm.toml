@@ -1,5 +1,5 @@
 [manifest]
-version = "1.4.0"
+version = "1.5.0"
 priority = 20
 
 [publish]
@@ -44,6 +44,7 @@ position = "after"
 payload = '''
 pathfinding = require "includes/pathfinding"
 Wayfinder = require "includes/wayfinder"
+pathfinding.install()
 '''
 
 # Collect solved paths and keep the grid current, once per frame.
@@ -133,76 +134,6 @@ payload = '''
 match_indent = true
 apply_as = "edits"
 
-# Infantry steer at the next waypoint instead of the destination, and slide along obstacles.
-[[patches]]
-[patches.pattern]
-id = "wayfinder:infantry_steering"
-group = "Movement"
-target = "includes/ai.lua"
-pattern = '''
-          if steerX then
-            man.rotation = math.atan2(man.x-steerX,steerY-man.y)
-            currentSpeed = math.min(currentSpeed, distanceCheck(man.x,man.y,steerX,steerY)/dt)
-          elseif(randNbr(100)<30) then
-            if(player.deployedTroops[i].targety) then
-              player.deployedTroops[i].rotation = math.atan2(player.deployedTroops[i].y -(player.deployedTroops[i].targety), player.deployedTroops[i].x-(player.deployedTroops[i].targetx)) + 1.5707
-            else
-              floatyText(player.deployedTroops[i], "debug:Invalid targety detected on this soldier. \n (reassigning)")
-              player.deployedTroops[i].targetx = player.deployedTroops[i].x
-              player.deployedTroops[i].targety = player.deployedTroops[i].y
-            end
-          end
-          player.deployedTroops[i].x = player.deployedTroops[i].x - math.sin(player.deployedTroops[i].rotation) * currentSpeed * dt
-          player.deployedTroops[i].y = player.deployedTroops[i].y + math.cos(player.deployedTroops[i].rotation) * currentSpeed * dt
-'''
-position = "at"
-payload = '''
-          local wfX, wfY, snapTurn = man.targetx, man.targety, false
-          if(not steerX and pathfinding ~= nil and man.onFire == 0 and (player.landed == nil or player.landed == 1)) then
-            wfX, wfY, snapTurn = pathfinding.getSteeringTarget(man, dt)
-          end
-          if steerX then
-            man.rotation = math.atan2(man.x-steerX,steerY-man.y)
-            currentSpeed = math.min(currentSpeed, distanceCheck(man.x,man.y,steerX,steerY)/dt)
-          elseif(snapTurn or randNbr(100)<30) then
-            if(man.targety and wfY and wfX) then
-              man.rotation = math.atan2(man.y -(wfY), man.x-(wfX)) + 1.5707
-            else
-              floatyText(man, "debug:Invalid targety detected on this soldier. \n (reassigning)")
-              man.targetx = man.x
-              man.targety = man.y
-            end
-          end
-          local prevX = man.x
-          local prevY = man.y
-          local distToGoal = math.sqrt((man.x - man.targetx)^2 + (man.y - man.targety)^2)
-          local step = currentSpeed * dt
-          if (not steerX and wfX == man.targetx and wfY == man.targety and distToGoal <= (step + 2.5)) then
-            man.x = man.targetx
-            man.y = man.targety
-          else
-            man.x = man.x - math.sin(man.rotation) * step
-            man.y = man.y + math.cos(man.rotation) * step
-          end
-          if(pathfinding ~= nil and man.onFire == 0 and (player.landed == nil or player.landed == 1)) then
-            pathfinding.resolveObstacleCollision(man, prevX, prevY)
-          end
-'''
-match_indent = true
-
-# The game steers a soldier round fire and wire on the straight line to his order. One on a
-# Wayfinder path or a Direct Move order keeps to it, unless he stands in a fire.
-[[patches]]
-[patches.pattern]
-id = "wayfinder:hazard_steering"
-group = "Movement"
-target = "includes/ai.lua"
-pattern = "local steerX, steerY = InfantryHazards.steer(player,man)"
-position = "at"
-times = 1
-payload = "local steerX, steerY = pathfinding.hazardSteer(InfantryHazards.steer, player, man)"
-match_indent = true
-
 # Vehicles steer at the next waypoint, unless the game's traffic is taking them round a
 # corner (a building or another vehicle in the way).
 [[patches]]
@@ -221,18 +152,6 @@ payload = '''
           end
           vehicle.intendedRotation = math.atan2(vehicle.y -(wfY), vehicle.x-(wfX)) + 1.5707
 '''
-match_indent = true
-
-# Arrive within 2 px instead of 10, so waypoints are followed closely.
-[[patches]]
-[patches.pattern]
-id = "wayfinder:arrival"
-group = "Movement"
-target = "includes/ai.lua"
-pattern = "elseif (steerX or distanceCheck(man.x,man.y,man.targetx,man.targety) >= 10) and man.temporaryStop <= 0 then"
-position = "at"
-times = 1
-payload = "elseif (steerX or distanceCheck(man.x,man.y,man.targetx,man.targety) >= 2) and man.temporaryStop <= 0 then"
 match_indent = true
 
 [[patches]]

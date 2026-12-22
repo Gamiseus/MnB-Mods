@@ -20,6 +20,16 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.6.0
+
+- decals and particles that mods add through QuarterMaster (`QM.Decals`, `QM.Particles`) are baked and skipped off screen like the game's own
+- maps taller than the game's: blood, craters and settled debris are baked in rows as well as columns. Before, whatever lay below the first screen was not drawn there
+- what is on screen is read from how the map is drawn, so a mod that zooms or scrolls down shows it all
+- shorter hitches at the decal limit: redrawing one part of the baked layer looks only at the decals near it
+- sight checks look only at what lies along the line instead of everything on the map, with the same answers (new option **Faster Sight Checks**, on by default). In a test battle with 584 soldiers on a map five times the usual height, updating a frame went from 11.7 ms to 3.9, and the slowest frame from 87 ms to 25
+- works beside another mod that takes the same drawing layer: PerfKit bakes first and passes on what it draws live
+- needs QuarterMaster 3.1.0
+
 ### 1.5.0
 
 - for Mud and Blood 1.0: the decal and particle loops are matched in their 1.0 form, and draw what 1.0 draws there: a cannon's casing with its outline and shadow, a Pionier's body, the landing's sea foam faint, muzzle and gun flashes hidden at night
@@ -139,6 +149,20 @@ For Mud and Blood before 1.0. Since 1.0 the game splits large saves so they load
 
 ## Wayfinder
 
+### 1.5.0
+
+- soldiers follow their paths with the game's own steering: at each waypoint it takes them round fires, wire, solid objects and the mines their side knows of. Wayfinder's own changes to how the game moves infantry are gone, so it no longer clashes with mods that change the same code
+- soldiers look further ahead for what to go round: half the way they have left, from 260 px (the game's) to 1200
+- solid objects follow their pictures instead of one box round all of it. The beach hedgehog is solid only in its middle, so its cover can be used; the gaps in a row of dragon's teeth always let a soldier through; loose bricks and a radar's crates no longer block a wide area
+- with Building Walls And Cover on, soldiers go in and out by the doors instead of through the walls, and round the furniture
+- a soldier held back gets a new path after half a second and is let through after two, but never into a fire
+- fixed: a soldier sent to the spot he was last sent to, from somewhere else, could start off without a path
+- fixed: in Mazocore, soldiers' paths and the grid go with the world when the game moves it back, and the grid covers all the ground built so far
+- fixed: objects beyond 9000 px on long maps were not on the grid
+- a soldier stops within 10 px of his order, as in the game (before, within 2)
+- needs QuarterMaster 3.1.0
+- for other mods: `pathfinding.solidBoxes(placeable)` gives an object's solid boxes on the map; `SOLID_PLACEABLES` lists several boxes a name; `hazardSteer` and `resolveObstacleCollision` are gone
+
 ### 1.4.0
 
 - for Mud and Blood 1.0: the infantry walk, the arrival distance and the vehicle turn are matched in their 1.0 form
@@ -207,6 +231,10 @@ For Mud and Blood before 1.0. Since 1.0 the game splits large saves so they load
 - answers for an old destination are dropped
 
 ## TrueSight
+
+### 1.1.0
+
+- buildings whose walls a mod has drawn (Wayfinder's Building Walls And Cover): the overlay's rays and `los_physics.castRay` stop at the walls and pass windows and doors, and the building is no longer one solid block to them
 
 ### 1.0.2
 

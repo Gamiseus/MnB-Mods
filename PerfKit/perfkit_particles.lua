@@ -22,8 +22,6 @@
 
 local Layer = require "includes/perfkit_layer"
 
-local floor = math.floor
-
 local Particles = {}
 
 -- Seconds between two looks for settled debris.
@@ -166,7 +164,7 @@ local function settle(list)
     local p = batch[i]
     batch[i] = nil
     pendingBake[#pendingBake + 1] = p
-    local col = floor(p.x / Layer.CHUNK_W)
+    local col = Layer.key(p.x, p.y)
     local d = debris[col]
     if not d then
       d = {}
@@ -198,8 +196,10 @@ local function expire(dt)
       debrisCount = debrisCount - (#d - keep)
       for i = keep + 1, #d do d[i] = nil end
       nextExpiry[col] = soonest
-      for c = col - 1, col + 1 do
-        if dirty[c] == nil then dirty[c] = Particles.EXPIRE_DELAY end
+      for row = -Layer.ROW, Layer.ROW, Layer.ROW do
+        for c = col + row - 1, col + row + 1 do
+          if layer.chunks[c] and dirty[c] == nil then dirty[c] = Particles.EXPIRE_DELAY end
+        end
       end
     end
   end
@@ -234,11 +234,13 @@ local function bakeNow(drawList)
   -- neighbours too.
   local done = {}
   for col in pairs(now) do
-    for c = col - 1, col + 1 do
-      local d = debris[c]
-      if d and not done[c] then
-        done[c] = true
-        layer:bake(d, 1, #d, describe, now, drawList, pad())
+    for row = -Layer.ROW, Layer.ROW, Layer.ROW do
+      for c = col + row - 1, col + row + 1 do
+        local d = debris[c]
+        if d and not done[c] then
+          done[c] = true
+          layer:bake(d, 1, #d, describe, now, drawList, pad())
+        end
       end
     end
   end
@@ -363,33 +365,39 @@ end
 
 local visible = {}
 
---- Draws a particle layer (QM.Draw's "particles" and "top_particles"): `list` is the
---- game's, `draw` runs the game's loop over a list. cull: only what is on screen.
-function Particles.draw(list, isTop, cull, draw)
+--- Draws a particle layer (QM.Draw's, by name): `list` is the game's or QuarterMaster's, `draw`
+--- runs its loop over a list, `pass` hands one to the next mod that took the layer. cull: only
+--- what is on screen.
+function Particles.draw(list, isTop, cull, draw, pass, name)
   if not list then return end
+  pass = pass or draw
   if not isTop and (debrisCount > 0 or #pendingBake > 0 or due) then
+    for key in pairs(layer:missing() or {}) do
+      due = due or {}
+      due[key] = true
+    end
     bakeNow(draw)
-    layer:draw(player.screenx or 0)
+    layer:draw(player.screenx or 0, player.screeny or 0)
   end
-  if not cull then return draw(list) end
-  local camX = player.screenx or 0
+  if not cull then return pass(list) end
+  local x0, y0, x1, y1 = Layer.viewRect(player.screenx or 0, player.screeny or 0)
   local n, k = #list, 0
-  local extra = pad()
+  local extra = name and QM.Draw.pad and QM.Draw.pad[name] or pad()
   for i = 1, n do
     local p = list[i]
-    -- Off screen: further left or right than its own size could reach. Flares are kept:
+    -- Off screen: further away than its own size could reach. Flares are kept:
     -- the game rolls dice for them every frame, and skipping them would shift its random
     -- numbers.
     local reach = 200 + 300 * (p.scale or 1) + extra
-    if (p.x > camX - reach and p.x < camX + 1280 + reach)
+    if (p.x > x0 - reach and p.x < x1 + reach and p.y > y0 - reach and p.y < y1 + reach)
       or p.typez == "flarePart" or p.typez == "redFlarePart" then
       k = k + 1
       visible[k] = p
     end
   end
   for i = #visible, k + 1, -1 do visible[i] = nil end
-  if k == n then return draw(list) end
-  draw(visible)
+  if k == n then return pass(list) end
+  pass(visible)
 end
 
 -- ---------------------------------------------------------------------------

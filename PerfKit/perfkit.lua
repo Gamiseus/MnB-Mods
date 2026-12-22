@@ -18,6 +18,8 @@ PerfKit.Particles = require "includes/perfkit_particles"
 PerfKit.Atlas = require "includes/perfkit_atlas"
 PerfKit.Profiler = require "includes/perfkit_profiler"
 PerfKit.Near = require "includes/perfkit_near"
+PerfKit.Sight = require "includes/perfkit_sight"
+PerfKit.Sight.install()
 
 local MOD_ID = "perfkit"
 
@@ -32,15 +34,20 @@ PerfKit.setting = setting
 
 -- The game's decal and particle loops, which QuarterMaster hands over (QM.Draw): PerfKit runs
 -- them over what is on screen, and onto its baked layers, instead of over every item.
-function PerfKit.drawDecals(list, draw)
-  PerfKit.Decals.draw(list, draw, setting("bake_decals", true))
+-- QuarterMaster's own layers, with mods' decals and particles, are drawn the same way. What stays
+-- live is passed on, so another mod that took the layer still has its turn.
+function PerfKit.drawDecals(list, draw, _, pass)
+  PerfKit.Decals.draw(list, draw, setting("bake_decals", true), pass)
 end
-function PerfKit.drawParticles(list, draw)
+function PerfKit.drawModDecals(list, draw, _, pass)
+  PerfKit.Decals.mods.draw(list, draw, setting("bake_decals", true), pass)
+end
+function PerfKit.drawParticles(list, draw, _, pass)
   PerfKit.Particles.setBaking(setting("bake_debris", true))
-  PerfKit.Particles.draw(list, false, setting("cull_particles", true), draw)
+  PerfKit.Particles.draw(list, false, setting("cull_particles", true), draw, pass)
 end
-function PerfKit.drawTopParticles(list, draw)
-  PerfKit.Particles.draw(list, true, setting("cull_particles", true), draw)
+function PerfKit.drawOtherParticles(list, draw, name, pass)
+  PerfKit.Particles.draw(list, true, setting("cull_particles", true), draw, pass, name)
 end
 
 -- ---------------------------------------------------------------------------
@@ -177,6 +184,8 @@ function PerfKit.frame()
   setJitCache(setting("jit_cache", true))
   PerfKit.Near.on = setting("fast_proximity", true)
   PerfKit.Near.newFrame()
+  PerfKit.Sight.on = setting("fast_sight", true)
+  PerfKit.Sight.newFrame()
   if PerfKit.Profiler.frame(dt) then
     cue("Profile done. See Mods/qm/perfkit-profile.txt")
   end
@@ -184,12 +193,12 @@ function PerfKit.frame()
   local g = love.graphics
   local st = g.getStats()
   local p = PerfKit.Particles.stats()
-  local d = PerfKit.Decals.stats()
+  local d, m = PerfKit.Decals.stats(), PerfKit.Decals.mods.stats()
   local a = PerfKit.Atlas.stats()
   local text = string.format(
     "FPS %d   draw calls %d   batched %d\nparticles: %d live, %d top, %d baked (%d chunks)\ndecals: %d (%d chunks)\natlas: %s   texture memory %.0f MB\nJIT: %d compiled, %d given up, %d times all thrown away%s",
     love.timer.getFPS(), st.drawcalls, st.drawcallsbatched or 0,
-    p.live, p.top, p.baked, p.chunks, d.decals, d.chunks,
+    p.live, p.top, p.baked, p.chunks, d.decals + m.decals, d.chunks + m.chunks,
     a.enabled and string.format("%d sprites on %d pages", a.sprites, a.pages) or "off",
     st.texturememory / 1048576,
     jitStats.compiled, jitStats.aborted, jitStats.flushes,
@@ -257,11 +266,16 @@ end
 
 PerfKit.Particles.install()
 if QM and QM.Draw and QM.Draw.take then
-  QM.Draw.take("decals", PerfKit.drawDecals, MOD_ID)
-  QM.Draw.take("particles", PerfKit.drawParticles, MOD_ID)
-  QM.Draw.take("top_particles", PerfKit.drawTopParticles, MOD_ID)
+  -- Baking needs each layer's whole list, so before mods that thin it out.
+  local whole = { whole = true }
+  QM.Draw.take("decals", PerfKit.drawDecals, MOD_ID, whole)
+  QM.Draw.take("particles", PerfKit.drawParticles, MOD_ID, whole)
+  for _, name in ipairs({ "top_particles", "mod_particles", "mod_top_particles" }) do
+    QM.Draw.take(name, PerfKit.drawOtherParticles, MOD_ID, whole)
+  end
+  QM.Draw.take("mod_decals", PerfKit.drawModDecals, MOD_ID, whole)
 else
-  print("[PerfKit] QuarterMaster 3.0.0 or newer is needed for the drawing options")
+  print("[PerfKit] QuarterMaster 3.1.0 or newer is needed for the drawing options")
 end
 
 if type(broomerButton) == "function" and not PerfKit._broom then

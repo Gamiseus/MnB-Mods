@@ -261,12 +261,17 @@ function los_physics.sync()
     lastVehiclesRef, lastVehiclesLen = nil, 0
   end
 
-  -- Buildings, from the ground areas.
+  -- Buildings, from the ground areas. One whose walls and windows a mod has drawn
+  -- (QM.Structures) is no solid block: QuarterMaster asks its walls before this check.
+  local drawn = {}
+  local S = QM and QM.Structures
+  for _, g in ipairs(S and S.hidden or {}) do drawn[g] = true end
   local ground = player.groundType
   if ground then
     for i = 1, #ground do
       local g = ground[i]
-      local stype, gx, gy, gr, gw, gh = classifyGroundBuilding(g)
+      local stype, gx, gy, gr, gw, gh
+      if not drawn[g] then stype, gx, gy, gr, gw, gh = classifyGroundBuilding(g) end
       if stype == "circle" then
         upsertCircleRecord(g, "building", gx, gy, gr, curSync)
       elseif stype == "rect" then
@@ -700,6 +705,16 @@ function los_physics.castRay(x1, y1, x2, y2, opts)
     return -1
   end)
 
+  -- A wall drawn for QM.Structures nearer than that; its windows and doors let the ray through.
+  local S = QM and QM.Structures
+  if S and S.crosses then
+    local wall, wx, wy = S.crosses(x1, y1, bestX, bestY, "sight")
+    if wall then
+      bestX, bestY = wx, wy
+      bestFrac = math.sqrt(((wx - x1) ^ 2 + (wy - y1) ^ 2) / distSq)
+      return true, wx, wy, bestFrac, "wall", wall
+    end
+  end
   return hitAny, bestX, bestY, bestFrac, bestKind, bestRef
 end
 

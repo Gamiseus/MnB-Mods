@@ -33,6 +33,12 @@ The counts are the game's, with one limit: a soldier who changes sides is counte
 
 While the option is on, another mod that changes the counting inside these functions is bypassed; turn the option off for such a mod. A pamphlet dropped in the same frame another decal is removed is noticed one frame later.
 
+## Sight checks
+
+To see whether one soldier can see another, the game walks the line between them in steps of 10 pixels and looks at every ground area, tree, rock, smoke cloud and object on the map at each step. A long line on a crowded map takes tens of thousands of looks, and a soldier may ask about many enemies in a frame.
+
+With **Faster Sight Checks** (on by default) the game's own check runs, but only over what lies near the line. The answers are the same, also with mods that change the check. `slowedDown`, which asks every frame whether each soldier stands in water, mud or on a slope, looks only at the soldier's part of the map.
+
 ## Cheaper game loops
 
 PerfKit patches some of the game's own loops to do the same thing with less work:
