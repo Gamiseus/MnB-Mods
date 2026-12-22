@@ -20,6 +20,18 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.5.0
+
+- for Mud and Blood 1.0: the decal and particle loops are matched in their 1.0 form, and draw what 1.0 draws there: a cannon's casing with its outline and shadow, a Pionier's body, the landing's sea foam faint, muzzle and gun flashes hidden at night
+- the particle removal patches are gone: 1.0 takes expired particles out in one pass itself
+- baked debris goes into 1.0's saves with the lifespan it has left, and stays baked
+- a particle the game counts as part of play (one with a callback or a target) is never baked
+- Mazocore: baked debris goes back on the game's list before the long map shifts, so it moves with everything else; the decal layer is drawn again
+- the broom clears baked debris only in Classic, where 1.0's broom still sweeps
+- draws through QuarterMaster's layers (needs QuarterMaster 3.0.0): the game's decal, particle and top particle loops are no longer replaced. PerfKit runs the game's own loops over what is on screen, and bakes decals and settled debris by running them onto its canvases, so what another mod changed in those loops is drawn and baked too. Its own copies of the game's drawing (casings, flashes, sea foam) are gone
+- the particle registry is QuarterMaster's (`QM.Particles`): a registered type lives on QuarterMaster's list. `PerfKit.Particles.register`, `spawn`, `isRegistered` and `keepLive` call it
+- decals and particles marked live in QuarterMaster (`QM.Decals.live`, `QM.Particles.live`) are never baked, and `QM.Decals.changed()` redraws the decal layer
+
 ### 1.4.3
 
 - finished explosions are taken off the game's list wherever they are; the game removes them only within 1,000 px of the camera, so on a long map the far ones stayed on the list all battle
@@ -109,6 +121,13 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## SaveGuard
 
+For Mud and Blood before 1.0. Since 1.0 the game splits large saves so they load, and leaves passing effects out of them itself.
+
+### 1.0.2
+
+- only works on the game before 1.0. On 1.0 and later it leaves saves to the game: 1.0 checks the particle lists when it reads a save, and SaveGuard's empty ones failed that check, so a battle never started
+- hooks into the game's `includes/ser.lua` instead of replacing the file
+
 ### 1.0.1
 
 - release zip holds a single `SaveGuard/` folder again (v2.0's zips had the files loose)
@@ -119,6 +138,12 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 - new mod, from GCore's serializer, unchanged
 
 ## Wayfinder
+
+### 1.4.0
+
+- for Mud and Blood 1.0: the infantry walk, the arrival distance and the vehicle turn are matched in their 1.0 form
+- 1.0 steers soldiers round fire and wire on the straight line to their order. A soldier on a Wayfinder path or a Direct Move order keeps to it; one standing in a fire still takes the game's step out of it. With Pathfinding For Your Soldiers off, the game steers your soldiers as it does
+- vehicles: the turn moved into 1.0's own traffic code, which takes vehicles round buildings and each other. A vehicle heads for its next waypoint unless the traffic is taking it round a corner
 
 ### 1.3.2
 
@@ -245,6 +270,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 - needs Wayfinder; uses TrueSight when present
 
 ## SeasonalEvents
+
+### 2.0.3
+
+- for Mud and Blood 1.0: a vehicle's choice of infantry target asks the event who is hostile again (1.0 added a second line to that check)
 
 ### 2.0.2
 

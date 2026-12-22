@@ -1,20 +1,21 @@
 -- Particles, without replacing the game's particle file.
 --
 -- Four things live here:
---   1. Drawing. The game's two particle loops draw every particle, on screen or not, and
---      set the colour for each one. draw() skips what is off screen and only changes the
---      colour when the alpha changes. The result on screen is the game's.
+--   1. Drawing. The game's two particle loops draw every particle, on screen or not.
+--      QuarterMaster hands them over (QM.Draw); draw() runs the game's own loop over the
+--      particles on screen only, so the result on screen is the game's, with what other mods
+--      changed in the loop.
 --   2. Settled debris. A casing or a piece of rubble that has stopped moving looks the
 --      same every frame until it expires, yet it is still updated and drawn each frame.
 --      Settled debris is moved off the game's list onto a baked layer (see perfkit_layer),
---      and removed from the layer when its lifespan runs out or the broom is used.
---   3. A registry, so a mod can add a particle type with a few lines instead of patching
---      the game's 6,000-line addParticle. See register() and spawn().
---   4. Removal. The game takes an expired particle out with table.remove, which moves
---      every particle behind it down one place: with 15,000 particles and 300 expiring in
---      a frame that is millions of moves, and the lower the frame rate, the more expire per
---      frame. A patch turns those removals into kill(); the expired ones are then taken
---      out together, in one pass, when the game's update returns (see runSwept).
+--      drawn there by the game's own loop, and removed from the layer when its lifespan runs
+--      out or the broom is used.
+--   3. A registry: QuarterMaster's (QM.Particles) under PerfKit's old names.
+--   4. Removal. Before Mud and Blood 1.0 the game took an expired particle out with
+--      table.remove, which moves every particle behind it down one place. A patch turned
+--      those removals into kill(); the expired ones were then taken out together, in one
+--      pass, when the game's update returned (see runSwept). 1.0 does that itself
+--      (includes/particleLifecycle.lua), so kill() is the game's removal there.
 --
 -- The game's addParticle, particleUpdate and topParticleUpdate still run for every live
 -- particle; they are wrapped, never rewritten.
@@ -38,8 +39,7 @@ Particles.MAX_REDRAWS = 1
 -- Registry
 -- ---------------------------------------------------------------------------
 
-local defs = {}          -- typez -> definition
-local anyCustomLive = false
+local defs = {}          -- PerfKit's own list of the types it was asked to register
 
 -- Particles the game looks for by type after they have come to rest (a soldier picks
 -- them up), or that do something when their lifespan ends. Never baked.
@@ -48,127 +48,47 @@ local keepLive = {
   fragGrenade = true, contactGrenade = true, rifleGrenade = true, rocketGrenade = true,
   leuchtGrenade = true, stielgranate = true, flarePart = true, redFlarePart = true,
   muzzleFlash = true, bazookaFlash = true,
+  -- The game draws these its own way: a cannon's casing with its outline and shadow, the
+  -- landing's sea foam faint, and the flashes hidden at night.
+  cannonCasing = true, seaFoam = true, tankFlash1 = true, tankFlash2 = true,
+  bazookaFlash1 = true, bazookaFlash2 = true,
 }
 -- Sprites whose particle does something when its lifespan ends.
 local keepLiveSprite = { flarePart = true, redFlarePart = true, kitchenSinkPart = true }
 
---- Adds a particle type.
--- def.setup(p, x, y, rotation)  fills in the particle. Every field already has a usable
---                               default (see baseline below); set what differs.
--- def.update(p, dt)             optional, every frame while the particle lives.
--- def.on_death(p)               optional, once, in the frame its lifespan runs out.
--- def.draw(p, image)            optional, draws it instead of the default.
--- def.top = true                optional, spawn() puts it on the top layer (above soldiers).
--- def.live = true               optional, never bake it as settled debris.
+local function QP() return QM and QM.Particles end
+
+--- Adds a particle type: QM.Particles.register (QuarterMaster's list, moved and drawn by it).
 function Particles.register(typez, def)
   assert(type(typez) == "string" and typez ~= "", "Particles.register: a type name is needed")
   assert(type(def) == "table" and type(def.setup) == "function",
     "Particles.register: def.setup must be a function")
   defs[typez] = def
-  if def.live or def.update or def.on_death or def.draw then
-    keepLive[typez] = true
-  end
+  local q = QP()
+  if q and q.register then return q.register(typez, def) end
+  return false
 end
 
 --- Whether a mod registered this type.
 function Particles.isRegistered(typez)
-  return defs[typez] ~= nil
+  local q = QP()
+  return (q and q.isRegistered and q.isRegistered(typez)) or defs[typez] ~= nil
 end
 
---- Stops a type from being baked as settled debris: for a game particle that your mod
---- looks for, moves or changes after it has come to rest.
+--- Stops a type from being baked as settled debris.
 function Particles.keepLive(typez)
   keepLive[typez] = true
+  local q = QP()
+  if q and q.live then q.live(typez) end
 end
 
--- The fields that the game's addParticle gives every particle, then the ones each of its
--- types sets, with neutral values.
-local function baseline(p, typez, x, y, rotation)
-  p.scale = 1
-  p.targetx = nil
-  p.targety = nil
-  p.lob = 0
-  p.targetRotation = rotation
-  p.trail = ""
-  p.faction = ""
-  p.once = 0
-  p.bounce = 0
-  p.bounced = 0
-  p.walled = 0
-  p.wallImmune = 0
-  p.shrink = 0
-  p.replaceable = 0
-  p.bounceAngle = 0
-  p.waterSplash = false
-  p.drift = 0
-  p.immunity = 0
-  p.sounded = 0
-  p.typez = typez
-  p.sprite = typez
-  p.velocity = 0
-  p.rotationz = rotation
-  p.innerRotation = rotation
-  p.spin = 0
-  p.lifeSpan = 1
-  p.nextFrame = ""
-  p.x = x
-  p.y = y
-  p.drag = 0
-  p.alpha = 255
-  p.fade = 0
-  p.expand = 0
-  local img = _G[typez]
-  if type(img) == "userdata" then
-    p.xoffset, p.yoffset = img:getWidth() / 2, img:getHeight() / 2
-  else
-    p.xoffset, p.yoffset = 0, 0
-  end
-end
-
-local origAddParticle, origUpdate, origTopUpdate
-
-local function addParticle(particle, typez, x, y, rotation)
-  local def = defs[typez]
-  if not def then
-    return origAddParticle(particle, typez, x, y, rotation)
-  end
-  if particle == nil then return end
-  rotation = rotation or 0
-  baseline(particle, typez, x, y, rotation)
-  def.setup(particle, x, y, rotation)
-  anyCustomLive = true
-end
-
---- Creates a particle of any type, game or registered, and puts it on a list.
--- top: true for the top layer; nil uses the type's own `top`.
+--- Creates a particle: QM.Particles.spawn.
 function Particles.spawn(typez, x, y, rotation, top)
-  local p = {}
-  _G.addParticle(p, typez, x, y, rotation or 0)
-  if top == nil then
-    local def = defs[typez]
-    top = def and def.top or false
-  end
-  local list = top and player.topParticles or player.particles
-  list[#list + 1] = p
-  return p
+  local q = QP()
+  if q and q.spawn then return q.spawn(typez, x, y, rotation, top) end
 end
 
-local function runCustom(list, dt)
-  local found = false
-  for i = 1, #list do
-    local p = list[i]
-    local def = p and defs[p.typez]
-    if def then
-      found = true
-      if def.update then def.update(p, dt) end
-      if def.on_death and not p._pkDead and p.lifeSpan - dt < 0 then
-        p._pkDead = true
-        def.on_death(p)
-      end
-    end
-  end
-  return found
-end
+local origUpdate, origTopUpdate
 
 -- ---------------------------------------------------------------------------
 -- Settled debris
@@ -187,10 +107,18 @@ local batch = {}
 local function describe(p)
   local img = _G[p.sprite]
   if type(img) ~= "userdata" then return nil end
-  return img, p.x, p.y, p.innerRotation, 1, 1, p.xoffset, p.yoffset, p.alpha / 255
+  local s = p.scale or 1
+  return img, p.x, p.y, p.innerRotation, s, s, p.xoffset, p.yoffset, p.alpha / 255
+end
+local pendingBake = {}   -- settled since the last frame, baked when it is drawn
+local due = nil          -- chunks to redraw at the next frame
+local function pad()
+  return QM and QM.Draw and QM.Draw.pad and QM.Draw.pad.particles or 0
 end
 
--- Settled: nothing about it changes any more except its lifespan.
+-- Settled: nothing about it changes any more except its lifespan. One the game counts as
+-- part of play (1.0's particlePersistence: the broom leaves it, the save keeps it) stays live.
+local persistence = package.loaded["includes/particlePersistence"]
 local function settled(p)
   return p.velocity == 0 and p.spin == 0 and p.drift == 0
     and p.fade <= 0 and p.expand <= 0 and p.shrink == 0
@@ -201,12 +129,17 @@ local function settled(p)
     and p.alpha > 0 and p.alpha <= 255
     and not keepLive[p.typez] and not keepLiveSprite[p.sprite]
     and type(_G[p.sprite]) == "userdata"
+    and not (QM and QM.Particles and QM.Particles.isLive and QM.Particles.isLive(p))
+    -- Last: it walks the particle's fields.
+    and not (persistence and persistence.hasGameplayEffect and persistence.hasGameplayEffect(p))
 end
 
 local function dropDebris()
   for k in pairs(debris) do debris[k] = nil end
   for k in pairs(nextExpiry) do nextExpiry[k] = nil end
   for k in pairs(dirty) do dirty[k] = nil end
+  for k in pairs(pendingBake) do pendingBake[k] = nil end
+  due = nil
   debrisCount = 0
   layer:reset()
 end
@@ -229,10 +162,10 @@ local function settle(list)
   if nb == 0 then return end
   for i = keep + 1, n do list[i] = nil end
 
-  layer:bake(batch, 1, nb, describe)
   for i = 1, nb do
     local p = batch[i]
     batch[i] = nil
+    pendingBake[#pendingBake + 1] = p
     local col = floor(p.x / Layer.CHUNK_W)
     local d = debris[col]
     if not d then
@@ -272,8 +205,8 @@ local function expire(dt)
   end
 
   -- Redrawing a chunk means drawing all the debris on it again. After a barrage many
-  -- chunks come due together; they are redrawn a few per frame, longest waiting first.
-  local due
+  -- chunks come due together; they are redrawn a few per frame, longest waiting first, when
+  -- the frame is drawn (the game's loop draws them).
   for col, left in pairs(dirty) do dirty[col] = left - dt end
   for _ = 1, Particles.MAX_REDRAWS do
     local pick, least = nil, 0
@@ -285,17 +218,27 @@ local function expire(dt)
     due[pick] = true
     dirty[pick] = nil
   end
+end
+
+-- At draw time: what settled since the last frame onto the layer, and the chunks due.
+local function bakeNow(drawList)
+  if #pendingBake > 0 then
+    layer:bake(pendingBake, 1, #pendingBake, describe, nil, drawList, pad())
+    for i = #pendingBake, 1, -1 do pendingBake[i] = nil end
+  end
   if not due then return end
-  for col in pairs(due) do layer:clear(col) end
+  local now = due
+  due = nil
+  for col in pairs(now) do layer:clear(col) end
   -- Debris is filed under one column but may hang over into the next: redraw from the
   -- neighbours too.
   local done = {}
-  for col in pairs(due) do
+  for col in pairs(now) do
     for c = col - 1, col + 1 do
       local d = debris[c]
       if d and not done[c] then
         done[c] = true
-        layer:bake(d, 1, #d, describe, due)
+        layer:bake(d, 1, #d, describe, now, drawList, pad())
       end
     end
   end
@@ -383,9 +326,6 @@ end
 local bakeEnabled = true
 
 local function update(dt)
-  if anyCustomLive then
-    anyCustomLive = runCustom(player.particles, dt)
-  end
   -- Through the table, so the profiler can time the game's part on its own.
   Particles.runSwept(player.particles, Particles.gameUpdate, dt)
 
@@ -409,13 +349,7 @@ local function update(dt)
 end
 
 local function topUpdate(dt)
-  local top = player.topParticles
-  local custom = false
-  for i = 1, #top do
-    if defs[top[i].typez] then custom = true break end
-  end
-  if custom then runCustom(top, dt) end
-  Particles.runSwept(top, Particles.gameTopUpdate, dt)
+  Particles.runSwept(player.topParticles, Particles.gameTopUpdate, dt)
 end
 
 --- Turns the baking of settled debris on or off. Off puts the debris back.
@@ -427,86 +361,42 @@ end
 -- Drawing
 -- ---------------------------------------------------------------------------
 
-local colorFromBytes
+local visible = {}
 
--- The game's own drawing of one particle.
-local function drawOne(p, img, isTop)
-  local g = love.graphics
-  if isTop then
-    g.draw(img, p.x, p.y, p.innerRotation, p.scale, p.scale, p.xoffset, p.yoffset)
-    return false
-  end
-  local t = p.typez
-  if t == "muzzleFlash" then
-    -- Pass 1: bright core. Pass 2: halo, with the game's own colour call.
-    g.setShader(muzzleFlashShader)
-    g.setBlendMode("add")
-    g.draw(img, p.x, p.y, p.innerRotation, p.scale, p.scale, p.xoffset, p.yoffset - 20)
-    g.setShader()
-    g.setColor(255, 230, 160, math.min(180, p.alpha))
-    g.draw(img, p.x, p.y, p.innerRotation, p.scale * 1.1, p.scale * 1.1, p.xoffset, p.yoffset - 20)
-    g.setBlendMode("alpha")
-    return true -- the colour changed
-  elseif t == "bazookaFlash" then
-    g.draw(img, p.x, p.y, p.innerRotation, p.scale, p.scale, p.xoffset, p.yoffset - 20)
-  elseif t == "flarePart" or t == "redFlarePart" then
-    if randNbr(100) < 50 then
-      local s = randNbr(15) / 10
-      g.draw(img, p.x, p.y, math.rad(randNbr(360)), s, s, p.xoffset, p.yoffset)
-    end
-  else
-    g.draw(img, p.x, p.y, p.innerRotation, p.scale, p.scale, p.xoffset, p.yoffset)
-  end
-  return false
-end
-
---- Draws a particle list in place of the game's two particle loops.
--- cull: skip particles that are off screen.
-function Particles.draw(list, isTop, cull)
+--- Draws a particle layer (QM.Draw's "particles" and "top_particles"): `list` is the
+--- game's, `draw` runs the game's loop over a list. cull: only what is on screen.
+function Particles.draw(list, isTop, cull, draw)
   if not list then return end
-  local g = love.graphics
-  if not isTop and debrisCount > 0 then
+  if not isTop and (debrisCount > 0 or #pendingBake > 0 or due) then
+    bakeNow(draw)
     layer:draw(player.screenx or 0)
   end
-  local n = #list
-  if n == 0 then return end
-  colorFromBytes = colorFromBytes or love.math.colorFromBytes
-
+  if not cull then return draw(list) end
   local camX = player.screenx or 0
-  local lastAlpha = nil
+  local n, k = #list, 0
+  local extra = pad()
   for i = 1, n do
     local p = list[i]
     -- Off screen: further left or right than its own size could reach. Flares are kept:
     -- the game rolls dice for them every frame, and skipping them would shift its random
     -- numbers.
-    local reach = 200 + 300 * (p.scale or 1)
-    if not cull or (p.x > camX - reach and p.x < camX + 1280 + reach)
+    local reach = 200 + 300 * (p.scale or 1) + extra
+    if (p.x > camX - reach and p.x < camX + 1280 + reach)
       or p.typez == "flarePart" or p.typez == "redFlarePart" then
-      local img = _G[p.sprite]
-      if img then
-        local a = p.alpha
-        if a ~= lastAlpha then
-          g.setColor(colorFromBytes(255, 255, 255, a))
-          lastAlpha = a
-        end
-        local def = defs[p.typez]
-        if def and def.draw then
-          def.draw(p, img)
-          lastAlpha = nil
-        elseif drawOne(p, img, isTop) then
-          lastAlpha = nil
-        end
-      end
+      k = k + 1
+      visible[k] = p
     end
   end
+  for i = #visible, k + 1, -1 do visible[i] = nil end
+  if k == n then return draw(list) end
+  draw(visible)
 end
 
 -- ---------------------------------------------------------------------------
 
 --- Wraps the game's particle functions. Called once, when the game has loaded its files.
 function Particles.install()
-  if origAddParticle then return end
-  origAddParticle = _G.addParticle
+  if origUpdate then return end
   origUpdate = _G.particleUpdate
   origTopUpdate = _G.topParticleUpdate
   -- The steps of an update, reachable by name so the profiler lists them separately.
@@ -514,9 +404,37 @@ function Particles.install()
   Particles.gameTopUpdate = origTopUpdate
   Particles.settle = settle
   Particles.expire = expire
-  _G.addParticle = addParticle
   _G.particleUpdate = update
   _G.topParticleUpdate = topUpdate
+  -- From Mud and Blood 1.0 the game keeps lasting particles in its saves
+  -- (includes/particlePersistence.lua): baked debris goes into the save as if it were live,
+  -- with the lifespan it has left, and stays baked.
+  local persistence = package.loaded["includes/particlePersistence"]
+  if type(persistence) == "table" and type(persistence.snapshot) == "function" then
+    local snapshot = persistence.snapshot
+    persistence.snapshot = function(profile, ...)
+      local list = type(profile) == "table" and profile.particles
+      if debrisCount == 0 or list ~= lastList then return snapshot(profile, ...) end
+      local n, added = #list, {}
+      -- Settled but not yet drawn into the layer: still in the debris lists.
+      for _, d in pairs(debris) do
+        for i = 1, #d do
+          local p = d[i]
+          local left = p._pkExpire - clock
+          if left > 0 then
+            added[#added + 1] = { p, p.lifeSpan, p._pkExpire }
+            p.lifeSpan, p._pkExpire = left, nil
+            list[#list + 1] = p
+          end
+        end
+      end
+      local r = { pcall(snapshot, profile, ...) }
+      for i = #list, n + 1, -1 do list[i] = nil end
+      for _, a in ipairs(added) do a[1].lifeSpan, a[1]._pkExpire = a[2], a[3] end
+      if not r[1] then error(r[2], 0) end
+      return (table.unpack or unpack)(r, 2)
+    end
+  end
 end
 
 function Particles.stats()

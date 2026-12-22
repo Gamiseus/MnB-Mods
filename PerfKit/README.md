@@ -1,12 +1,12 @@
 # PerfKit
 
-Makes long battles cheaper to draw and update. It replaces none of the game's files: it swaps three drawing loops for one call each and wraps three particle functions. Every feature has a switch in Mod Settings, and with a switch off the game's own code runs.
+Makes long battles cheaper to draw and update. It replaces none of the game's files and none of the game's drawing code: QuarterMaster hands it the game's decal and particle loops (QuarterMaster 3.0.0 or newer), and PerfKit runs them over what is on screen, and once onto canvases for what has settled. Whatever another mod changed in those loops is drawn either way. Every feature has a switch in Mod Settings, and with a switch off the game's own code runs.
 
 | Feature | What happens |
 |---|---|
 | Bake Decals | Blood, craters and rubble are drawn once onto canvases that tile the map. A few canvases are drawn per frame instead of every decal. |
 | Bake Settled Debris | A casing or piece of debris that stopped moving is taken off the game's particle list and drawn onto a canvas until its lifespan ends or the broom is used. |
-| Skip Off-Screen Particles | Particles outside the view are not drawn, and the colour is only set when it changes. |
+| Skip Off-Screen Particles | Particles outside the view are not handed to the game's loop. |
 | Texture Atlas (experimental, off by default) | Small sprites are copied onto a few shared textures, and a draw of one becomes a draw of its rectangle there, so the graphics card gets fewer, larger draw calls. About 130 MB more video memory. |
 
 F11 shows an overlay with FPS, draw calls and how much is baked. In QuarterMaster's debug mode, the mod also warns when the log is growing fast (a mod printing every frame).
@@ -43,7 +43,6 @@ PerfKit patches some of the game's own loops to do the same thing with less work
 - Explosions: every explosion checks every soldier on the map. The explosion's own building is worked out once per explosion (and when it is in the open, no soldier's building is looked up), and the cover-save sound is copied only for a soldier it is played for. The random numbers are drawn as in the game.
 - Finished explosions: the game takes an explosion off its list only within 1,000 px of the camera, so on a long map every far one stays there for the rest of the battle. PerfKit takes the finished ones off wherever they are, once a frame. This one has no switch: it changes nothing you can see.
 - Gunner's target search: a machine gunner looking for targets writes a debug line for every enemy out of range, working out the distance again. The game prints that line for one soldier only, by name; PerfKit puts the text together only for him.
-- Particle removal: the game takes each expired particle out with `table.remove`, moving every particle behind it, and the lower the frame rate, the more expire per frame. PerfKit marks them and takes them out together when the update returns. One difference you could in theory see: in the game, the particle behind an expired one skips that frame's update; with PerfKit it does not.
 
 ## Finding out what is slow
 
@@ -66,13 +65,15 @@ The option **Line Sampler For Profiles** switches Ctrl+F11 to LuaJIT's own sampl
 
 To judge an option, profile the same situation with it on and off; the report's first line says which options were on. The atlas helps only where draws of packed sprites follow one another, so compare draw calls and frame time with it on and off.
 
-Known limit: baked debris is not written to save files, so settled casings are gone after loading a save. Decals are saved as usual.
+Baked debris is written to save files with the lifespan it has left, like the game's own particles.
 
 ## For mod authors
 
 The global `PerfKit` exists once the mod is loaded. List `perfkit` under `requires` and `load_after` in your `mod.json`.
 
 ### Adding a particle type
+
+Particle types are QuarterMaster's now (`QM.Particles`, see QuarterMaster's guide); PerfKit's names below call it. A registered type lives on QuarterMaster's own list, moved and drawn by QuarterMaster right after the game's particles.
 
 ```lua
 PerfKit.Particles.register("example_spark", {
@@ -96,19 +97,19 @@ PerfKit.Particles.register("example_spark", {
 PerfKit.Particles.spawn("example_spark", x, y, math.rad(90))
 ```
 
-The game still moves, fades and removes the particle; `setup` uses the same fields as the game's own types (`velocity`, `drag`, `spin`, `fade`, `expand`, `shrink`, `lifeSpan`, `alpha`, `scale`, `trail`, `xoffset`, `yoffset`, `immunity`). Code that calls the game's `addParticle(p, "example_spark", x, y, r)` gets your type too.
+QuarterMaster moves, fades and removes the particle as the game moves its top particles; `setup` uses the same fields as the game's own types (`velocity`, `drag`, `spin`, `fade`, `expand`, `shrink`, `lifeSpan`, `alpha`, `scale`, `xoffset`, `yoffset`, `immunity`). Code that calls the game's `addParticle(p, "example_spark", x, y, r)` gets your type's `setup` too.
 
 | Function | Does |
 |---|---|
-| `PerfKit.Particles.register(typez, def)` | Adds a type. |
-| `PerfKit.Particles.spawn(typez, x, y, rotation, top)` | Creates a particle of any type, the game's included, and puts it on a list. |
+| `PerfKit.Particles.register(typez, def)` | Adds a type (`QM.Particles.register`). |
+| `PerfKit.Particles.spawn(typez, x, y, rotation, top)` | Creates a particle of any type, the game's included, and puts it on a list (`QM.Particles.spawn`). |
 | `PerfKit.Particles.isRegistered(typez)` | Whether a mod registered the type. |
-| `PerfKit.Particles.keepLive(typez)` | Never bake this type. Use it for a game particle your mod looks for, moves or changes after it came to rest. |
+| `PerfKit.Particles.keepLive(typez)` | Never bake this type. Use it for a game particle your mod looks for, moves or changes after it came to rest. `QM.Particles.live` does the same. |
 | `PerfKit.Particles.flush()` | Puts all baked debris back on `player.particles`. |
-| `PerfKit.Particles.kill(list, i, p)` | Takes particle `p` at index `i` off `list` (`player.particles` or `player.topParticles`). PerfKit already puts it in place of the game's `table.remove(player.particles, i)` in the particle update, where it removes the dead in one pass at the end. A mod that needs to change those lines should call this instead of patching them again. |
+| `PerfKit.Particles.kill(list, i, p)` | Takes particle `p` at index `i` off `list` (`player.particles` or `player.topParticles`). Inside the particle update it is taken out with the others when the update returns; elsewhere at once. |
 | `PerfKit.Profiler.start(seconds, label, how)`, `stop()` | Profile from code. `how` is `"timing"` (default) or `"sampling"`. `stop()` returns the report text and the file path. |
 | `PerfKit.Atlas.reset()` | Rebuild the atlas. Call it after replacing image globals while the game runs. |
-| `PerfKit.Decals.invalidate()` | Redraws the decal layer. Call it after changing a decal in place (moving it, swapping its image). Adding and removing decals needs nothing. |
+| `PerfKit.Decals.invalidate()` | Redraws the decal layer. Call it after changing a decal in place (moving it, swapping its image), or call QuarterMaster's `QM.Decals.changed()`. Adding and removing decals needs nothing. A decal name marked with `QM.Decals.live(name)` is never baked. |
 
 ### What is baked
 

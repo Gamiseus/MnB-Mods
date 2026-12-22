@@ -3,8 +3,8 @@
   "schema_version": 1,
   "id": "seasonal_events",
   "name": "Seasonal Events",
-  "version": "2.0.2",
-  "game_version": ">=0.5.3",
+  "version": "2.0.3",
+  "game_version": ">=1.0",
   "authors": [
     "Gamiseus"
   ],

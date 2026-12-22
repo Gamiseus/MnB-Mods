@@ -5,7 +5,7 @@ Mods I make for Mud and Blood. All of them need the [QuarterMaster](https://gith
 | Mod | Changes gameplay? | What it does |
 |---|---|---|
 | [PerfKit](PerfKit/) | No | Bakes decals and settled debris onto canvases, skips off-screen particles, optional texture atlas. Has a profiler that says where the frame time goes, and a registry for mods that add particle types. Replaces no game files. |
-| [SaveGuard](SaveGuard/) | No (saves only) | Leaves particles, floating text and combat litter out of save files. Fixes the `main function has more than 65536 constants` crash on load. |
+| [SaveGuard](SaveGuard/) | No (saves only) | Only for the game before 1.0; since then the game does this itself. Leaves particles, floating text and combat litter out of save files. Fixes the `main function has more than 65536 constants` crash on load. |
 | [Wayfinder](Wayfinder/) | Yes | A* pathfinding for infantry and vehicles, solved on a background thread. Units route around obstacles and hazards. |
 | [TrueSight](TrueSight/) | Yes | Line of sight by ray casting against real obstacle shapes (Box2D) in place of the game's sampled check. |
 | [SquadTactics](SquadTactics/) | Yes | Group move orders that place soldiers by role, soldiers that react to contact, and a configurable squad size limit. Needs Wayfinder; uses TrueSight when present. |

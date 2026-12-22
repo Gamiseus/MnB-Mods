@@ -1,15 +1,27 @@
 [manifest]
-version = "1.0.1"
+version = "1.0.2"
 priority = 10
 
 [publish]
 repository = "Gamiseus/MnB-Mods"
 asset = "SaveGuard.zip"
 
-# Replaces the game's serializer (includes/ser.lua). Same output format, without the visual-only data.
+# The serializer: the game's own from before 1.0, without the visual-only data.
 [[patches]]
 [patches.module]
 id = "save_guard:serializer"
 source = "ser.lua"
 before = "main.lua"
-name = "includes/ser"
+name = "includes/save_guard"
+
+# Saving through SaveGuard, on games before 1.0
+#
+# 1.0 checks its particle lists when it reads a save, and a battle saved without them does not load.
+[[patches]]
+[patches.pattern]
+id = "save_guard:hand_over"
+target = "includes/ser.lua"
+pattern = 'return function(t*)'
+position = "after"
+payload = 'if tostring(currentVersion):match("^0%.") then return require("includes/save_guard")(t) end'
+match_indent = true

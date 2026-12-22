@@ -60,8 +60,10 @@ end
 --- Draws items[first..last] into the chunks they touch.
 -- describe(item) returns: image, x, y, rotation, sx, sy, ox, oy, alpha (0..1)
 -- or nil to skip the item. With `only`, a table of columns, other chunks are left alone.
+-- With `drawList`, each chunk's items are drawn by drawList(items_of_the_chunk) (the game's
+-- own loop, through QM.Draw) and describe only says where an item reaches; `pad` widens that.
 -- Returns the number of items drawn.
-function Layer:bake(items, first, last, describe, only)
+function Layer:bake(items, first, last, describe, only, drawList, pad)
   if last < first then return 0 end
   local buckets, used = self.buckets, self.used
   local nused = 0
@@ -71,7 +73,7 @@ function Layer:bake(items, first, last, describe, only)
     local img, x, _, _, sx, sy, ox, oy = describe(items[i])
     if img then
       local w, h = img:getDimensions()
-      local c0, c1 = Layer.columns(x, Layer.reach(w, h, sx, sy, ox, oy))
+      local c0, c1 = Layer.columns(x, Layer.reach(w, h, sx, sy, ox, oy) + (pad or 0))
       for col = c0, c1 do
         if not only or only[col] then
           local b = buckets[col]
@@ -111,6 +113,21 @@ function Layer:bake(items, first, last, describe, only)
     local b = buckets[col]
     g.setCanvas(self:chunk(col))
     local offx = col * Layer.CHUNK_W
+    if drawList then
+      local sub = self.sub or {}
+      self.sub = sub
+      for j = 1, b.n do sub[j] = items[b[j]] b[j] = nil end
+      g.push()
+      g.translate(-offx, Layer.MARGIN_Y)
+      g.setColor(1, 1, 1, 1)
+      drawList(sub)
+      g.pop()
+      g.setBlendMode("alpha")
+      lastAlpha = -1
+      drawn = drawn + b.n
+      for j = b.n, 1, -1 do sub[j] = nil end
+      b.n = 0
+    end
     for j = 1, b.n do
       local img, x, y, r, sx, sy, ox, oy, a = describe(items[b[j]])
       if img then
