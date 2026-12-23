@@ -170,6 +170,7 @@ function Layer:bake(items, first, last, describe, only, drawList, pad)
 
   -- Pass 2: draw. Every piece of graphics state touched is put back afterwards.
   local g = love.graphics
+  local depth = g.getStackDepth and g.getStackDepth()
   local prevCanvas = g.getCanvas()
   local prevShader = g.getShader()
   local pr, pg, pb, pa = g.getColor()
@@ -183,48 +184,59 @@ function Layer:bake(items, first, last, describe, only, drawList, pad)
 
   local drawn = 0
   local lastAlpha = -1
-  for u = 1, nused do
-    local col = used[u]
-    local b = buckets[col]
-    local canvas = self:chunk(col)
-    local offx, row = split(col)
-    offx = offx * Layer.CHUNK_W
-    local offy = Layer.MARGIN_Y - row * Layer.CHUNK_H
-    if canvas then g.setCanvas(canvas) else
-      -- Too far from the camera to keep: drawn when it gets there.
-      for j = 1, b.n do b[j] = nil end
-      b.n = 0
-    end
-    if canvas and drawList then
-      local sub = self.sub or {}
-      self.sub = sub
-      for j = 1, b.n do sub[j] = items[b[j]] b[j] = nil end
-      g.push()
-      g.translate(-offx, offy)
-      g.setColor(1, 1, 1, 1)
-      drawList(sub)
-      g.pop()
-      g.setBlendMode("alpha")
-      lastAlpha = -1
-      drawn = drawn + b.n
-      for j = b.n, 1, -1 do sub[j] = nil end
-      b.n = 0
-    end
-    for j = 1, b.n do
-      local img, x, y, r, sx, sy, ox, oy, a = describe(items[b[j]])
-      if img then
-        a = a or 1
-        if a ~= lastAlpha then
-          g.setColor(1, 1, 1, a)
-          lastAlpha = a
-        end
-        g.draw(img, x - offx, y + offy, r, sx, sy, ox, oy)
-        drawn = drawn + 1
+  local ok, err = pcall(function()
+    for u = 1, nused do
+      local col = used[u]
+      local b = buckets[col]
+      local canvas = self:chunk(col)
+      local offx, row = split(col)
+      offx = offx * Layer.CHUNK_W
+      local offy = Layer.MARGIN_Y - row * Layer.CHUNK_H
+      if canvas then g.setCanvas(canvas) else
+        -- Too far from the camera to keep: drawn when it gets there.
+        for j = 1, b.n do b[j] = nil end
+        b.n = 0
       end
-      b[j] = nil
+      if canvas and drawList then
+        local sub = self.sub or {}
+        self.sub = sub
+        for j = 1, b.n do sub[j] = items[b[j]] b[j] = nil end
+        g.push()
+        g.translate(-offx, offy)
+        g.setColor(1, 1, 1, 1)
+        drawList(sub)
+        g.pop()
+        g.setBlendMode("alpha")
+        lastAlpha = -1
+        drawn = drawn + b.n
+        for j = b.n, 1, -1 do sub[j] = nil end
+        b.n = 0
+      end
+      for j = 1, b.n do
+        local img, x, y, r, sx, sy, ox, oy, a = describe(items[b[j]])
+        if img then
+          a = a or 1
+          if a ~= lastAlpha then
+            g.setColor(1, 1, 1, a)
+            lastAlpha = a
+          end
+          g.draw(img, x - offx, y + offy, r, sx, sy, ox, oy)
+          drawn = drawn + 1
+        end
+        b[j] = nil
+      end
+      b.n = 0
+      used[u] = nil
     end
-    b.n = 0
-    used[u] = nil
+  end)
+  if not ok then
+    -- An item that can't be drawn. The error goes on to the caller, but not with this canvas still
+    -- on: the game can't show a frame then, and stops even where the error itself is caught.
+    for u = 1, nused do
+      if used[u] then buckets[used[u]], used[u] = nil, nil end
+    end
+    self.sub = nil
+    if depth then while g.getStackDepth() > depth + 1 do g.pop() end end
   end
 
   g.setCanvas(prevCanvas)
@@ -233,6 +245,7 @@ function Layer:bake(items, first, last, describe, only, drawList, pad)
   g.setBlendMode(pBlend, pAlphaMode)
   g.setColor(pr, pg, pb, pa)
   if sx0 then g.setScissor(sx0, sy0, sw0, sh0) end
+  if not ok then error(err, 0) end
   return drawn
 end
 

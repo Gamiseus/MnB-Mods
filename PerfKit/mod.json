@@ -3,7 +3,7 @@
   "schema_version": 1,
   "id": "perfkit",
   "name": "PerfKit",
-  "version": "1.6.0",
+  "version": "1.6.1",
   "game_version": ">=1.0",
   "authors": ["Gamiseus"],
   "description": "Makes long battles cheaper to draw: bakes decals and settled debris onto canvases and skips off-screen particles, through the game's own drawing code, so other mods' changes to it still show. Replaces no game files.",

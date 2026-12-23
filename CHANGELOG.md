@@ -20,6 +20,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.6.1
+
+- a decal that can't be drawn no longer stops the game with "present cannot be called while a Canvas is active". In co-op a teammate's game goes on after such an error, and with PerfKit it crashed
+
 ### 1.6.0
 
 - decals and particles that mods add through QuarterMaster (`QM.Decals`, `QM.Particles`) are baked and skipped off screen like the game's own
