@@ -232,19 +232,23 @@ end })
 
 --- getOccupantBuildingId(d), remembered while the next questions are about the same
 --- thing in the same place. An explosion asks "same building?" for every soldier on the
---- map, and the game works out the explosion's own building again each time.
-local lastWho, lastX, lastY, lastAreas, lastAt, lastId
-function PerfKit.buildingOf(d)
-  if d == nil then return getOccupantBuildingId(d) end
-  local areas = #player.groundType
-  local t = love.timer.getTime()
-  if d == lastWho and d.x == lastX and d.y == lastY and areas == lastAreas and t - lastAt < 0.25 then
+--- map, up to three times, and the game works out both buildings again each time.
+local function remembered()
+  local lastWho, lastX, lastY, lastAreas, lastAt, lastId
+  return function(d)
+    if d == nil then return getOccupantBuildingId(d) end
+    local areas = #player.groundType
+    local t = love.timer.getTime()
+    if d == lastWho and d.x == lastX and d.y == lastY and areas == lastAreas and t - lastAt < 0.25 then
+      return lastId
+    end
+    lastId = getOccupantBuildingId(d)
+    lastWho, lastX, lastY, lastAreas, lastAt = d, d.x, d.y, areas, t
     return lastId
   end
-  lastId = getOccupantBuildingId(d)
-  lastWho, lastX, lastY, lastAreas, lastAt = d, d.x, d.y, areas, t
-  return lastId
 end
+PerfKit.buildingOf = remembered()        -- the explosion's
+PerfKit.soldierBuildingOf = remembered() -- the soldier's asked about
 
 --- A sound that is only copied if it is played. The game's blastSave copies a sound for
 --- every soldier on the map at each explosion and plays it for the few that cover saves.

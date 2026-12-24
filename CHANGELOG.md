@@ -20,6 +20,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.6.2
+
+- leaves the game's check of who an explosion hurts as it is, so mods that change that check work beside PerfKit. It is as fast as before
+
 ### 1.6.1
 
 - a decal that can't be drawn no longer stops the game with "present cannot be called while a Canvas is active". In co-op a teammate's game goes on after such an error, and with PerfKit it crashed

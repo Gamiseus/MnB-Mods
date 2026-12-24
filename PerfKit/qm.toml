@@ -1,5 +1,5 @@
 [manifest]
-version = "1.6.1"
+version = "1.6.2"
 priority = 10
 
 [publish]
@@ -209,29 +209,6 @@ if(player.groundType[u].slowy == "yes" and distanceCheck2(dude, player.groundTyp
 '''
 match_indent = true
 
-# exploDamageCheck asks "are the soldier and the explosion in the same building?" up to
-# three times per soldier, walking the whole list twice each time. The patch asks once.
-[[patches]]
-[patches.pattern]
-id = "perfkit:explosion_same_building_once"
-group = "Ground area scans"
-name = "Explosion damage: ask once whether soldier and explosion share a building"
-target = "includes/urb_engine.lua"
-pattern = '''
-if((sameBuilding(dude, explo) ==  false and blastSave(dude, explo) == false) or
-  (sameBuilding(dude, explo) ==  true and coveredBuilding(dude) == false)or
-  (sameBuilding(dude, explo) ==  true and coveredBuilding(dude) == true and (explo.tag == "mineExplosion" or explo.tag == "rifleGrenadeExplosion"))) then
-'''
-position = "at"
-times = 1
-payload = '''
-local __pk_same = sameBuilding(dude, explo)
-if((__pk_same ==  false and blastSave(dude, explo) == false) or
-  (__pk_same ==  true and coveredBuilding(dude) == false)or
-  (__pk_same ==  true and coveredBuilding(dude) == true and (explo.tag == "mineExplosion" or explo.tag == "rifleGrenadeExplosion"))) then
-'''
-match_indent = true
-
 # These three count the soldiers of another faction within a distance by walking every
 # soldier on the map. With the option on they ask PerfKit.Near, which looks only at the
 # soldiers sorted into the columns within reach. With it off the game's loop below runs.
@@ -279,7 +256,8 @@ payload = '''
 
 # sameBuilding: the second one asked about is the explosion. Its building is worked out
 # once and remembered; when it is in no building the answer is "no" without looking the
-# soldier up at all.
+# soldier up at all. exploDamageCheck asks up to three times for each soldier, so his is
+# remembered too. That function itself is left alone: other mods change its conditions.
 [[patches]]
 [patches.pattern]
 id = "perfkit:same_building_explosion_first"
@@ -295,7 +273,7 @@ times = 1
 payload = '''
 local dude2Building = PerfKit.buildingOf(dude2)
 if(dude2Building <= 0) then return false end
-local dude1Building = getOccupantBuildingId(dude1)
+local dude1Building = PerfKit.soldierBuildingOf(dude1)
 '''
 match_indent = true
 
