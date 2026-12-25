@@ -163,20 +163,23 @@ local function settle(list)
   for i = 1, nb do
     local p = batch[i]
     batch[i] = nil
-    pendingBake[#pendingBake + 1] = p
-    local col = Layer.key(p.x, p.y)
-    local d = debris[col]
-    if not d then
-      d = {}
-      debris[col] = d
-    end
-    p._pkExpire = clock + p.lifeSpan
-    d[#d + 1] = p
-    if not nextExpiry[col] or p._pkExpire < nextExpiry[col] then
-      nextExpiry[col] = p._pkExpire
+    -- The game lists some debris twice (a Stuart's, a Sherman's): the same table, baked once.
+    if not p._pkExpire then
+      pendingBake[#pendingBake + 1] = p
+      local col = Layer.key(p.x, p.y)
+      local d = debris[col]
+      if not d then
+        d = {}
+        debris[col] = d
+      end
+      p._pkExpire = clock + p.lifeSpan
+      d[#d + 1] = p
+      if not nextExpiry[col] or p._pkExpire < nextExpiry[col] then
+        nextExpiry[col] = p._pkExpire
+      end
+      debrisCount = debrisCount + 1
     end
   end
-  debrisCount = debrisCount + nb
 end
 
 -- Drops expired debris and redraws the chunks it was on.

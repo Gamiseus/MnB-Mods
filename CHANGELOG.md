@@ -33,6 +33,7 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ### 1.6.2
 
+- fixed: once a Stuart, Sherman, Greyhound or M20 had been destroyed, the game could no longer save, and Mazocore crashed as its map moved back ("attempt to perform arithmetic on field '_pkExpire'"). The game lists one piece of their debris twice, and PerfKit baked it twice
 - leaves the game's check of who an explosion hurts as it is, so mods that change that check work beside PerfKit. It is as fast as before
 
 ### 1.6.1
