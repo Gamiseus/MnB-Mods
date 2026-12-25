@@ -8,6 +8,17 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## TURBO
 
+### 1.1.0
+
+- Hardened, Grim and Urb are much easier. Their numbers multiply each other, and Urb's enemy came out about twenty times as strong as Vanilla's: a scripted player won none of 48 Campaign missions on Urb, and none on Grim
+- they are now even steps apart, and a Campaign on Urb, on the game's Normal, can be won by the very best players
+- Urb's random chances run from 3 to 30 in 100 instead of 5 to 60
+- extra vehicles and barrages come every three minutes of a Campaign battle instead of every minute and a half, and the vehicles are light ones until step 15 of a Campaign or wave 20 of Classic
+- a run already started on one of these presets gets the new numbers, and still earns the Urb Medal
+- share codes made from the old presets still work, as Custom
+- the Urb Medal helps in later Campaigns, more with each metal, and only the best one counts. Replacements arrive with 5 to 30 XP, and every three minutes of a battle there is a 5 to 20% chance of help: supplies, men, a tank or a barrage
+- your best medal shows top right in Campaign battles, and the men alive at the win get a Campaign Star
+
 ### 1.0.0
 
 - difficulty presets that stack on the game's own: Furlough, Recruit, Green, Vanilla, Hardened, Grim and Urb, and Custom

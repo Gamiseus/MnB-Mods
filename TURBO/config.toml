@@ -204,7 +204,7 @@ options = [0, 5, 10, 15, 20, 25, 35, 50, -1]
 labels = ["Off", "5%", "10%", "15%", "20%", "25%", "35%", "50%", "Random"]
 default = 0
 submenu = "extras"
-description = "The chance of one more enemy vehicle with each Classic wave, and every minute and a half of a Campaign battle. Random: rolled again each time."
+description = "The chance of one more enemy vehicle with each Classic wave, and every three minutes of a Campaign battle. Only light ones early on. Random: rolled again each time."
 
 [[options]]
 id = "artillery"
@@ -214,7 +214,7 @@ options = [0, 5, 10, 15, 20, 25, 35, 50, -1]
 labels = ["Off", "5%", "10%", "15%", "20%", "25%", "35%", "50%", "Random"]
 default = 0
 submenu = "extras"
-description = "The chance of an enemy barrage on your line with each Classic wave, and every minute and a half of a Campaign battle. Random: rolled again each time."
+description = "The chance of an enemy barrage on your line with each Classic wave, and every three minutes of a Campaign battle. Random: rolled again each time."
 
 [[options]]
 id = "preset_name"

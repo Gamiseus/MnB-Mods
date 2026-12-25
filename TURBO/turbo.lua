@@ -36,7 +36,8 @@ TURBO.ROWS = {
   { id = "artillery", key = "at", values = TURBO.EXTRA_VALUES, extra = true },
 }
 
--- The built-in presets, easiest first. Vanilla changes nothing.
+-- The built-in presets, easiest first. Vanilla changes nothing. The numbers multiply each other: twice
+-- the men with twice the health who hit three times as often are far more than twice as hard.
 TURBO.ORDER = { "Furlough", "Recruit", "Green", "Vanilla", "Hardened", "Grim", "Urb" }
 local function preset(t)
   local keys = { "count", "health", "cbt_low", "cbt_high", "xp", "pin", "vcount", "vhealth", "wave_time",
@@ -51,15 +52,19 @@ TURBO.PRESETS = {
   Recruit = preset({ 75, 75, 70, 80, 75, 0, 75, 80, 125, 75, 100, 100, 0, 0, 0, 0 }),
   Green = preset({ 90, 90, 90, 90, 90, 0, 100, 90, 110, 90, 100, 100, 0, 0, 0, 0 }),
   Vanilla = preset({ 100, 100, 100, 100, 100, 0, 100, 100, 100, 100, 100, 100, 0, 0, 0, 0 }),
-  Hardened = preset({ 125, 125, 200, 120, 125, 5, 100, 115, 90, 100, 110, 105, 5, 10, 0, 0 }),
-  Grim = preset({ 150, 150, 300, 150, 150, 10, 125, 130, 80, 110, 125, 110, 10, 20, 10, 10 }),
-  Urb = preset({ 200, 200, 300, 300, 200, 25, 150, 160, 65, 125, 150, 120, -1, -1, -1, -1 }),
+  Hardened = preset({ 110, 105, 110, 110, 110, 5, 100, 110, 95, 100, 110, 105, 5, 5, 0, 0 }),
+  Grim = preset({ 115, 110, 130, 120, 125, 5, 125, 115, 90, 100, 125, 110, 5, 10, 5, 5 }),
+  Urb = preset({ 125, 115, 140, 130, 150, 10, 125, 130, 80, 105, 150, 120, -1, -1, -1, -1 }),
 }
 TURBO.CUSTOM = "Custom"
 
 -- The game's Campaign difficulty names (modeTell), and the Urb medal's metal for each.
 TURBO.GAME_DIFF = { [0] = "Normal", "Hard", "Unfair", "Brutal", "Masters" }
 TURBO.METALS = { [0] = "iron", "bronze", "silver", "gold", "platinum" }
+-- What the best medal a career holds gives its Campaigns, on every difficulty: XP a replacement
+-- arrives with (Old Hands), and the chance in 100 of help every three minutes (Urb's Favour).
+TURBO.OLD_HANDS = { [0] = 5, 10, 15, 20, 30 }
+TURBO.FAVOUR = { [0] = 5, 8, 12, 16, 20 }
 
 local function S() return _G.QM and _G.QM.settings and _G.QM.settings[TURBO.ID] or {} end
 local function menu() return _G.QM and _G.QM.Menu end
@@ -430,10 +435,12 @@ function TURBO.battleStart()
   return TURBO.startRun("classic")
 end
 
--- The numbers in play now, or nil when no run is on (nothing changes then).
+-- The numbers in play now, or nil when no run is on (nothing changes then). A run on a built-in
+-- preset has that preset's numbers as they are in this version, not those it was started with.
 function TURBO.active()
   local run = TURBO.run()
-  return run and run.started and not run.ended and run.values or nil
+  if not (run and run.started and not run.ended) then return nil end
+  return TURBO.PRESETS[run.preset] or run.values
 end
 
 function TURBO.battleEnd()
@@ -448,8 +455,15 @@ function TURBO.campaignWon()
   if not run or run.mode ~= "campaign" or run.ended then return end
   local p = rawget(_G, "player") or {}
   local diff = math.max(0, math.min(4, tonumber(p.diff) or run.diff or 0))
-  if not run.late and same(run.values, TURBO.PRESETS.Urb) and _G.QM and _G.QM.Ribbons then
+  if not run.late and run.preset == "Urb" and _G.QM and _G.QM.Ribbons then
     _G.QM.Ribbons.give("turbo:urb_" .. TURBO.METALS[diff])
+    -- The men who were there: the game's own Campaign Star, so a save without TURBO still draws it.
+    for _, s in ipairs(p.deployedTroops or {}) do
+      if type(s) == "table" and s.playerControlled == 1 and s.dead ~= 1 and (tonumber(s.health) or 0) > 0
+        and type(rawget(_G, "giveAward")) == "function" then
+        pcall(giveAward, s, "Campaign Star for participating in the Urb Campaign", 18)
+      end
+    end
   end
   run.ended = true
   setRun(run)
@@ -474,6 +488,15 @@ end
 
 -- Rewards and the tag -------------------------------------------------------------------------
 
+-- The best Urb medal of this career, 0 (iron) to 4 (platinum), or nil.
+function TURBO.medal()
+  local R = _G.QM and _G.QM.Ribbons
+  for d = 4, 0, -1 do
+    if R and R.has("turbo:urb_" .. TURBO.METALS[d]) then return d end
+  end
+  return nil
+end
+
 function TURBO.defineRibbons()
   local R = _G.QM and _G.QM.Ribbons
   if not R then return end
@@ -481,9 +504,19 @@ function TURBO.defineRibbons()
     local metal = TURBO.METALS[d]
     R.define("turbo:urb_" .. metal, {
       name = "Urb Medal, " .. metal:sub(1, 1):upper() .. metal:sub(2),
-      text = "Won the Campaign on Urb with the game on " .. TURBO.GAME_DIFF[d] .. ".",
+      text = "Won the Campaign on Urb with the game on " .. TURBO.GAME_DIFF[d] .. ". Replacements arrive with "
+        .. TURBO.OLD_HANDS[d] .. " XP, and Urb's Favour may send help.",
       image = "turbo_medal_" .. metal,
     })
+  end
+end
+
+-- The best medal, top right in a Campaign battle, under the run's name.
+local function drawMedal(p)
+  local d = p.gameType == 0 and TURBO.medal()
+  local img = d and rawget(_G, "turbo_medal_" .. TURBO.METALS[d])
+  if img and love.graphics.draw then
+    love.graphics.draw(img, 1220 + (p.screenx or 0), 42 + (p.screeny or 0), 0, 0.65, 0.65)
   end
 end
 
@@ -491,6 +524,7 @@ end
 function TURBO.drawTag()
   local run = TURBO.run()
   local p = rawget(_G, "player")
+  if type(p) == "table" then drawMedal(p) end
   if not run or run.ended or type(p) ~= "table" or (run.preset == "Vanilla" and not run.late) then return end
   local g = love and love.graphics
   if not (g and g.printf) then return end

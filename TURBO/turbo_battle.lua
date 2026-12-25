@@ -43,13 +43,14 @@ end
 
 -- Extras: a chance in 100, or -1 for a random chance that is rolled again each time it fires.
 B.rolled = {}
+local function anyChance() return 2 + roll(28) end   -- 3 to 30 in 100
 function B.extra(id, v)
   local c = v[id] or 0
   if c == 0 then return false end
   if c > 0 then return chance(c) end
-  B.rolled[id] = B.rolled[id] or (4 + roll(56))
+  B.rolled[id] = B.rolled[id] or anyChance()
   if chance(B.rolled[id]) then
-    B.rolled[id] = 4 + roll(56)
+    B.rolled[id] = anyChance()
     return true
   end
   return false
@@ -209,25 +210,71 @@ local function frame()
   _G.QM.Events.after(0, frame, TURBO.ID)
 end
 
--- Armour and artillery extras: with each Classic wave, and once a minute and a half in the
--- Campaign.
+-- Armour and artillery extras: with each Classic wave, and every three minutes in the Campaign.
+-- Light vehicles only at first: a green squad has nothing against a tank.
+B.LIGHT = { "sdkfz222", "sdkfz" }
 B.ARMOUR = { "panzer4", "stug", "puma", "sdkfz222", "sdkfz" }
+function B.armour()
+  local p = rawget(_G, "player")
+  local early
+  if p.gameType == 0 then early = (tonumber(p.gainz) or 1) < 15 else early = (tonumber(p.currentWave) or 0) < 20 end
+  local list = early and B.LIGHT or B.ARMOUR
+  return list[roll(#list)]
+end
 function B.reinforce()
   local v = TURBO.active()
   if not v or not inBattle() then return end
   local V = _G.QM and _G.QM.Vehicles
-  if V and B.extra("armour", v) then pcall(V.spawn, B.ARMOUR[roll(#B.ARMOUR)]) end
+  if V and B.extra("armour", v) then pcall(V.spawn, B.armour()) end
   if B.extra("artillery", v) and type(rawget(_G, "germanArtyPrefire")) == "function"
     and type(rawget(_G, "alliedFrontLine")) == "function" then
     pcall(function() germanArtyPrefire(alliedFrontLine(), roll(500) + 120) end)
   end
 end
 
+-- The Urb medal's rewards ----------------------------------------------------------------------
+-- Old Hands: a man new to the player's squad arrives with the medal's XP, through the game's own
+-- giveXp, so his promotions come with it.
+function B.oldHand(s, kind)
+  local p = rawget(_G, "player")
+  if type(s) ~= "table" or kind ~= "soldier" or s.faction ~= "allied" or s.playerControlled ~= 1 or p.gameType ~= 0 then return end
+  local d = TURBO.medal()
+  if d and B.giveXp then pcall(B.giveXp, s, TURBO.OLD_HANDS[d]) end
+end
+
+-- Urb's Favour: help of a random kind, by the medal's chance.
+local function front() return math.max(300, tonumber(alliedFrontLine()) or 300) end
+B.HELP = {
+  { "a supply drop", function() ribSupplies() end },
+  { "reinforcements", function()
+    local x, y = math.max(50, front() - 300), roll(2) == 1 and 20 or 700
+    for i = 1, 3 do createGrunt(x - i * 40, y, "") end
+  end },
+  { "a tank", function()
+    if roll(2) == 1 then spawnSherman() else spawnStuart() end
+    local p = rawget(_G, "player")
+    local tank = p.deployedVehicles[#p.deployedVehicles]
+    -- It serves four minutes: near the squad, not at the map's start.
+    tank.x = math.max(300, front() - 700)
+  end },
+  -- Far enough ahead that its spread doesn't reach the squad.
+  { "a barrage on the Germans", function() alliedArtyPrefire(front() + 1200 + roll(600), 120 + roll(480)) end },
+}
+function B.favour()
+  local d = TURBO.medal()
+  if not d or not chance(TURBO.FAVOUR[d]) then return false end
+  local help = B.HELP[roll(#B.HELP)]
+  if pcall(help[2]) then TURBO.say("Urb's Favour: " .. help[1]) end
+  return true
+end
+
+B.CLOCK = 180
 local function campaignClock()
   local p = rawget(_G, "player")
   if not inBattle() or p.gameType ~= 0 then return end
   B.reinforce()
-  _G.QM.Events.after(90, campaignClock, TURBO.ID)
+  B.favour()
+  _G.QM.Events.after(B.CLOCK, campaignClock, TURBO.ID)
 end
 
 -- The squad: damage taken, as a lasting buff every Allied soldier holds.
@@ -249,17 +296,19 @@ function B.install()
   local E = _G.QM and _G.QM.Events
   if not E then return end
   E.on("soldier_spawned", B.soldierSpawned, TURBO.ID)
+  E.on("soldier_spawned", B.oldHand, TURBO.ID)
   E.on("vehicle_spawned", B.vehicleSpawned, TURBO.ID)
   E.on("battle_start", function()
     pcall(B.catchUp)
     B.lastTimer = nil
     B.squadBuff()
     E.after(0, frame, TURBO.ID)
-    E.after(90, campaignClock, TURBO.ID)
+    E.after(B.CLOCK, campaignClock, TURBO.ID)
   end, TURBO.ID)
   E.on("wave_start", function() B.reinforce() end, TURBO.ID)
 
   wrap("giveXp", function(orig)
+    B.giveXp = orig   -- without the run's XP percentage
     return function(dude, xp, ...)
       local v = type(dude) == "table" and dude.faction == "allied" and TURBO.active()
       if v and v.xp_earned ~= 100 and tonumber(xp) then xp = xp * v.xp_earned / 100 end
