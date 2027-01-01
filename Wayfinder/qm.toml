@@ -159,8 +159,7 @@ match_indent = true
 id = "wayfinder:mine_detected"
 group = "Hazards changed"
 target = "includes/urb_engine.lua"
-# After the game itself flags the mine. The game flags one mine at a time, so mines are
-# spotted at the game's pace and range.
+# After the game itself flags the mine, so mines are spotted at the game's pace and range.
 pattern = "floatyText(mine, mineDetectTxt)"
 position = "after"
 times = 1

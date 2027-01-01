@@ -31,6 +31,10 @@ One changelog for every mod in this folder, grouped by mod. Each mod has its own
 
 ## PerfKit
 
+### 1.6.3
+
+- fixed for Mud and Blood 1.0b: the search for the Allied front line is fast again. 1.0b can also ask for the able men only, and PerfKit answers that too
+
 ### 1.6.2
 
 - fixed: once a Stuart, Sherman, Greyhound or M20 had been destroyed, the game could no longer save, and Mazocore crashed as its map moved back ("attempt to perform arithmetic on field '_pkExpire'"). The game lists one piece of their debris twice, and PerfKit baked it twice
@@ -318,6 +322,10 @@ For Mud and Blood before 1.0. Since 1.0 the game splits large saves so they load
 - needs Wayfinder; uses TrueSight when present
 
 ## SeasonalEvents
+
+### 2.0.4
+
+- for Mud and Blood 1.0b: Germans and zombies fight each other again on Halloween, and the zombie speed option works again. For 1.0 and 1.0a, stay on 2.0.3
 
 ### 2.0.3
 

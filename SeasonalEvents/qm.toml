@@ -1,5 +1,5 @@
 [manifest]
-version = "2.0.3"
+version = "2.0.4"
 priority = 30
 
 [publish]
@@ -66,7 +66,7 @@ payload = '''
 '''
 match_indent = true
 
-# The game asks "is it the other faction?" in four places. Each asks the event instead.
+# The game asks "is it the other faction?" in several places. Each asks the event instead.
 
 [[patches]]
 [patches.pattern]
@@ -79,24 +79,75 @@ times = 1
 payload = "    if(player.deployedTroops[i].health > 10 and isHostileTo(dude, player.deployedTroops[i]) and distanceCheck2(dude, player.deployedTroops[i]) < 1000) then"
 
 [[patches]]
-[patches.pattern]
+[patches.regex]
 id = "seasonal_events:hostile_infantry_target"
 group = "Who fights whom"
 target = "includes/ai.lua"
-pattern = "if(player.deployedTroops[u].faction ~= soldier.faction and player.deployedTroops[u].health > 10) then"
+pattern = 'if player\.deployedTroops\[u\]\.faction ~= soldier\.faction and player\.deployedTroops\[u\]\.health > 10 and'
 position = "at"
-payload = "if(player.deployedTroops[u].health > 10 and isHostileTo(soldier, player.deployedTroops[u])) then"
-match_indent = true
+times = 1
+payload = "if player.deployedTroops[u].health > 10 and isHostileTo(soldier, player.deployedTroops[u]) and"
 
 [[patches]]
-[patches.pattern]
+[patches.regex]
 id = "seasonal_events:hostile_target"
 group = "Who fights whom"
 target = "includes/ai.lua"
-pattern = "if target.faction ~= soldier.faction and target.health > 10 then"
+pattern = 'if target\.faction ~= soldier\.faction and target\.health > 10 and'
 position = "at"
-payload = "if target.health > 10 and isHostileTo(soldier, target) then"
-match_indent = true
+times = 1
+payload = "if target.health > 10 and isHostileTo(soldier, target) and"
+
+# From 1.0b on the game asks again before each shot, and drops a target of the same faction.
+[[patches]]
+[patches.regex]
+id = "seasonal_events:hostile_current_target"
+group = "Who fights whom"
+target = "includes/ai.lua"
+pattern = 'if current and current\.faction ~= soldier\.faction and'
+position = "at"
+times = 1
+payload = "if current and isHostileTo(soldier, current) and"
+
+[[patches]]
+[patches.regex]
+id = "seasonal_events:hostile_gunner_target"
+group = "Who fights whom"
+target = "includes/urb_engine.lua"
+pattern = 'if target and target\.faction ~= gunner\.faction and'
+position = "at"
+times = 1
+payload = "if target and isHostileTo(gunner, target) and"
+
+[[patches]]
+[patches.regex]
+id = "seasonal_events:hostile_shot"
+group = "Who fights whom"
+target = "includes/urb_engine.lua"
+pattern = 'targetTroop\.faction == dude\.faction'
+position = "at"
+times = 1
+payload = "not isHostileTo(dude, targetTroop)"
+
+[[patches]]
+[patches.regex]
+id = "seasonal_events:hostile_burst"
+group = "Who fights whom"
+target = "includes/weapons.lua"
+pattern = 'and target\.faction ~= shooter\.faction and'
+position = "at"
+times = 1
+payload = "and isHostileTo(shooter, target) and"
+
+[[patches]]
+[patches.regex]
+id = "seasonal_events:hostile_vehicle_hit"
+group = "Who fights whom"
+target = "includes/urb_engine.lua"
+pattern = 'player\.deployedTroops\[tgt\]\.faction ~= player\.deployedVehicles\[idz\]\.faction'
+position = "at"
+times = 1
+payload = "isHostileTo(player.deployedVehicles[idz], player.deployedTroops[tgt])"
 
 [[patches]]
 [patches.regex]
@@ -165,20 +216,11 @@ match_indent = true
 id = "seasonal_events:zombie_speed"
 group = "Zombies"
 target = "includes/ai.lua"
-pattern = '''
-          local currentSpeed = player.deployedTroops[i].speed
-          if(player.deployedTroops[i].weapon ~= nil) then
-            currentSpeed = player.deployedTroops[i].speed  - player.deployedTroops[i].weapon.bulk
-          end
-'''
-position = "at"
+pattern = "          local currentSpeed = player.deployedTroops[i].speed"
+position = "after"
 times = 1
 payload = '''
-          local currentSpeed = player.deployedTroops[i].speed
           if(player.deployedTroops[i].tag == "zombie") then currentSpeed = SpecialEvents.getZombieSpeed(player.deployedTroops[i]) end
-          if(player.deployedTroops[i].weapon ~= nil) then
-            currentSpeed = currentSpeed - player.deployedTroops[i].weapon.bulk
-          end
 '''
 match_indent = true
 

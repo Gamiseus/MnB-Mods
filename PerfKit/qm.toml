@@ -1,5 +1,5 @@
 [manifest]
-version = "1.6.2"
+version = "1.6.3"
 priority = 10
 
 [publish]
@@ -495,17 +495,18 @@ payload = '''
 # The front line is asked for many times a frame, in places once per soldier looked at.
 # If no flagged Allied soldier is found the game's own walk below runs.
 [[patches]]
-[patches.pattern]
+[patches.regex]
 id = "perfkit:near_allied_front"
 group = "Whole-army walks"
 name = "alliedFrontLine: read the front from the sorting"
 target = "includes/urb_engine.lua"
-pattern = "function alliedFrontLine()"
+# From 1.0b on it can be asked for the able only; before that ableOnly is nil.
+pattern = 'function alliedFrontLine\((?:ableOnly)?\)'
 position = "after"
 times = 1
 payload = '''
   if PerfKit.Near.on then
-    local __pk_front = PerfKit.Near.alliedFront()
+    local __pk_front = PerfKit.Near.alliedFront(ableOnly and 10)
     if __pk_front then return __pk_front end
   end
 '''

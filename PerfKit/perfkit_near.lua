@@ -215,10 +215,11 @@ end
 -- The AI's whole-army walks
 -- ---------------------------------------------------------------------------
 
---- The game's alliedFrontLine: how far east a living, flagged Allied soldier (not one on
---- the bridge) has got. nil when there is none past 100; the game's own function then
+--- The game's alliedFrontLine: how far east a flagged Allied soldier with more than
+--- `minHealth` health (not one on the bridge) has got. nil when there is none past 100; the game's own function then
 --- goes on to unflagged soldiers and vehicles.
-function Near.alliedFront()
+function Near.alliedFront(minHealth)
+  minHealth = minHealth or 0
   ensure()
   local k = facOf.allied
   if not k then return nil end
@@ -233,7 +234,7 @@ function Near.alliedFront()
     if cell then
       for j = 1, #cell do
         local s = cell[j]
-        if s.health > 0 and s.faction == "allied" and s.flagged > 0 and s.bridgeSoldier == 0
+        if s.health > minHealth and s.faction == "allied" and s.flagged > 0 and s.bridgeSoldier == 0
           and s.x > front then
           front = s.x
         end
